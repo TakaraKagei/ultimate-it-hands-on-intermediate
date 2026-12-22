@@ -47,5 +47,6 @@ lessons:
   I01-OS-002: 2-materials/lessons/intermediate/02-os/02-permissions.md
   I01-OS-003: 2-materials/lessons/intermediate/02-os/03-systemd.md
   I01-NET-001: 2-materials/lessons/intermediate/03-net/01-subnet.md
+  I01-NET-002: 2-materials/lessons/intermediate/03-net/02-dns.md
 
 renamed: {}

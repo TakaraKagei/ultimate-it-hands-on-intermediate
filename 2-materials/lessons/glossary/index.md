@@ -69,6 +69,11 @@
 | ☆ブロードキャストアドレス（Broadcast address） | サブネットの全員あてのアドレス。ホストの部分が全部1 | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
 | ☆デフォルトルート（Default route） | どれにも合わないときの経路。`0.0.0.0/0` | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
 | ☆VLAN | 1つの機械の上で、ネットワークを分ける仕組み | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
+| <span class="term-star">★</span>DNSレコード（Resource record） | 名前について、DNSに登録しておく情報。種類ごとに意味が違う | [DNSのレコード](../intermediate/03-net/02-dns.md) |
+| <span class="term-star">★</span>権威サーバー（Authoritative server） | そのドメインの答えを、持ち主から任されているサーバー | [DNSのレコード](../intermediate/03-net/02-dns.md) |
+| ☆リゾルバ（Resolver） | 利用者のかわりに、権威サーバーへ聞きに行き、答えを覚えておく係 | [DNSのレコード](../intermediate/03-net/02-dns.md) |
+| ☆ゾーンファイル（Zone file） | 1つのドメインのレコードを、まとめて書いたファイル | [DNSのレコード](../intermediate/03-net/02-dns.md) |
+| ☆NXDOMAIN | 「その名前はない」という答え | [DNSのレコード](../intermediate/03-net/02-dns.md) |
 
 ## 04 プログラミング
 

@@ -1,0 +1,20 @@
+$TTL 3600
+@       IN SOA  ns1.komorebi-coffee.example. admin.komorebi-coffee.example. (
+                2027030101 ; serial
+                3600       ; refresh
+                900        ; retry
+                1209600    ; expire
+                300 )      ; negative cache TTL
+@       IN NS   ns1.komorebi-coffee.example.
+ns1     IN A    203.0.113.53
+@       IN A    203.0.113.10
+@       IN AAAA 2001:db8:10::10
+www     IN CNAME komorebi.hosting.example.
+reserve 300 IN A 203.0.113.20
+@       IN MX   10 mail1.komorebi-coffee.example.
+@       IN MX   20 mail2.komorebi-coffee.example.
+mail1   IN A    203.0.113.25
+mail2   IN A    203.0.113.26
+@       IN TXT  "v=spf1 ip4:203.0.113.25 ip4:203.0.113.26 -all"
+@       IN TXT  "site-verification=practice-0123456789"
+@       IN CAA  0 issue "letsencrypt.org"

@@ -35,6 +35,7 @@ nav = [
     { "03 ネットワーク" = [
       "intermediate/03-net/index.md",
       "intermediate/03-net/01-subnet.md",
+      "intermediate/03-net/02-dns.md",
     ] },
     { "04 プログラミング" = [
       "intermediate/04-prog/index.md",

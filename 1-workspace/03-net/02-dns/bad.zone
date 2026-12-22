@@ -1,0 +1,5 @@
+$TTL 3600
+@       IN SOA  ns1.komorebi-coffee.example. admin.komorebi-coffee.example. ( 1 3600 900 1209600 300 )
+@       IN NS   ns1.komorebi-coffee.example.
+ns1     IN A    203.0.113.53
+@       IN CNAME komorebi.hosting.example.
