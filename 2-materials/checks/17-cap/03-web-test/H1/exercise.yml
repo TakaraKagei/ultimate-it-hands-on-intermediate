@@ -1,0 +1,13 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-CAP-003-H1
+lesson: I01-CAP-003
+target: 17-cap/app
+solution: 2-materials/answers/intermediate/cap/app
+files:
+  - static/index.html
+  - static/view.js
+  - static/app.js
+  - tests/test_api.py
+needs:                         # 前の演習で作るファイル
+  - {file: main.py, from: I01-CAP-002-H1}
+  - {file: db/schema.sql, from: I01-CAP-001-H1}

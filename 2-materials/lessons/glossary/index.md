@@ -393,3 +393,5 @@
 | ☆スコープ（Scope） | 今回作る範囲 | [要件定義と設計](../intermediate/17-cap/01-design.md) |
 | <span class="term-star">★</span>ソルト（Salt） | ハッシュの前に足す、人ごとにちがう乱数 | [ログイン付きのAPI](../intermediate/17-cap/02-api.md) |
 | ☆Bearerトークン（Bearer token） | 持っている人を、その本人として扱うトークン | [ログイン付きのAPI](../intermediate/17-cap/02-api.md) |
+| <span class="term-star">★</span>自動テスト（Automated test） | コンピュータが実行して、結果が正しいかを確かめるプログラム | [画面とテスト](../intermediate/17-cap/03-web-test.md) |
+| ☆E2Eテスト（End-to-end test） | 画面の操作から、データベースまでを通して確かめるテスト | [画面とテスト](../intermediate/17-cap/03-web-test.md) |

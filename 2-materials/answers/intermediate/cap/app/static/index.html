@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>こもれび珈琲 席の予約</title>
+  <style>
+    body { font-family: sans-serif; max-width: 32rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.6; }
+    form { display: grid; gap: .5rem; margin-bottom: 1.5rem; }
+    label { display: grid; gap: .25rem; }
+    #message { min-height: 1.6em; font-weight: bold; }
+    li { display: flex; justify-content: space-between; gap: 1rem; }
+    [hidden] { display: none; }
+  </style>
+</head>
+<body>
+  <h1>こもれび珈琲 席の予約</h1>
+  <p id="message" role="status"></p>
+
+  <section id="login-area">
+    <h2>ログイン</h2>
+    <form id="login-form">
+      <label>メールアドレス <input name="email" type="email" required autocomplete="email"></label>
+      <label>パスワード <input name="password" type="password" required minlength="8" autocomplete="current-password"></label>
+      <button type="submit">ログイン</button>
+      <button type="button" id="signup-button">この内容で登録する</button>
+    </form>
+  </section>
+
+  <section id="reserve-area" hidden>
+    <h2>予約する</h2>
+    <form id="reserve-form">
+      <label>日付 <input name="date" type="date" required></label>
+      <label>時刻 <select name="time" id="time-select" required></select></label>
+      <label>人数 <input name="people" type="number" min="1" max="8" value="2" required></label>
+      <button type="submit">予約する</button>
+    </form>
+    <h2>自分の予約</h2>
+    <ul id="reservation-list"></ul>
+    <button type="button" id="logout-button">ログアウト</button>
+  </section>
+
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
