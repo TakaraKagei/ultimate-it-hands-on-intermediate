@@ -79,6 +79,7 @@ nav = [
     { "12 運用" = [
       "intermediate/12-ops/index.md",
       "intermediate/12-ops/01-logs.md",
+      "intermediate/12-ops/02-metrics.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

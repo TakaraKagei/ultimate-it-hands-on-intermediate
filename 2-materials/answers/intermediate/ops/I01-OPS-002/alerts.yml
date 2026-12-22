@@ -1,0 +1,23 @@
+# 予約APIのアラートの決まり（metrics.py が読む）
+rules:
+  # お客さまが「遅い」と感じる。平均ではなく p95 で見る
+  - name: 予約APIが遅い
+    metric: p95_ms
+    op: ">"
+    threshold: 800
+    for_minutes: 5
+    severity: page
+  # 一瞬のエラーでは呼ばない。3分続いたら知らせる
+  - name: エラーが多い
+    metric: error_rate
+    op: ">"
+    threshold: 0.05
+    for_minutes: 3
+    severity: page
+  # アクセスが止まっている（障害で、だれも予約できていないかもしれない）
+  - name: リクエストが少ない
+    metric: count
+    op: "<"
+    threshold: 10
+    for_minutes: 5
+    severity: ticket

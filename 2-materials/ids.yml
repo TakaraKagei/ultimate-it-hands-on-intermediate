@@ -38,5 +38,6 @@ lessons:
   I01-SEC-003: 2-materials/lessons/intermediate/11-sec/03-auth.md
   I01-SEC-004: 2-materials/lessons/intermediate/11-sec/04-license.md
   I01-OPS-001: 2-materials/lessons/intermediate/12-ops/01-logs.md
+  I01-OPS-002: 2-materials/lessons/intermediate/12-ops/02-metrics.md
 
 renamed: {}

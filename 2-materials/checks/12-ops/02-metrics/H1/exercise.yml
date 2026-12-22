@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-OPS-002-H1
+lesson: I01-OPS-002
+target: 12-ops/02-metrics
+solution: 2-materials/answers/intermediate/ops/I01-OPS-002
+files:
+  - metrics.py
+  - alerts.yml

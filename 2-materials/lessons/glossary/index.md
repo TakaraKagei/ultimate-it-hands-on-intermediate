@@ -230,3 +230,9 @@
 | <span class="term-star">★</span>リクエストID（Request ID） | 1つのリクエストの処理で書くログに、共通で付ける印 | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
 | ☆ログの集約（Log aggregation） | 複数のサーバーのログを、1か所に集めて検索できるようにすること | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
 | ☆トレースバック（Traceback） | 例外が起きたときの、呼び出しの道すじ | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
+| <span class="term-star">★</span>メトリクス（Metrics） | 一定の時間ごとにまとめた数字（数・割合・時間など） | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
+| <span class="term-star">★</span>パーセンタイル（Percentile） | 小さい順に並べたとき、全体の何％がその値以下かを表す値。p95なら95％ | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
+| <span class="term-star">★</span>アラート（Alert） | 決まりを満たしたときに、人に知らせること | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
+| ☆4つのゴールデンシグナル | レイテンシー・トラフィック・エラー・サチュレーション | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
+| ☆ランブック（Runbook） | アラートが鳴ったときに、何を見て何をするかを書いた手順書 | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
+| ☆アラート疲れ（Alert fatigue） | 知らせが多すぎて、大事な知らせまで無視されるようになること | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
