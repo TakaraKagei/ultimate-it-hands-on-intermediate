@@ -383,3 +383,11 @@
 | <span class="term-star">★</span>冪等性キー（Idempotency key） | 同じリクエストかどうかを見分けるために、呼ぶ側が付ける一意の値 | [分散システムの難しさ](../intermediate/16-arch/03-distributed.md) |
 | <span class="term-star">★</span>楽観的ロック（Optimistic locking） | 版番号を比べて、読んだ後にほかの書きかえがあったら、書きかえを断るやり方 | [分散システムの難しさ](../intermediate/16-arch/03-distributed.md) |
 | ☆時計のずれ（Clock skew） | コンピュータごとに、時計の時刻が少しずつちがうこと | [分散システムの難しさ](../intermediate/16-arch/03-distributed.md) |
+
+## 17 総合プロジェクト
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>要件定義（Requirements definition） | 何を作るか・作らないか・守る決まりを決めること | [要件定義と設計](../intermediate/17-cap/01-design.md) |
+| <span class="term-star">★</span>受け入れ条件（Acceptance criteria） | 「できた」と言える条件。前提・操作・結果で書く | [要件定義と設計](../intermediate/17-cap/01-design.md) |
+| ☆スコープ（Scope） | 今回作る範囲 | [要件定義と設計](../intermediate/17-cap/01-design.md) |

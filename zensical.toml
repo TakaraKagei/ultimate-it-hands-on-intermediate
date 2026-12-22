@@ -127,6 +127,10 @@ nav = [
       "intermediate/16-arch/02-queue.md",
       "intermediate/16-arch/03-distributed.md",
     ] },
+    { "17 総合プロジェクト" = [
+      "intermediate/17-cap/index.md",
+      "intermediate/17-cap/01-design.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
