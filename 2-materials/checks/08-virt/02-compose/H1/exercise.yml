@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-VIRT-002-H1
+lesson: I01-VIRT-002
+target: 08-virt/02-compose
+solution: 2-materials/answers/intermediate/virt/I01-VIRT-002
+files:
+  - compose.yaml

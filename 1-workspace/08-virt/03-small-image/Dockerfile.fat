@@ -1,0 +1,8 @@
+# 山田さんが書いた、予約APIのDockerfile（PR #66）
+FROM python:3.14
+COPY . /app
+WORKDIR /app
+RUN apt-get update && apt-get install -y build-essential vim curl
+RUN pip install -r requirements.txt
+ENV DATABASE_URL=postgresql://postgres:practice@db:5432/postgres
+CMD uvicorn app:app --host 0.0.0.0 --port 8000

@@ -51,6 +51,12 @@ nav = [
       "intermediate/07-db/04-orm.md",
       "intermediate/07-db/05-backup.md",
     ] },
+    { "08 コンテナ" = [
+      "intermediate/08-virt/index.md",
+      "intermediate/08-virt/01-volume-network.md",
+      "intermediate/08-virt/02-compose.md",
+      "intermediate/08-virt/03-small-image.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

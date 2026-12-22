@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-VIRT-001-H1
+lesson: I01-VIRT-001
+target: 08-virt/01-volume-network
+solution: 2-materials/answers/intermediate/virt/I01-VIRT-001
+files:
+  - up.sh
+  - down.sh

@@ -131,3 +131,22 @@
 | <span class="term-star">★</span>RPO / RTO | どの時点まで戻れればよいか / どれくらいの時間で戻せればよいか | [バックアップと復元](../intermediate/07-db/05-backup.md) |
 | ☆WAL（Write-Ahead Logging） | 変更を先に別のファイル（ログ）に書いてから、本体に移す仕組み | [バックアップと復元](../intermediate/07-db/05-backup.md) |
 | ☆3-2-1の決まり | 3つのコピーを、2種類の記録場所に、1つは別の場所に置く、という目安 | [バックアップと復元](../intermediate/07-db/05-backup.md) |
+
+## 08 コンテナ
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>ボリューム（Volume） | Dockerが管理する、コンテナの外の保存場所。コンテナを消してもデータが残る | [ボリュームとネットワーク](../intermediate/08-virt/01-volume-network.md) |
+| <span class="term-star">★</span>Dockerネットワーク | コンテナどうしをつなぐ仮想のネットワーク。自分で作ると、名前で通信できる | [ボリュームとネットワーク](../intermediate/08-virt/01-volume-network.md) |
+| <span class="term-star">★</span>ポートの公開（-p） | パソコンのポートに来た通信を、コンテナのポートに転送すること | [ボリュームとネットワーク](../intermediate/08-virt/01-volume-network.md) |
+| ☆冪等（べきとう） | 何回実行しても、同じ結果になること | [ボリュームとネットワーク](../intermediate/08-virt/01-volume-network.md) |
+| ☆名前のないボリューム | 名前を付けずに作られたボリューム。長い番号だけが付く | [ボリュームとネットワーク](../intermediate/08-virt/01-volume-network.md) |
+| <span class="term-star">★</span>ヘルスチェック（Health check） | サービスが正しく動いていて、使える状態かを定期的に確かめる仕組み | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
+| <span class="term-star">★</span>キャッシュ（Cache） | 時間のかかる結果を一時的に置いておき、次からすぐ返す仕組み | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
+| ☆Redis | メモリにデータを置く、とても速いデータベース。キャッシュによく使われる | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
+| ☆.env | 環境ごとに違う値や、秘密の値を書いておくファイル。Gitに入れない | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
+| <span class="term-star">★</span>マルチステージビルド（Multi-stage build） | Dockerfileを複数の段に分け、最後の段に必要なものだけを持ってくる書き方 | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
+| <span class="term-star">★</span>.dockerignore | イメージを作るときに、送らない（入れない）ファイルを書くファイル | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
+| <span class="term-star">★</span>レイヤー（Layer） | Dockerfileの命令ごとに積み重なる、イメージの層。変わっていない層は使い回される | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
+| ☆SIGTERM / SIGKILL | プロセスに「止まって」と頼む合図 / 強制的に止める合図 | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
+| ☆PID 1 | コンテナの中で、最初に起動したプロセス。合図を受け取る役目がある | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |

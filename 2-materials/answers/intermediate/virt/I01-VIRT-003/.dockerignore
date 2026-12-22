@@ -1,0 +1,9 @@
+# イメージに入れないもの
+.env
+.env.*
+.git
+__pycache__/
+*.pyc
+tests/
+*.md
+Dockerfile*

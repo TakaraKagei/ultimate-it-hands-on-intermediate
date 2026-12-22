@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-VIRT-003-H1
+lesson: I01-VIRT-003
+target: 08-virt/03-small-image
+solution: 2-materials/answers/intermediate/virt/I01-VIRT-003
+files:
+  - Dockerfile
+  - .dockerignore

@@ -17,4 +17,4 @@
 
 ## 未決事項
 
-- サイトの公開先（GitHub Pages）とリポジトリの作成：ユーザーの許可を得てから行う。
+- サイトの公開先：GitHub Pages（<https://takarakagei.github.io/ultimate-it-hands-on-intermediate/>）。2026-12-22に公開リポジトリとして作成し、公開した。

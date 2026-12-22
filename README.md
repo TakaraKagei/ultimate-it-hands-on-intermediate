@@ -6,7 +6,7 @@
 - **自分の手でファイルを作り、コードを一から書いて**学びます。穴埋めではありません。
 - 難しい内容は、図と身近な例えで説明します。
 - 答え合わせは、Claude Code との対話で行います（Claudeの有料プランが必要です）。
-- 教材サイト：<https://takarakagei.github.io/ultimate-it-hands-on-intermediate/>（公開準備中）
+- 教材サイト：<https://takarakagei.github.io/ultimate-it-hands-on-intermediate/>
 
 ## はじめ方
 
