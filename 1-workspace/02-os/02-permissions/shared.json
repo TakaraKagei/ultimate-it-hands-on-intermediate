@@ -1,0 +1,11 @@
+[
+  {"path": "/srv/komorebi", "type": "dir", "owner": "root", "group": "root", "mode": "755"},
+  {"path": "/srv/komorebi/sales", "type": "dir", "owner": "mori", "group": "staff", "mode": "777"},
+  {"path": "/srv/komorebi/sales/2027-03.csv", "type": "file", "owner": "mori", "group": "staff", "mode": "666"},
+  {"path": "/srv/komorebi/menu", "type": "dir", "owner": "mori", "group": "staff", "mode": "744"},
+  {"path": "/srv/komorebi/menu/menu.json", "type": "file", "owner": "mori", "group": "staff", "mode": "644"},
+  {"path": "/srv/komorebi/logs", "type": "dir", "owner": "root", "group": "root", "mode": "755"},
+  {"path": "/srv/komorebi/logs/api.log", "type": "file", "owner": "app", "group": "app", "mode": "644"},
+  {"path": "/srv/komorebi/config", "type": "dir", "owner": "root", "group": "root", "mode": "755"},
+  {"path": "/srv/komorebi/config/app.env", "type": "file", "owner": "kitamura", "group": "staff", "mode": "644"}
+]

@@ -1,0 +1,21 @@
+[
+  {"who": "yamada", "action": "list", "path": "/srv/komorebi", "expect": true, "why": "みんな共有フォルダの中を見られる"},
+  {"who": "mori", "action": "read", "path": "/srv/komorebi/sales/2027-03.csv", "expect": true, "why": "店長は売上を見る"},
+  {"who": "mori", "action": "write", "path": "/srv/komorebi/sales/2027-03.csv", "expect": true, "why": "店長は売上を直す"},
+  {"who": "suzuki", "action": "write", "path": "/srv/komorebi/sales/2027-03.csv", "expect": true, "why": "経理は売上を直す"},
+  {"who": "suzuki", "action": "create", "path": "/srv/komorebi/sales", "expect": true, "why": "経理は来月のファイルを作る"},
+  {"who": "yamada", "action": "read", "path": "/srv/komorebi/sales/2027-03.csv", "expect": false, "why": "売上はスタッフには見せない"},
+  {"who": "kitamura", "action": "read", "path": "/srv/komorebi/sales/2027-03.csv", "expect": false, "why": "開発者にも売上は見せない"},
+  {"who": "yamada", "action": "create", "path": "/srv/komorebi/sales", "expect": false, "why": "スタッフは売上のフォルダに置けない"},
+  {"who": "yamada", "action": "read", "path": "/srv/komorebi/menu/menu.json", "expect": true, "why": "スタッフはメニューを見る"},
+  {"who": "yamada", "action": "write", "path": "/srv/komorebi/menu/menu.json", "expect": false, "why": "メニューを変えるのは店長だけ"},
+  {"who": "mori", "action": "write", "path": "/srv/komorebi/menu/menu.json", "expect": true, "why": "店長はメニューを変える"},
+  {"who": "app", "action": "create", "path": "/srv/komorebi/logs", "expect": true, "why": "アプリは新しいログを作る"},
+  {"who": "app", "action": "write", "path": "/srv/komorebi/logs/api.log", "expect": true, "why": "アプリはログを書く"},
+  {"who": "kitamura", "action": "read", "path": "/srv/komorebi/logs/api.log", "expect": true, "why": "開発者はログを調べる"},
+  {"who": "yamada", "action": "read", "path": "/srv/komorebi/logs/api.log", "expect": false, "why": "ログにはお客さまの情報がある"},
+  {"who": "app", "action": "read", "path": "/srv/komorebi/config/app.env", "expect": true, "why": "アプリは設定を読む"},
+  {"who": "app", "action": "write", "path": "/srv/komorebi/config/app.env", "expect": false, "why": "アプリが設定を書き換えられないように"},
+  {"who": "kitamura", "action": "read", "path": "/srv/komorebi/config/app.env", "expect": false, "why": "秘密の値は、人には見せない"},
+  {"who": "yamada", "action": "read", "path": "/srv/komorebi/config/app.env", "expect": false, "why": "秘密の値は、人には見せない"}
+]

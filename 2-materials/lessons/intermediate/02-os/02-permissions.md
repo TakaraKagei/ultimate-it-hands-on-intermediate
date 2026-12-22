@@ -1,0 +1,312 @@
+---
+id: I01-OS-002
+title: ユーザーと権限の設計
+level: 中級
+area: OSとLinux
+required: true
+time_min: 80
+cost: 無料
+env: [macOS, Linux, WSL2]
+checked: 2026-12-22
+versions:
+  python: "3.14"
+sources:
+  - title: "man7.org：chmod(1)"
+    url: "https://man7.org/linux/man-pages/man1/chmod.1.html"
+  - title: "man7.org：inode(7)（ファイルの種類と権限のビット）"
+    url: "https://man7.org/linux/man-pages/man7/inode.7.html"
+  - title: "man7.org：path_resolution(7)（権限の確かめ方）"
+    url: "https://man7.org/linux/man-pages/man7/path_resolution.7.html"
+  - title: "man7.org：useradd(8)"
+    url: "https://man7.org/linux/man-pages/man8/useradd.8.html"
+---
+
+# ユーザーと権限の設計
+
+## このページでできるようになること
+
+- 所有者・グループ・その他のうち、どれが当てはまるかを判断できる
+- フォルダの`r`・`w`・`x`が、それぞれ何を許すのかを説明できる
+- 「誰が、何をできるべきか」から、ユーザー・グループ・数字の権限を設計し、確かめられる
+
+## このレッスンで使うファイル
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `02-os/02-permissions/users.json` | 最初からある（ユーザーと、入っているグループ） |
+| `02-os/02-permissions/shared.json` | 最初からある（いまの共有フォルダの権限。問題がある） |
+| `02-os/02-permissions/requirements.json` | 最初からある（誰が何をできるべきか） |
+| `02-os/02-permissions/try_check.py` | 最初からある（設計が決めたとおりかを表にする） |
+| `02-os/02-permissions/perm.py`、`shared_fixed.json` | 自分で作る（`I01-OS-002-H1`） |
+
+## 案件の場面
+
+!!! case "Issue #24　「共有フォルダの売上を、スタッフ全員が見られる」"
+
+    **森店長より：**
+    お店のサーバーの共有フォルダ`/srv/komorebi`に、売上・メニュー・ログ・設定を置いています。昨日、アルバイトの子が「売上のファイルが開けました」と言っていました。経理の鈴木さんと私だけが見られるようにしたいです。
+
+    **北村さん：** とりあえず`chmod 777`で何でも開くようにしてあったんだ。ほかにも、設定ファイルの秘密の値が誰でも読めたり、アプリがログを書けなかったりする。まず「誰が、何をできるべきか」を表にしよう。それを満たす、いちばん狭い権限を設計して、本番で`chmod`する前に、確かめよう。
+
+!!! info "初級の復習"
+
+    `r`・`w`・`x`と、所有者・グループ・その他、`chmod`と`sudo`は、初級の「[権限とユーザー](https://takarakagei.github.io/ultimate-it-hands-on/beginner/02-os/03-permissions/)」で学びました。
+
+## まずイメージをつかもう
+
+!!! analogy "例えると"
+
+    共有フォルダは、**お店のバックヤード**です。
+    - **所有者**は、その棚の担当者。**グループ**は、同じ係（経理係・開発係）の人たち。**その他**は、それ以外の全員です
+    - 入り口のドアは、まず「担当者か？」を見て、担当者なら担当者のルールだけで決めます。担当者でなければ「係の人か？」を見て、それも違えば「その他」のルールを使います。**当てはまるのは、いつも1つだけ**です
+    - フォルダの`x`は「部屋に入れる鍵」、`r`は「部屋の中の棚の一覧表を見られる」、`w`は「棚に物を置いたり、捨てたりできる」です
+
+    **例えが合わないところ：** 本物の部屋なら、担当者は係のルールも使えそうです。でもLinuxでは、所有者は、グループの権限がどんなに広くても、所有者の権限しか使えません。
+
+```mermaid
+flowchart TD
+  U["yamada が<br>sales/2027-03.csv を読みたい"] --> P{"途中のフォルダ全部に<br>x（入る鍵）がある？"}
+  P -->|"ない"| NO["できない"]
+  P -->|"ある"| O{"ファイルの所有者？"}
+  O -->|"はい"| OB["所有者の3ビットだけを見る"]
+  O -->|"いいえ"| G{"ファイルのグループに<br>入っている？"}
+  G -->|"はい"| GB["グループの3ビットだけを見る"]
+  G -->|"いいえ"| OT["その他の3ビットを見る"]
+  OB --> R{"r がある？"}
+  GB --> R
+  OT --> R
+  R -->|"ある"| YES["できる"]
+  R -->|"ない"| NO
+```
+
+## 仕組みを知ろう
+
+### 数字の権限
+
+`r`=4、`w`=2、`x`=1を足した数を、所有者・グループ・その他の順に3つ並べます。
+
+| 数字 | 記号 | よく使う場面 |
+|---|---|---|
+| `755` | `rwxr-xr-x` | みんなが入れるフォルダ・プログラム |
+| `750` | `rwxr-x---` | 係の人だけが入れるフォルダ |
+| `770` | `rwxrwx---` | 係の人みんなで、ファイルを置けるフォルダ |
+| `644` | `rw-r--r--` | みんなが読めるファイル |
+| `640` | `rw-r-----` | 係の人だけが読めるファイル |
+| `600` | `rw-------` | 本人だけが読めるファイル（秘密鍵など） |
+
+### ファイルとフォルダで、意味が違う
+
+| 権限 | ファイル | フォルダ |
+|---|---|---|
+| `r` | 中身を読む | 中のファイルの一覧を見る（`x`も要る） |
+| `w` | 中身を書き換える | 中にファイルを作る・消す・名前を変える（`x`も要る） |
+| `x` | プログラムとして動かす | 中に入る・中のファイルを使う |
+
+手元のmacOSで、実際に試してみました。
+
+```bash
+mkdir box && echo secret > box/known.txt && chmod 311 box
+ls box
+cat box/known.txt
+```
+
+```text
+ls: box: Permission denied
+secret
+```
+
+`x`だけのフォルダは、一覧は見られないのに、名前を知っているファイルは読めました。
+
+```bash
+mkdir keep && echo z > keep/ro.txt && chmod 444 keep/ro.txt
+rm -f keep/ro.txt && echo "消せた"
+```
+
+```text
+消せた
+```
+
+ファイルが読み取り専用（`444`）でも、フォルダに`w`があれば消せました。**ファイルを消せるかは、フォルダの権限で決まります。**
+
+### 所有者は、所有者の権限だけ
+
+```bash
+echo hi > owner.txt && chgrp staff owner.txt && chmod 470 owner.txt
+echo x | tee -a owner.txt
+```
+
+```text
+tee: owner.txt: Permission denied
+x
+```
+
+自分は`staff`グループに入っていて、グループには`rwx`があります。それでも、所有者の自分には`r--`しか当てはまらないので、書けませんでした（最後の`x`は、`tee`が画面に出した分です）。Linuxの説明書（path_resolution(7)）にも、所有者のときは1つ目の3ビットを使う、と書かれています。
+
+!!! info "現場では"
+
+    - 人ごとに権限を付けるのではなく、**役割ごとにグループを作り**、人をグループに入れます。人が入れ替わっても、グループの出入りだけで済みます
+    - アプリは、人とは別の**専用のユーザー**（ここでは`app`）で動かします。アプリが乗っ取られても、触れる範囲を狭くできます
+    - `chmod 777`は「とりあえず動く」けれど、誰でも書き換え・削除ができます。本番では使いません
+    - 本番の権限を変えるコマンドは、いきなり動かさず、一覧にしてレビューしてから動かします
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>所有者・グループ・その他（Owner / Group / Others） | 権限を決める3つの相手。当てはまるのは1つだけ |
+| <span class="term-star">★</span>数字の権限（Octal mode） | `r`=4・`w`=2・`x`=1を足して、3けたで表したもの |
+| <span class="term-star">★</span>最小権限（Least privilege） | 必要なことだけをできるようにする考え方 |
+| ☆グループ（Group） | 役割ごとに、ユーザーをまとめたもの |
+| ☆サービス用のユーザー（Service account） | 人ではなく、アプリを動かすためのユーザー |
+| ☆`chown` | ファイルの所有者とグループを変えるコマンド |
+
+!!! question "考えてみよう　`I01-OS-002-Q1`"
+
+    `shared.json`の、いまの設定を見てください。
+
+    - `sales`フォルダが`777`、`2027-03.csv`が`666`です。誰が何をできてしまいますか。
+    - `menu`フォルダが`744`です。スタッフの山田さんは、`menu.json`を読めますか。なぜですか。
+
+## 自分で書いてみよう　`I01-OS-002-H1`
+
+権限を確かめる道具と、直した設計を作ります。
+
+```mermaid
+flowchart LR
+  REQ["requirements.json<br>誰が何をできるべきか"] --> CHK["perm.py<br>allowed で確かめる"]
+  FIX["shared_fixed.json<br>直した設計"] --> CHK
+  CHK -->|"全部そのとおり"| CMD["to_commands<br>chown・chmod の一覧"]
+  CMD --> REV["レビューしてから<br>本番で動かす"]
+```
+
+**作るファイル：** `02-os/02-permissions/perm.py`と`shared_fixed.json`（作業フォルダ`1-workspace`の中）
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+touch 02-os/02-permissions/perm.py
+cp 02-os/02-permissions/shared.json 02-os/02-permissions/shared_fixed.json
+```
+
+<!-- design:02-os/02-permissions/perm.py -->
+**`02-os/02-permissions/perm.py`の設計**
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。`R, W, X = 4, 2, 1`を決めます。
+2. 次の関数を、**中身を自分で考えて**書きます。`users`は`users.json`の中身（ユーザー名 → 入っているグループのリスト）、`tree`は`shared.json`の中身です。
+
+    | 関数 | すること |
+    |---|---|
+    | `parse_mode(text)` | `"750"`も`"rwxr-x---"`も、数（`0o750`）にする。どちらでもなければ`ValueError` |
+    | `to_symbolic(mode)` | `0o750`を`"rwxr-x---"`にする |
+    | `bits_for(user, entry, users)` | その人に当てはまる3ビット（0〜7）を返す。`root`なら7。所有者なら所有者の分、グループに入っていればグループの分、どちらでもなければその他の分 |
+    | `allowed(user, action, path, tree, users)` | `action`は`read`・`write`（ファイル）、`list`・`create`（フォルダ）。途中のフォルダ全部に`x`が要る。`read`は`r`、`write`は`w`、`list`は`r`と`x`、`create`は`w`と`x`が要る。知らない操作・知らないパス・ファイルとフォルダの取り違えは`ValueError` |
+    | `to_commands(tree)` | `tree`の順に、1件ごとに`sudo chown 所有者:グループ パス`と`sudo chmod 数字 パス`の2行を作り、リストで返す |
+
+**書き方のヒント**
+
+- `mode >> 6 & 7`で所有者、`mode >> 3 & 7`でグループ、`mode & 7`でその他の3ビットが取り出せる
+- 「必要なビットが全部ある」は、`bits & need == need`で確かめられる
+- `/srv/komorebi/sales/2027-03.csv`の途中のフォルダは、`/srv`・`/srv/komorebi`・`/srv/komorebi/sales`。`tree`にないもの（`/srv`）は確かめなくてよい
+<!-- /design -->
+
+<!-- design:02-os/02-permissions/shared_fixed.json -->
+**`02-os/02-permissions/shared_fixed.json`の設計**
+
+`shared.json`と同じパスを同じ順に並べたまま、`owner`・`group`・`mode`だけを直します。
+
+- `requirements.json`に書いたことを、全部満たす
+- その他の人が書ける権限（`777`・`666`など）を残さない
+- `/srv/komorebi`の中のものは、その他の人に何の権限も付けない（`/srv/komorebi`そのものは`755`のまま）
+- グループは`users.json`にあるもの（`staff`・`accounting`・`dev`・`app`など）を使う
+<!-- /design -->
+
+```bash
+cd 02-os/02-permissions
+python try_check.py shared.json
+```
+
+```text
+✅ yamada    list                          できる   みんな共有フォルダの中を見られる
+（途中は省略）
+❌ yamada    read   /sales/2027-03.csv     できる   売上はスタッフには見せない
+❌ yamada    read   /menu/menu.json        できない  スタッフはメニューを見る
+❌ app       create /logs                  できない  アプリは新しいログを作る
+❌ kitamura  read   /config/app.env        できる   秘密の値は、人には見せない
+（途中は省略）
+
+11/19 件が、決めたとおり
+```
+
+`shared_fixed.json`を直して、もう一度確かめます。
+
+```bash
+python try_check.py shared_fixed.json
+```
+
+```text
+（途中は省略）
+19/19 件が、決めたとおり
+
+# サーバーで動かすコマンド（レビューしてから）
+sudo chown root:root /srv/komorebi
+sudo chmod 755 /srv/komorebi
+sudo chown mori:accounting /srv/komorebi/sales
+sudo chmod 770 /srv/komorebi/sales
+（後ろは省略）
+```
+
+この道具の判定が本物のLinuxと同じかを、Dockerの中のLinux（Debian）で確かめました。ユーザーとグループを作り、`chown`・`chmod`してから、それぞれのユーザーで読み書きを試しました。`shared.json`でも手本の`shared_fixed.json`でも、19件の結果が全部一致しました。山田さんで売上を読もうとすると、こうなります。
+
+```text
+cat: /srv/komorebi/sales/2027-03.csv: Permission denied
+```
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+python check.py I01-OS-002-H1
+```
+
+```text
+✅ 1 権限の書き方
+✅ 2 当てはまるのは1つだけ
+✅ 3 フォルダの権限
+✅ 4 決めたとおりの設計
+✅ 5 広すぎる権限がない
+
+合格：5/5。Claudeと答え合わせをしてみよう。
+```
+
+!!! question "考えてみよう　`I01-OS-002-Q2`"
+
+    来月、アルバイトの田中さんが入り、経理の鈴木さんが辞めて、佐藤さんが経理になります。
+
+    - 権限のために、どんな操作が必要ですか。ファイルの`chmod`は要りますか。
+    - 経理の人が`sales`フォルダに新しいファイルを作ると、そのファイルのグループは何になりますか。困ることはありますか（ヒント：Linuxでは、新しいファイルのグループは、ふつう、作った人のプロセスのグループ（最初のグループ）になります）。
+
+## Claudeと答え合わせしよう
+
+```text
+I01-OS-002-Q2
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - 所有者・グループ・その他のうち、当てはまるのは1つだけ
+    - フォルダの`x`は入る鍵、`r`は一覧、`w`は作る・消す。消せるかはフォルダで決まる
+    - 人ではなく役割（グループ）に権限を付け、アプリは専用のユーザーで動かす
+    - 「誰が何をできるべきか」を先に決め、満たすいちばん狭い権限にする。本番の前に確かめる
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| グループに`rwx`があるのに、所有者の自分が書けない | 所有者には、所有者の3ビットしか当てはまらない |
+| ファイルは`644`なのに読めない | 途中のフォルダに`x`があるか |
+| 読み取り専用のファイルが消されてしまう | フォルダに`w`がないか（消せるかはフォルダで決まる） |
+| macOSの`ls -l`で、権限の後ろに`@`が付く | 拡張属性がある印。権限の判断には関係しない |
+| グループに入れたのに、権限が変わらない | 入り直す（ログインし直す）まで、新しいグループは使われない |
+
+!!! next "次のレベル"
+
+    上級では、もっと細かく決められるACL（`setfacl`）、新しいファイルのグループをそろえるsetgid、`sudo`の権限を役割ごとに分ける設定（`sudoers`）を学びます。

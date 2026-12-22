@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-OS-002-H1
+lesson: I01-OS-002
+target: 02-os/02-permissions
+solution: 2-materials/answers/intermediate/os/I01-OS-002
+files:
+  - perm.py
+  - shared_fixed.json

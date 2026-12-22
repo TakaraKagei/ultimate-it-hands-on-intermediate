@@ -46,6 +46,12 @@
 | ☆標準エラー（Standard error） | エラーのメッセージを出す、出力とは別の出口 | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
 | ☆`set -euo pipefail` | 失敗や打ち間違いで止まるようにする、スクリプトの安全の設定 | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
 | ☆ShellCheck | シェルスクリプトの間違いやすいところを教えてくれる道具 | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
+| <span class="term-star">★</span>所有者・グループ・その他（Owner / Group / Others） | 権限を決める3つの相手。当てはまるのは1つだけ | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
+| <span class="term-star">★</span>数字の権限（Octal mode） | `r`=4・`w`=2・`x`=1を足して、3けたで表したもの | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
+| <span class="term-star">★</span>最小権限（Least privilege） | 必要なことだけをできるようにする考え方 | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
+| ☆グループ（Group） | 役割ごとに、ユーザーをまとめたもの | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
+| ☆サービス用のユーザー（Service account） | 人ではなく、アプリを動かすためのユーザー | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
+| ☆`chown` | ファイルの所有者とグループを変えるコマンド | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
 
 ## 04 プログラミング
 
@@ -194,7 +200,6 @@
 | ☆インターネットゲートウェイ | VPCとインターネットをつなぐ出入口 | [VPCの設計](../intermediate/09-cloud/01-vpc.md) |
 | <span class="term-star">★</span>IAM（Identity and Access Management） | だれが、どのリソースに、何をしてよいかを管理する仕組み | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | <span class="term-star">★</span>ポリシー（Policy） | 許す操作・拒否する操作を書いたJSONの文書 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
-| <span class="term-star">★</span>最小権限（Least privilege） | 仕事に必要な操作とリソースだけを許すこと | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | <span class="term-star">★</span>明示的な拒否 / 暗黙の拒否 | `Deny`と書いたことによる拒否 / 何も許していないことによる拒否 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | ☆ARN（Amazon Resource Name） | AWSのリソースを1つに決める名前 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | ☆IAMロール | サーバーやプログラムに、一時的な権限を渡すための仕組み | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |

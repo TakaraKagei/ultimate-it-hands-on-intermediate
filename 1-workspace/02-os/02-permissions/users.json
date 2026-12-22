@@ -1,0 +1,8 @@
+{
+  "root": ["root"],
+  "mori": ["mori", "manager", "staff"],
+  "suzuki": ["suzuki", "accounting", "staff"],
+  "yamada": ["yamada", "staff"],
+  "kitamura": ["kitamura", "dev", "staff"],
+  "app": ["app"]
+}
