@@ -118,6 +118,7 @@ nav = [
     { "15 AI開発ツール" = [
       "intermediate/15-aidev/index.md",
       "intermediate/15-aidev/01-test-first.md",
+      "intermediate/15-aidev/02-team-settings.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

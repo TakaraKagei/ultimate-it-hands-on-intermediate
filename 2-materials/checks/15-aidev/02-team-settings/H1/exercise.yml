@@ -1,0 +1,11 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-AIDEV-002-H1
+lesson: I01-AIDEV-002
+target: 15-aidev/02-team-settings
+solution: 2-materials/answers/intermediate/aidev/I01-AIDEV-002
+files:
+  - project/CLAUDE.md
+  - project/.claude/rules/api.md
+  - project/.claude/rules/tests.md
+  - project/.claude/settings.json
+  - project/.gitignore

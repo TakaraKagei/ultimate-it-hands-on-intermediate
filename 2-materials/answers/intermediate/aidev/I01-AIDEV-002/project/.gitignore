@@ -1,0 +1,8 @@
+__pycache__/
+
+# 秘密の値
+.env
+
+# 自分だけの Claude Code の設定（チームで共有しない）
+.claude/settings.local.json
+CLAUDE.local.md

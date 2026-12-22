@@ -362,3 +362,6 @@
 | <span class="term-star">★</span>テスト駆動開発（TDD） | テストを先に書き、それが通るように実装し、整える、を繰り返す進め方 | [テストを先に書いて頼む](../intermediate/15-aidev/01-test-first.md) |
 | <span class="term-star">★</span>境界値（Boundary value） | ルールが切りかわる、ちょうどの値。バグが集まりやすい | [テストを先に書いて頼む](../intermediate/15-aidev/01-test-first.md) |
 | ☆ミューテーションテスト（Mutation testing） | わざと間違えたコードで、テストが失敗するかを確かめる方法 | [テストを先に書いて頼む](../intermediate/15-aidev/01-test-first.md) |
+| <span class="term-star">★</span>Rules（`.claude/rules/`） | 分野やファイルごとのルール。`paths`で、効く範囲を決められる | [ルールとチームの設定](../intermediate/15-aidev/02-team-settings.md) |
+| <span class="term-star">★</span>権限のルール（Permission rules） | 道具の使用を、allow（許可）・ask（確認）・deny（禁止）で決める設定 | [ルールとチームの設定](../intermediate/15-aidev/02-team-settings.md) |
+| ☆globパターン（Glob pattern） | `**`や`*`で、ファイルの場所をまとめて表す書き方 | [ルールとチームの設定](../intermediate/15-aidev/02-team-settings.md) |
