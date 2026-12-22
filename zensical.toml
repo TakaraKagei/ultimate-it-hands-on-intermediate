@@ -76,6 +76,10 @@ nav = [
       "intermediate/11-sec/03-auth.md",
       "intermediate/11-sec/04-license.md",
     ] },
+    { "12 運用" = [
+      "intermediate/12-ops/index.md",
+      "intermediate/12-ops/01-logs.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

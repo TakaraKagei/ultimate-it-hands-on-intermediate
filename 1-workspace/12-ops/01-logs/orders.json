@@ -1,0 +1,8 @@
+[
+  {"order_id": "A-1001", "user": "tanaka", "items": [{"name": "ブレンド", "price": 450}], "card": "ok"},
+  {"order_id": "A-1002", "user": "hanako", "items": [{"name": "カフェラテ", "price": 550}, {"name": "スコーン", "price": 380}], "card": "ok"},
+  {"order_id": "A-1003", "user": "mori", "items": [{"name": "ブレンド", "price": 450}], "card": "expired"},
+  {"order_id": "A-1004", "user": "yamada", "items": [], "card": "ok"},
+  {"order_id": "A-1005", "user": "kitamura", "items": [{"name": "カフェラテ", "price": 550}], "card": "ok"},
+  {"order_id": "A-1006", "user": "sato", "items": [{"name": "ケーキ", "price": "480円"}], "card": "ok"}
+]

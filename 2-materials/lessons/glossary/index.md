@@ -220,3 +220,13 @@
 | ☆パーミッシブ（Permissive）ライセンス | MIT・BSDなど、条件が少なく、自由に使えるライセンス | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
 | ☆コピーレフト（Copyleft） | 書きかえたものや組み合わせたものにも、同じ条件を求める考え方（GPL・AGPLなど） | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
 | ☆デュアルライセンス（Dual license） | 2つのライセンスから選べるようにしたもの（例：AGPLか、有料の商用ライセンス） | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
+
+## 12 運用
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>構造化ログ（Structured logging） | 決まった欄を持つ形（JSONなど）で書くログ | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
+| <span class="term-star">★</span>ログレベル（Log level） | ログの重さ。DEBUG・INFO・WARNING・ERROR・CRITICAL | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
+| <span class="term-star">★</span>リクエストID（Request ID） | 1つのリクエストの処理で書くログに、共通で付ける印 | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
+| ☆ログの集約（Log aggregation） | 複数のサーバーのログを、1か所に集めて検索できるようにすること | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
+| ☆トレースバック（Traceback） | 例外が起きたときの、呼び出しの道すじ | [構造化ログと検索](../intermediate/12-ops/01-logs.md) |
