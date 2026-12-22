@@ -379,3 +379,7 @@
 | <span class="term-star">★</span>DLQ（Dead-letter queue） | 何度も失敗したメッセージを移しておく、別のキュー | [メッセージキューで分ける](../intermediate/16-arch/02-queue.md) |
 | ☆見えなくなる時間（Visibility timeout） | 取り出したメッセージが、ほかのワーカーから見えなくなる時間 | [メッセージキューで分ける](../intermediate/16-arch/02-queue.md) |
 | ☆非同期処理（Asynchronous processing） | 頼んだ処理の終わりを待たずに、先に進むやり方 | [メッセージキューで分ける](../intermediate/16-arch/02-queue.md) |
+| <span class="term-star">★</span>冪等性（Idempotency） | 同じ操作を何回行っても、1回行ったときと同じ結果になる性質 | [分散システムの難しさ](../intermediate/16-arch/03-distributed.md) |
+| <span class="term-star">★</span>冪等性キー（Idempotency key） | 同じリクエストかどうかを見分けるために、呼ぶ側が付ける一意の値 | [分散システムの難しさ](../intermediate/16-arch/03-distributed.md) |
+| <span class="term-star">★</span>楽観的ロック（Optimistic locking） | 版番号を比べて、読んだ後にほかの書きかえがあったら、書きかえを断るやり方 | [分散システムの難しさ](../intermediate/16-arch/03-distributed.md) |
+| ☆時計のずれ（Clock skew） | コンピュータごとに、時計の時刻が少しずつちがうこと | [分散システムの難しさ](../intermediate/16-arch/03-distributed.md) |
