@@ -29,6 +29,18 @@
         "preferInBody": "ですます",
         "preferInList": "",
         "strict": false
+      },
+      "ja-unnatural-alphabet": {
+        "allow": [
+          "a",
+          "i",
+          "u",
+          "e",
+          "o",
+          "n",
+          "/[A-Z]/",
+          "k"
+        ]
       }
     }
   }

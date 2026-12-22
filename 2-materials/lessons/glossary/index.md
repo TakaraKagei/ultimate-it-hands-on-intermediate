@@ -333,3 +333,13 @@
 | <span class="term-star">★</span>アトミック（Atomic） | 途中の状態が見えず、全部できたか、何もしなかったかのどちらかになること | [パイプラインを自動で動かす](../intermediate/13-data/03-pipeline.md) |
 | ☆指数バックオフ（Exponential backoff） | やり直すたびに、待つ時間を2倍などに延ばすこと | [パイプラインを自動で動かす](../intermediate/13-data/03-pipeline.md) |
 | ☆バックフィル（Backfill） | できていない過去の分を、あとからまとめて処理すること | [パイプラインを自動で動かす](../intermediate/13-data/03-pipeline.md) |
+
+## 14 AI・機械学習
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>k近傍法（k-nearest neighbors） | 近いk個のデータの値（平均や多数決）で予測する方法 | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |
+| <span class="term-star">★</span>標準化（Standardization） | 列ごとに平均0・標準偏差1にそろえること | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |
+| <span class="term-star">★</span>データの漏れ（Data leakage） | 予測するときには使えない情報が、学習に入ってしまうこと | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |
+| ☆特徴（Feature） | 予測の手がかりにする値（曜日・気温など） | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |
+| ☆平均絶対誤差（MAE） | 予測と実際の差の大きさの平均 | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |

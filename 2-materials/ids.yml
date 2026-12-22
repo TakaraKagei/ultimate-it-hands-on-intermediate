@@ -54,5 +54,6 @@ lessons:
   I01-DATA-001: 2-materials/lessons/intermediate/13-data/01-pandas.md
   I01-DATA-002: 2-materials/lessons/intermediate/13-data/02-sql-chart.md
   I01-DATA-003: 2-materials/lessons/intermediate/13-data/03-pipeline.md
+  I01-AIML-001: 2-materials/lessons/intermediate/14-aiml/01-knn.md
 
 renamed: {}

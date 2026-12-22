@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-AIML-001-H1
+lesson: I01-AIML-001
+target: 14-aiml/01-knn
+solution: 2-materials/answers/intermediate/aiml/I01-AIML-001
+files:
+  - knn.py

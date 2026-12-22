@@ -108,6 +108,10 @@ nav = [
       "intermediate/13-data/02-sql-chart.md",
       "intermediate/13-data/03-pipeline.md",
     ] },
+    { "14 AI・機械学習" = [
+      "intermediate/14-aiml/index.md",
+      "intermediate/14-aiml/01-knn.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]
