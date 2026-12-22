@@ -1,0 +1,7 @@
+# こもれび珈琲の、1か月に使う量の見込み（予約 月3,000件・画面の表示 月5万回 くらい）
+container_vcpu_seconds: 250000
+container_memory_gib_seconds: 125000
+requests: 150000
+database_hours: 730
+storage_gib_months: 10
+egress_gib: 4

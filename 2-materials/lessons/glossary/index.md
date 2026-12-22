@@ -397,3 +397,6 @@
 | ☆E2Eテスト（End-to-end test） | 画面の操作から、データベースまでを通して確かめるテスト | [画面とテスト](../intermediate/17-cap/03-web-test.md) |
 | <span class="term-star">★</span>名前付きボリューム（Named volume） | Dockerが管理する、コンテナとは別のデータの置き場所 | [コンテナとCIで届ける](../intermediate/17-cap/04-deliver.md) |
 | ☆ビルドキャッシュ（Build cache） | 前に作った層を使い回して、ビルドを速くする仕組み | [コンテナとCIで届ける](../intermediate/17-cap/04-deliver.md) |
+| <span class="term-star">★</span>予算の知らせ（Budget alert） | 費用が決めた額の何％を超えたら知らせる仕組み。使うのを止めるとは限らない | [クラウドに公開する準備](../intermediate/17-cap/05-cloud.md) |
+| ☆管理されたデータベース（Managed database） | 動かす・バックアップ・更新をクラウドが行うデータベース | [クラウドに公開する準備](../intermediate/17-cap/05-cloud.md) |
+| ☆無料枠（Free tier） | 決まった量まで、費用がかからない仕組み | [クラウドに公開する準備](../intermediate/17-cap/05-cloud.md) |

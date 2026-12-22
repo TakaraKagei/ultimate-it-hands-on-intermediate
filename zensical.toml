@@ -133,6 +133,7 @@ nav = [
       "intermediate/17-cap/02-api.md",
       "intermediate/17-cap/03-web-test.md",
       "intermediate/17-cap/04-deliver.md",
+      "intermediate/17-cap/05-cloud.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

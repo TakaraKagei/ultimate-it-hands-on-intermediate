@@ -1,0 +1,10 @@
+# 練習用の、架空の値段です（本当の値段ではありません）。
+# 本当の値段は、使うクラウドの公式の料金ページと、料金の計算ツールで確かめてください。
+currency: 円
+items:
+  container_vcpu_seconds:       { unit_price: 0.0036, free: 180000 }   # コンテナの CPU（1 vCPU を1秒）
+  container_memory_gib_seconds: { unit_price: 0.0004, free: 360000 }   # コンテナのメモリ（1 GiB を1秒）
+  requests:                     { unit_price: 0.00006, free: 2000000 } # リクエストの数
+  database_hours:               { unit_price: 3.0, free: 0 }           # 管理されたデータベース（1時間）
+  storage_gib_months:           { unit_price: 3.5, free: 5 }           # バックアップの置き場所（1 GiB を1か月）
+  egress_gib:                   { unit_price: 18.0, free: 1 }          # インターネットへの送信（1 GiB）
