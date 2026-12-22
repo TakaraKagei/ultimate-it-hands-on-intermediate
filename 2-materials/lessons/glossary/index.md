@@ -350,3 +350,7 @@
 | <span class="term-star">★</span>構造化出力（Structured outputs） | 答えを、決めたJSONの形で返してもらうしくみ | [Claude APIを呼ぶ](../intermediate/14-aiml/03-claude-api.md) |
 | ☆stop_reason | 返事が止まった理由。`end_turn`なら最後まで答えた | [Claude APIを呼ぶ](../intermediate/14-aiml/03-claude-api.md) |
 | ☆プロンプトインジェクション（Prompt injection） | 読ませた文の中の指示で、LLMの動きを変えようとすること | [Claude APIを呼ぶ](../intermediate/14-aiml/03-claude-api.md) |
+| <span class="term-star">★</span>RAG（Retrieval-Augmented Generation） | 関係のある資料を検索してから、それをもとにLLMに答えてもらう方法 | [検索してから答えるRAG](../intermediate/14-aiml/04-rag.md) |
+| <span class="term-star">★</span>Embedding（埋め込み） | 文を、意味の近さが分かる数のベクトルにすること | [検索してから答えるRAG](../intermediate/14-aiml/04-rag.md) |
+| ☆コサイン類似度（Cosine similarity） | 2つのベクトルの向きの近さ。1に近いほど似ている | [検索してから答えるRAG](../intermediate/14-aiml/04-rag.md) |
+| ☆TF-IDF | 文書の中でよく出て、ほかの文書にはあまり出ない言葉ほど、重くする方法 | [検索してから答えるRAG](../intermediate/14-aiml/04-rag.md) |
