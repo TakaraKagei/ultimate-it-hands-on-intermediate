@@ -111,6 +111,7 @@ nav = [
     { "14 AI・機械学習" = [
       "intermediate/14-aiml/index.md",
       "intermediate/14-aiml/01-knn.md",
+      "intermediate/14-aiml/02-model-select.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

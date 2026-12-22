@@ -343,3 +343,7 @@
 | <span class="term-star">★</span>データの漏れ（Data leakage） | 予測するときには使えない情報が、学習に入ってしまうこと | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |
 | ☆特徴（Feature） | 予測の手がかりにする値（曜日・気温など） | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |
 | ☆平均絶対誤差（MAE） | 予測と実際の差の大きさの平均 | [前処理と標準化・k近傍法](../intermediate/14-aiml/01-knn.md) |
+| <span class="term-star">★</span>交差検証（Cross-validation） | データを何通りにも分け、学習と確かめを繰り返して、平均で評価すること | [モデルの比べ方](../intermediate/14-aiml/02-model-select.md) |
+| <span class="term-star">★</span>ハイパーパラメータ（Hyperparameter） | 人が決めるモデルの設定（k近傍法のkなど） | [モデルの比べ方](../intermediate/14-aiml/02-model-select.md) |
+| ☆確かめ用のデータ（Validation data） | モデルやハイパーパラメータを選ぶために使うデータ | [モデルの比べ方](../intermediate/14-aiml/02-model-select.md) |
+| ☆過学習（Overfitting） | 学習に使ったデータに合わせすぎて、新しいデータで外れること | [モデルの比べ方](../intermediate/14-aiml/02-model-select.md) |
