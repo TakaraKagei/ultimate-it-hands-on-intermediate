@@ -80,6 +80,12 @@
 | ☆FIN | 「もう送るものはない」と伝え、接続を閉じ始める印 | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
 | ☆tcpdump | パケットを記録して表示するコマンド | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
 | ☆一時的なポート（Ephemeral port） | クライアント側で、OSが空いている番号を選んで使うポート | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
+| <span class="term-star">★</span>TLS | 通信を暗号化し、相手を証明書で確かめる仕組み。HTTPSはHTTP＋TLS | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
+| <span class="term-star">★</span>サーバー証明書（Server certificate） | 「この名前の持ち主は、この鍵を持っている」と認証局が署名したもの | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
+| <span class="term-star">★</span>状態コード（Status code） | レスポンスの結果を表す3けたの数 | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
+| ☆認証局（CA） | 証明書に署名する、信用された組織 | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
+| ☆SAN（Subject Alternative Name） | 証明書が使える名前の一覧 | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
+| ☆HSTS | 次からはHTTPSだけで来るように、ブラウザに伝えるヘッダー | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
 
 ## 04 プログラミング
 

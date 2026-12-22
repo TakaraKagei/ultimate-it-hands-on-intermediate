@@ -50,3 +50,6 @@ tfplan
 # 01章の measure.py が作るファイル
 1-workspace/01-comp/01-cache/menu.json
 1-workspace/01-comp/03-encoding/merged.csv
+
+# 03章04 の make_certs.sh が作る練習用の鍵と証明書（秘密鍵を含むので入れない）
+1-workspace/03-net/04-https/certs/
