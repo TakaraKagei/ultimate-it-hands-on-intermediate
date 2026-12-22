@@ -46,3 +46,6 @@ tfplan
 1-workspace/11-sec/02-ssh/practice_key*
 1-workspace/11-sec/02-ssh/prices.txt*
 1-workspace/11-sec/02-ssh/allowed_signers
+
+# 01章の measure.py が作るファイル
+1-workspace/01-comp/01-cache/menu.json

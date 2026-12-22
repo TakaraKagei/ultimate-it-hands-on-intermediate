@@ -20,6 +20,10 @@ nav = [
       "intermediate/00-start/01-guide.md",
       "intermediate/00-start/02-tools.md",
     ] },
+    { "01 コンピュータ" = [
+      "intermediate/01-comp/index.md",
+      "intermediate/01-comp/01-cache.md",
+    ] },
     { "04 プログラミング" = [
       "intermediate/04-prog/index.md",
       "intermediate/04-prog/01-types.md",

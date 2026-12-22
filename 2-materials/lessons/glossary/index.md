@@ -15,6 +15,17 @@
 | <span class="term-star">★</span>Docker Compose | いくつものコンテナを、1つの設定ファイルでまとめて動かす道具 | [中級の道具をそろえよう](../intermediate/00-start/02-tools.md) |
 | ☆upstream | Forkの元になった、公開元のリポジトリ | [中級の道具をそろえよう](../intermediate/00-start/02-tools.md) |
 
+## 01 コンピュータ
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>キャッシュ（Cache） | 一度読んだデータを、速く取り出せる場所に置いておく仕組み | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
+| <span class="term-star">★</span>メモリの階層（Memory hierarchy） | 速くて小さい場所から、遅くて大きい場所までの並び | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
+| <span class="term-star">★</span>ヒット率（Hit rate） | キャッシュから取り出せた割合 | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
+| ☆TTL（Time To Live） | キャッシュに入れたものを使える時間 | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
+| ☆LRU | いちばん長く使われていないものから追い出す決まり | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
+| ☆スワップ（Swap） | メモリが足りないとき、中身の一部をディスクに逃がすこと | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
+
 ## 04 プログラミング
 
 | 用語 | 意味 | 学ぶページ |
@@ -142,7 +153,6 @@
 | ☆冪等（べきとう） | 何回実行しても、同じ結果になること | [ボリュームとネットワーク](../intermediate/08-virt/01-volume-network.md) |
 | ☆名前のないボリューム | 名前を付けずに作られたボリューム。長い番号だけが付く | [ボリュームとネットワーク](../intermediate/08-virt/01-volume-network.md) |
 | <span class="term-star">★</span>ヘルスチェック（Health check） | サービスが正しく動いていて、使える状態かを定期的に確かめる仕組み | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
-| <span class="term-star">★</span>キャッシュ（Cache） | 時間のかかる結果を一時的に置いておき、次からすぐ返す仕組み | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
 | ☆Redis | メモリにデータを置く、とても速いデータベース。キャッシュによく使われる | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
 | ☆.env | 環境ごとに違う値や、秘密の値を書いておくファイル。Gitに入れない | [Docker Composeで組み立てる](../intermediate/08-virt/02-compose.md) |
 | <span class="term-star">★</span>マルチステージビルド（Multi-stage build） | Dockerfileを複数の段に分け、最後の段に必要なものだけを持ってくる書き方 | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
