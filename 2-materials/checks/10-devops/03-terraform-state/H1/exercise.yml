@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-DEVOPS-003-H1
+lesson: I01-DEVOPS-003
+target: 10-devops/03-terraform-state
+solution: 2-materials/answers/intermediate/devops/I01-DEVOPS-003
+files:
+  - tf_review.py
+  - .gitignore

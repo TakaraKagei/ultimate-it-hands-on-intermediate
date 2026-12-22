@@ -1,0 +1,366 @@
+{
+  "format_version": "1.2",
+  "terraform_version": "1.17.1",
+  "variables": {
+    "shop": {
+      "value": "honten"
+    }
+  },
+  "planned_values": {
+    "outputs": {
+      "menu_path": {
+        "sensitive": false,
+        "type": "string",
+        "value": "./out/honten-menu.txt"
+      }
+    },
+    "root_module": {
+      "resources": [
+        {
+          "address": "local_file.honten_menu",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "honten_menu",
+          "provider_name": "registry.terraform.io/hashicorp/local",
+          "schema_version": 0,
+          "values": {
+            "content": "ブレンド 450\nカフェラテ 550\n",
+            "content_base64": null,
+            "directory_permission": "0777",
+            "file_permission": "0777",
+            "filename": "./out/honten-menu.txt",
+            "sensitive_content": null,
+            "source": null
+          },
+          "sensitive_values": {}
+        },
+        {
+          "address": "local_file.staff_note",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "staff_note",
+          "provider_name": "registry.terraform.io/hashicorp/local",
+          "schema_version": 0,
+          "values": {
+            "content": "朝の担当：山田\n",
+            "content_base64": null,
+            "directory_permission": "0777",
+            "file_permission": "0777",
+            "filename": "./out/staff.txt",
+            "sensitive_content": null,
+            "source": null
+          },
+          "sensitive_values": {
+            "sensitive_content": true
+          }
+        },
+        {
+          "address": "random_password.db",
+          "mode": "managed",
+          "type": "random_password",
+          "name": "db",
+          "provider_name": "registry.terraform.io/hashicorp/random",
+          "schema_version": 3,
+          "values": {
+            "keepers": null,
+            "length": 20,
+            "lower": true,
+            "min_lower": 0,
+            "min_numeric": 0,
+            "min_special": 0,
+            "min_upper": 0,
+            "number": true,
+            "numeric": true,
+            "override_special": null,
+            "special": false,
+            "upper": true
+          },
+          "sensitive_values": {
+            "bcrypt_hash": true,
+            "result": true
+          }
+        }
+      ]
+    }
+  },
+  "resource_changes": [
+    {
+      "address": "local_file.honten_menu",
+      "previous_address": "local_file.menu",
+      "mode": "managed",
+      "type": "local_file",
+      "name": "honten_menu",
+      "provider_name": "registry.terraform.io/hashicorp/local",
+      "change": {
+        "actions": [
+          "delete",
+          "create"
+        ],
+        "before": {
+          "content": "ブレンド 450\nカフェラテ 520\n",
+          "content_base64": null,
+          "content_base64sha256": "m9pPQVxZpSPLuDYXAYFXT0vemfq+lsDBHNSLNkusv/A=",
+          "content_base64sha512": "zs98HsWn9FEkSiG10gjrw90Jxc6WffuKWXeuvCLd9r5MAldOQbcNtygd/lVPUXsU5VMKnphqu7lhLrjb0p+P0A==",
+          "content_md5": "0b6b621843e32ef12381fd8da1eb5d2b",
+          "content_sha1": "ce2312b75fe1d70fad247d5c87cb0285f9782b2e",
+          "content_sha256": "9bda4f415c59a523cbb836170181574f4bde99fabe96c0c11cd48b364bacbff0",
+          "content_sha512": "cecf7c1ec5a7f451244a21b5d208ebc3dd09c5ce967dfb8a5977aebc22ddf6be4c02574e41b70db7281dfe554f517b14e5530a9e986abbb9612eb8dbd29f8fd0",
+          "directory_permission": "0777",
+          "file_permission": "0777",
+          "filename": "./out/honten-menu.txt",
+          "id": "ce2312b75fe1d70fad247d5c87cb0285f9782b2e",
+          "sensitive_content": null,
+          "source": null
+        },
+        "after": {
+          "content": "ブレンド 450\nカフェラテ 550\n",
+          "content_base64": null,
+          "directory_permission": "0777",
+          "file_permission": "0777",
+          "filename": "./out/honten-menu.txt",
+          "sensitive_content": null,
+          "source": null
+        },
+        "after_unknown": {
+          "content_base64sha256": true,
+          "content_base64sha512": true,
+          "content_md5": true,
+          "content_sha1": true,
+          "content_sha256": true,
+          "content_sha512": true,
+          "id": true
+        },
+        "before_sensitive": {
+          "sensitive_content": true
+        },
+        "after_sensitive": {
+          "sensitive_content": true
+        },
+        "replace_paths": [
+          [
+            "content"
+          ]
+        ]
+      },
+      "action_reason": "replace_because_cannot_update"
+    },
+    {
+      "address": "local_file.staff_note",
+      "mode": "managed",
+      "type": "local_file",
+      "name": "staff_note",
+      "provider_name": "registry.terraform.io/hashicorp/local",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "content": "朝の担当：山田\n",
+          "content_base64": null,
+          "directory_permission": "0777",
+          "file_permission": "0777",
+          "filename": "./out/staff.txt",
+          "sensitive_content": null,
+          "source": null
+        },
+        "after_unknown": {
+          "content_base64sha256": true,
+          "content_base64sha512": true,
+          "content_md5": true,
+          "content_sha1": true,
+          "content_sha256": true,
+          "content_sha512": true,
+          "id": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "sensitive_content": true
+        }
+      }
+    },
+    {
+      "address": "random_password.db",
+      "mode": "managed",
+      "type": "random_password",
+      "name": "db",
+      "provider_name": "registry.terraform.io/hashicorp/random",
+      "change": {
+        "actions": [
+          "create"
+        ],
+        "before": null,
+        "after": {
+          "keepers": null,
+          "length": 20,
+          "lower": true,
+          "min_lower": 0,
+          "min_numeric": 0,
+          "min_special": 0,
+          "min_upper": 0,
+          "number": true,
+          "numeric": true,
+          "override_special": null,
+          "special": false,
+          "upper": true
+        },
+        "after_unknown": {
+          "bcrypt_hash": true,
+          "id": true,
+          "result": true
+        },
+        "before_sensitive": false,
+        "after_sensitive": {
+          "bcrypt_hash": true,
+          "result": true
+        }
+      }
+    }
+  ],
+  "output_changes": {
+    "menu_path": {
+      "actions": [
+        "no-op"
+      ],
+      "before": "./out/honten-menu.txt",
+      "after": "./out/honten-menu.txt",
+      "after_unknown": false,
+      "before_sensitive": false,
+      "after_sensitive": false
+    }
+  },
+  "prior_state": {
+    "format_version": "1.0",
+    "terraform_version": "1.17.1",
+    "values": {
+      "outputs": {
+        "menu_path": {
+          "sensitive": false,
+          "value": "./out/honten-menu.txt",
+          "type": "string"
+        }
+      },
+      "root_module": {
+        "resources": [
+          {
+            "address": "local_file.honten_menu",
+            "mode": "managed",
+            "type": "local_file",
+            "name": "honten_menu",
+            "provider_name": "registry.terraform.io/hashicorp/local",
+            "schema_version": 0,
+            "values": {
+              "content": "ブレンド 450\nカフェラテ 520\n",
+              "content_base64": null,
+              "content_base64sha256": "m9pPQVxZpSPLuDYXAYFXT0vemfq+lsDBHNSLNkusv/A=",
+              "content_base64sha512": "zs98HsWn9FEkSiG10gjrw90Jxc6WffuKWXeuvCLd9r5MAldOQbcNtygd/lVPUXsU5VMKnphqu7lhLrjb0p+P0A==",
+              "content_md5": "0b6b621843e32ef12381fd8da1eb5d2b",
+              "content_sha1": "ce2312b75fe1d70fad247d5c87cb0285f9782b2e",
+              "content_sha256": "9bda4f415c59a523cbb836170181574f4bde99fabe96c0c11cd48b364bacbff0",
+              "content_sha512": "cecf7c1ec5a7f451244a21b5d208ebc3dd09c5ce967dfb8a5977aebc22ddf6be4c02574e41b70db7281dfe554f517b14e5530a9e986abbb9612eb8dbd29f8fd0",
+              "directory_permission": "0777",
+              "file_permission": "0777",
+              "filename": "./out/honten-menu.txt",
+              "id": "ce2312b75fe1d70fad247d5c87cb0285f9782b2e",
+              "sensitive_content": null,
+              "source": null
+            },
+            "sensitive_values": {
+              "sensitive_content": true
+            }
+          }
+        ]
+      }
+    }
+  },
+  "configuration": {
+    "provider_config": {
+      "local": {
+        "name": "local",
+        "full_name": "registry.terraform.io/hashicorp/local",
+        "version_constraint": "~> 2.5"
+      },
+      "random": {
+        "name": "random",
+        "full_name": "registry.terraform.io/hashicorp/random",
+        "version_constraint": "~> 3.7"
+      }
+    },
+    "root_module": {
+      "outputs": {
+        "menu_path": {
+          "expression": {
+            "references": [
+              "local_file.honten_menu.filename",
+              "local_file.honten_menu"
+            ]
+          }
+        }
+      },
+      "resources": [
+        {
+          "address": "local_file.honten_menu",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "honten_menu",
+          "provider_config_key": "local",
+          "expressions": {
+            "content": {
+              "constant_value": "ブレンド 450\nカフェラテ 550\n"
+            },
+            "filename": {
+              "references": [
+                "path.module",
+                "var.shop"
+              ]
+            }
+          },
+          "schema_version": 0
+        },
+        {
+          "address": "local_file.staff_note",
+          "mode": "managed",
+          "type": "local_file",
+          "name": "staff_note",
+          "provider_config_key": "local",
+          "expressions": {
+            "content": {
+              "constant_value": "朝の担当：山田\n"
+            },
+            "filename": {
+              "references": [
+                "path.module"
+              ]
+            }
+          },
+          "schema_version": 0
+        },
+        {
+          "address": "random_password.db",
+          "mode": "managed",
+          "type": "random_password",
+          "name": "db",
+          "provider_config_key": "random",
+          "expressions": {
+            "length": {
+              "constant_value": 20
+            },
+            "special": {
+              "constant_value": false
+            }
+          },
+          "schema_version": 3
+        }
+      ],
+      "variables": {
+        "shop": {
+          "default": "honten"
+        }
+      }
+    }
+  },
+  "timestamp": "2026-12-22T05:25:33Z",
+  "applyable": true,
+  "complete": true,
+  "errored": false
+}

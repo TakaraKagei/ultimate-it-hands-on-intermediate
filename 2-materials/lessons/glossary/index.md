@@ -181,3 +181,9 @@
 | <span class="term-star">★</span>ローテーション（Rotation） | 鍵やパスワードを、新しいものに変えること | [Secretsと環境の分け方](../intermediate/10-devops/02-secrets.md) |
 | ☆ステージング（Staging） | 本番に近い形で、本番に出す前に確かめる環境 | [Secretsと環境の分け方](../intermediate/10-devops/02-secrets.md) |
 | ☆フェイルファスト（Fail fast） | 問題があれば、早い段階ですぐに止まること | [Secretsと環境の分け方](../intermediate/10-devops/02-secrets.md) |
+| <span class="term-star">★</span>state（状態ファイル） | Terraformが、作ったリソースと、その属性を覚えておくファイル | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
+| <span class="term-star">★</span>plan | 設定とstate・本物を見比べて、何をするかを示したもの | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
+| <span class="term-star">★</span>ロック（State locking） | stateを書くあいだ、ほかの人が書けないようにすること | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
+| ☆リモートバックエンド | stateを、手元ではなく共有の場所（S3など）に置く仕組み | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
+| ☆ドリフト（Drift） | Terraformの外で、本物のリソースが変わってしまうこと | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
+| ☆moved ブロック | リソースの名前が変わったことを、Terraformに伝える書き方 | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |

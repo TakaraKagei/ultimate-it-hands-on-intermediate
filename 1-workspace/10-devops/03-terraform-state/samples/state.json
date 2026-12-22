@@ -1,0 +1,130 @@
+{
+  "version": 4,
+  "terraform_version": "1.17.1",
+  "serial": 6,
+  "lineage": "6ac63b97-4aa5-1598-e01e-32a19c80605c",
+  "outputs": {
+    "menu_path": {
+      "value": "./out/honten-menu.txt",
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "mode": "managed",
+      "type": "local_file",
+      "name": "honten_menu",
+      "provider": "provider[\"registry.terraform.io/hashicorp/local\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "content": "ブレンド 450\nカフェラテ 550\n",
+            "content_base64": null,
+            "content_base64sha256": "HUPrkFIzWWqxrVATyRqfz/AFGMfFdNWbZqJxdxrO4OU=",
+            "content_base64sha512": "aoNyI2atn1FMvrqkyhv0C9S5pGMlgduLAIM1IyGRAsC54DE2jqgtJSsZHdehDbJHhxbTevaEcvEH8uJ1riWk8w==",
+            "content_md5": "1b5e1af1e7c7df8d5ea55a5ebea9452c",
+            "content_sha1": "2befbd0a3eeaa8faf8a29033cd06ae5541173665",
+            "content_sha256": "1d43eb905233596ab1ad5013c91a9fcff00518c7c574d59b66a271771acee0e5",
+            "content_sha512": "6a83722366ad9f514cbebaa4ca1bf40bd4b9a4632581db8b00833523219102c0b9e031368ea82d252b191dd7a10db2478716d37af68472f107f2e275ae25a4f3",
+            "directory_permission": "0777",
+            "file_permission": "0777",
+            "filename": "./out/honten-menu.txt",
+            "id": "2befbd0a3eeaa8faf8a29033cd06ae5541173665",
+            "sensitive_content": null,
+            "source": null
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "sensitive_content"
+              }
+            ]
+          ],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "local_file",
+      "name": "staff_note",
+      "provider": "provider[\"registry.terraform.io/hashicorp/local\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "content": "朝の担当：山田\n",
+            "content_base64": null,
+            "content_base64sha256": "GqSWJnpq++iq2ymQJT5t0GWygxUTcryws48GnSpaEo8=",
+            "content_base64sha512": "v5SxqDebZdMXjoOuQyBri309ZWToV/L/SW36pFoKogh0cCkIc0kzRo/v8a+Ypo3VWzer5jr29WkxHpH1b0u5Qw==",
+            "content_md5": "9e56b7ba7785a97213f8371a407c650c",
+            "content_sha1": "13515873f6634f8384a9e7f462a6877e0e865230",
+            "content_sha256": "1aa496267a6afbe8aadb2990253e6dd065b283151372bcb0b38f069d2a5a128f",
+            "content_sha512": "bf94b1a8379b65d3178e83ae43206b8b7d3d6564e857f2ff496dfaa45a0aa20874702908734933468feff1af98a68dd55b37abe63af6f569311e91f56f4bb943",
+            "directory_permission": "0777",
+            "file_permission": "0777",
+            "filename": "./out/staff.txt",
+            "id": "13515873f6634f8384a9e7f462a6877e0e865230",
+            "sensitive_content": null,
+            "source": null
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "sensitive_content"
+              }
+            ]
+          ],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "random_password",
+      "name": "db",
+      "provider": "provider[\"registry.terraform.io/hashicorp/random\"]",
+      "instances": [
+        {
+          "schema_version": 3,
+          "attributes": {
+            "bcrypt_hash": "$2a$10$SampleHashOnlyForThisLessonXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+            "id": "none",
+            "keepers": null,
+            "length": 20,
+            "lower": true,
+            "min_lower": 0,
+            "min_numeric": 0,
+            "min_special": 0,
+            "min_upper": 0,
+            "number": true,
+            "numeric": true,
+            "override_special": null,
+            "result": "SamplePw0nlyForDemo1",
+            "special": false,
+            "upper": true
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "bcrypt_hash"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "result"
+              }
+            ]
+          ],
+          "identity_schema_version": 0
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}

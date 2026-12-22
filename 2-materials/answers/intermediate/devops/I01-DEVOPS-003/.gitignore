@@ -1,0 +1,13 @@
+# Terraform の作業フォルダ（プロバイダーなど。init で作り直せる）
+.terraform/
+# state は秘密を平文で含むので、Git に入れない
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+# 変数の値（秘密を含むことがある）
+*.tfvars
+*.tfvars.json
+# 保存した plan も秘密を含む
+tfplan
+crash.log
+# .terraform.lock.hcl は入れる（プロバイダーの版をそろえるため）

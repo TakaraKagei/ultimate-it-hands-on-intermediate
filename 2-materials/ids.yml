@@ -31,5 +31,6 @@ lessons:
   I01-CLOUD-002: 2-materials/lessons/intermediate/09-cloud/02-iam.md
   I01-DEVOPS-001: 2-materials/lessons/intermediate/10-devops/01-pipeline.md
   I01-DEVOPS-002: 2-materials/lessons/intermediate/10-devops/02-secrets.md
+  I01-DEVOPS-003: 2-materials/lessons/intermediate/10-devops/03-terraform-state.md
 
 renamed: {}

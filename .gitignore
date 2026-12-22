@@ -32,3 +32,12 @@ Thumbs.db
 # 演習で作るデータベース・出力
 *.db
 .mypy_cache/
+
+# Terraform を試したときにできるもの（state は秘密を含む）
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+tfplan
+1-workspace/10-devops/03-terraform-state/infra/out/
+1-workspace/10-devops/03-terraform-state/infra/.terraform.lock.hcl

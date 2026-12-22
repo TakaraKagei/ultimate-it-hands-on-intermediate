@@ -1,0 +1,44 @@
+# 2つ目の版（レッスンの「動かしてみよう」で、main.tf をこの内容に置きかえる）
+
+
+terraform {
+  required_providers {
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.7"
+    }
+    local = {
+      source  = "hashicorp/local"
+      version = "~> 2.5"
+    }
+  }
+}
+
+variable "shop" {
+  type    = string
+  default = "honten"
+}
+
+resource "local_file" "honten_menu" {
+  filename = "${path.module}/out/${var.shop}-menu.txt"
+  content  = "ブレンド 450\nカフェラテ 550\n"
+}
+
+output "menu_path" {
+  value = local_file.honten_menu.filename
+}
+
+resource "random_password" "db" {
+  length  = 20
+  special = false
+}
+
+resource "local_file" "staff_note" {
+  filename = "${path.module}/out/staff.txt"
+  content  = "朝の担当：山田\n"
+}
+
+moved {
+  from = local_file.menu
+  to   = local_file.honten_menu
+}
