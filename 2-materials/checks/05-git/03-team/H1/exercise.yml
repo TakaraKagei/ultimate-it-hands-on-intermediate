@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-GIT-003-H1
+lesson: I01-GIT-003
+target: 05-git/03-team
+solution: 2-materials/answers/intermediate/git/I01-GIT-003
+files:
+  - commit_msg.py
+  - CODEOWNERS

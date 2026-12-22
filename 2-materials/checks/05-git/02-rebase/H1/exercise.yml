@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-GIT-002-H1
+lesson: I01-GIT-002
+target: 05-git/02-rebase
+solution: 2-materials/answers/intermediate/git/I01-GIT-002
+files:
+  - branch_status.py

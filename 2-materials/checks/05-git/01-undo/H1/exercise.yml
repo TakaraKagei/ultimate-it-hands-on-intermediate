@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-GIT-001-H1
+lesson: I01-GIT-001
+target: 05-git/01-undo
+solution: 2-materials/answers/intermediate/git/I01-GIT-001
+files:
+  - undo.py

@@ -12,5 +12,9 @@ lessons:
   I01-PROG-005: 2-materials/lessons/intermediate/04-prog/05-sort.md
   I01-PROG-006: 2-materials/lessons/intermediate/04-prog/06-testable.md
   I01-PROG-007: 2-materials/lessons/intermediate/04-prog/07-design.md
+  I01-GIT-001: 2-materials/lessons/intermediate/05-git/01-undo.md
+  I01-GIT-002: 2-materials/lessons/intermediate/05-git/02-rebase.md
+  I01-GIT-003: 2-materials/lessons/intermediate/05-git/03-team.md
+  I01-GIT-004: 2-materials/lessons/intermediate/05-git/04-pr-review.md
 
 renamed: {}

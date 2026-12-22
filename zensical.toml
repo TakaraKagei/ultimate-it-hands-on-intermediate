@@ -30,6 +30,13 @@ nav = [
       "intermediate/04-prog/06-testable.md",
       "intermediate/04-prog/07-design.md",
     ] },
+    { "05 Git・GitHub" = [
+      "intermediate/05-git/index.md",
+      "intermediate/05-git/01-undo.md",
+      "intermediate/05-git/02-rebase.md",
+      "intermediate/05-git/03-team.md",
+      "intermediate/05-git/04-pr-review.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

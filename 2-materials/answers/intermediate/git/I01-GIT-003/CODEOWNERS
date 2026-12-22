@@ -1,0 +1,5 @@
+# だれがレビューするかの決まり（下にある行ほど優先される）
+*                 @komorebi-dev/leads
+*.py              @komorebi-dev/backend
+/docs/            @komorebi-dev/pm
+/cafe/menu.py     @komorebi-dev/pm @komorebi-dev/backend

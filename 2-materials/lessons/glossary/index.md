@@ -56,3 +56,27 @@
 | <span class="term-star">★</span>インターフェース（Interface） | 部品の使い方（名前・引数・戻り値）。中の作りとは分けて決める | [設計を自分で考える](../intermediate/04-prog/07-design.md) |
 | <span class="term-star">★</span>設計（Design） | 要件を、どんな部品に分けて、どうつなぐかを決めること | [設計を自分で考える](../intermediate/04-prog/07-design.md) |
 | ☆設計メモ | 分け方・決めたこと・迷ったことを短く書いた文書 | [設計を自分で考える](../intermediate/04-prog/07-design.md) |
+
+## 05 Git・GitHub
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>revert | 指定したコミットを打ち消す、新しいコミットを作ること | [取り消しと書き直し](../intermediate/05-git/01-undo.md) |
+| <span class="term-star">★</span>reset | ブランチが指すコミットを、前に戻すこと。履歴が書きかわる | [取り消しと書き直し](../intermediate/05-git/01-undo.md) |
+| <span class="term-star">★</span>HEAD | 今いるところ（今のブランチの最新のコミット）を指す名前 | [取り消しと書き直し](../intermediate/05-git/01-undo.md) |
+| ☆restore | 作業中のファイルや、ステージを元に戻すコマンド | [取り消しと書き直し](../intermediate/05-git/01-undo.md) |
+| ☆reflog | HEADが動いた記録。resetで戻したコミットを探すのに使う | [取り消しと書き直し](../intermediate/05-git/01-undo.md) |
+| <span class="term-star">★</span>rebase | 自分のコミットを、別のコミットの先に付け直すこと | [rebaseと履歴の整理](../intermediate/05-git/02-rebase.md) |
+| <span class="term-star">★</span>マージコミット（Merge commit） | 2つの履歴をつなぐために作られるコミット | [rebaseと履歴の整理](../intermediate/05-git/02-rebase.md) |
+| <span class="term-star">★</span>コンフリクト（Conflict） | 同じ場所を両方が変えていて、自動でまとめられない状態 | [rebaseと履歴の整理](../intermediate/05-git/02-rebase.md) |
+| ☆対話的rebase | `git rebase -i`。コミットをまとめる・消す・直すことができる | [rebaseと履歴の整理](../intermediate/05-git/02-rebase.md) |
+| ☆強制push | `git push --force`。リモートの履歴を、自分の履歴で上書きすること | [rebaseと履歴の整理](../intermediate/05-git/02-rebase.md) |
+| <span class="term-star">★</span>ブランチ保護（Branch protection） | 特定のブランチへの直接pushや、条件を満たさないマージを禁止するGitHubの機能 | [チームのブランチ運用](../intermediate/05-git/03-team.md) |
+| <span class="term-star">★</span>CODEOWNERS | ファイルごとに、レビューする人を決めるファイル | [チームのブランチ運用](../intermediate/05-git/03-team.md) |
+| <span class="term-star">★</span>フック（Hook） | Gitが、コミットなどのタイミングで自動的に実行するプログラム | [チームのブランチ運用](../intermediate/05-git/03-team.md) |
+| ☆Conventional Commits | `種類: 要約`の形でコミットメッセージを書く決まり | [チームのブランチ運用](../intermediate/05-git/03-team.md) |
+| ☆ステータスチェック | PRで自動的に動くテストなどの結果。合格をマージの条件にできる | [チームのブランチ運用](../intermediate/05-git/03-team.md) |
+| <span class="term-star">★</span>コードレビュー（Code review） | ほかの人が書いたコードを読み、問題を見つけて伝えること | [PRレビューの実践](../intermediate/05-git/04-pr-review.md) |
+| <span class="term-star">★</span>秘密情報（Secret） | APIキー・パスワード・秘密鍵など、他人に知られてはいけない値 | [PRレビューの実践](../intermediate/05-git/04-pr-review.md) |
+| <span class="term-star">★</span>環境変数（Environment variable） | プログラムの外から渡す設定の値。秘密情報をコードに書かずに渡すのに使う | [PRレビューの実践](../intermediate/05-git/04-pr-review.md) |
+| ☆Approve / Request changes | GitHubのレビューの結果。承認／修正の依頼 | [PRレビューの実践](../intermediate/05-git/04-pr-review.md) |

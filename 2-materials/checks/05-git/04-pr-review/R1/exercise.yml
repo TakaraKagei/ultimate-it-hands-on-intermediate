@@ -1,0 +1,6 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+# 置いてあるPRのファイルを直す演習なので、files は書かない（review.md はテストで確かめる）
+id: I01-GIT-004-R1
+lesson: I01-GIT-004
+target: 05-git/04-pr-review
+solution: 2-materials/answers/intermediate/git/I01-GIT-004
