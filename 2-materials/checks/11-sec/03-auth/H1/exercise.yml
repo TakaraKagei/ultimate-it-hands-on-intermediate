@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-SEC-003-H1
+lesson: I01-SEC-003
+target: 11-sec/03-auth
+solution: 2-materials/answers/intermediate/sec/I01-SEC-003
+files:
+  - auth.py

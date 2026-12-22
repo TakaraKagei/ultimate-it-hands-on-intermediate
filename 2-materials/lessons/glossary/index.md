@@ -208,3 +208,9 @@
 | <span class="term-star">★</span>中間者攻撃（Man-in-the-middle attack） | 通信の間に入って、相手になりすましたり、盗み見たりする攻撃 | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
 | ☆known_hosts | つないだことのあるサーバーの公開鍵を覚えておくファイル | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
 | ☆authorized_keys | ログインを許す人の公開鍵を並べたファイル | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
+| <span class="term-star">★</span>認証（Authentication） | 相手がだれかを確かめること | [認証と認可](../intermediate/11-sec/03-auth.md) |
+| <span class="term-star">★</span>認可（Authorization） | 確かめた相手が、何をしてよいかを決めること | [認証と認可](../intermediate/11-sec/03-auth.md) |
+| <span class="term-star">★</span>塩（ソルト、Salt） | パスワードごとに足す、ランダムな値。同じパスワードでも、違うハッシュになる | [認証と認可](../intermediate/11-sec/03-auth.md) |
+| <span class="term-star">★</span>トークン（Token） | ログインのあとに渡す、本人であることを示す文字列 | [認証と認可](../intermediate/11-sec/03-auth.md) |
+| ☆HMAC | 鍵を使って作る、書きかえを見抜くための署名 | [認証と認可](../intermediate/11-sec/03-auth.md) |
+| ☆JWT（JSON Web Token） | 署名つきのトークンの、広く使われている形 | [認証と認可](../intermediate/11-sec/03-auth.md) |
