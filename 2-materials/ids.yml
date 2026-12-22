@@ -56,5 +56,6 @@ lessons:
   I01-DATA-003: 2-materials/lessons/intermediate/13-data/03-pipeline.md
   I01-AIML-001: 2-materials/lessons/intermediate/14-aiml/01-knn.md
   I01-AIML-002: 2-materials/lessons/intermediate/14-aiml/02-model-select.md
+  I01-AIML-003: 2-materials/lessons/intermediate/14-aiml/03-claude-api.md
 
 renamed: {}

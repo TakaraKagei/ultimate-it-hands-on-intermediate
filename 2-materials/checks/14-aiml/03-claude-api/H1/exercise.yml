@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-AIML-003-H1
+lesson: I01-AIML-003
+target: 14-aiml/03-claude-api
+solution: 2-materials/answers/intermediate/aiml/I01-AIML-003
+files:
+  - classify.py

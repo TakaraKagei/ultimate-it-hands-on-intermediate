@@ -347,3 +347,6 @@
 | <span class="term-star">★</span>ハイパーパラメータ（Hyperparameter） | 人が決めるモデルの設定（k近傍法のkなど） | [モデルの比べ方](../intermediate/14-aiml/02-model-select.md) |
 | ☆確かめ用のデータ（Validation data） | モデルやハイパーパラメータを選ぶために使うデータ | [モデルの比べ方](../intermediate/14-aiml/02-model-select.md) |
 | ☆過学習（Overfitting） | 学習に使ったデータに合わせすぎて、新しいデータで外れること | [モデルの比べ方](../intermediate/14-aiml/02-model-select.md) |
+| <span class="term-star">★</span>構造化出力（Structured outputs） | 答えを、決めたJSONの形で返してもらうしくみ | [Claude APIを呼ぶ](../intermediate/14-aiml/03-claude-api.md) |
+| ☆stop_reason | 返事が止まった理由。`end_turn`なら最後まで答えた | [Claude APIを呼ぶ](../intermediate/14-aiml/03-claude-api.md) |
+| ☆プロンプトインジェクション（Prompt injection） | 読ませた文の中の指示で、LLMの動きを変えようとすること | [Claude APIを呼ぶ](../intermediate/14-aiml/03-claude-api.md) |
