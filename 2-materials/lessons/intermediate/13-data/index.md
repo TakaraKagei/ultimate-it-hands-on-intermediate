@@ -13,10 +13,11 @@
 | ID | レッスン | 必須/任意 | 目安 |
 |---|---|---|---|
 | `I01-DATA-001` | [pandasで整える](01-pandas.md) | 必須 | 80分 |
+| `I01-DATA-002` | [SQLで集計してグラフにする](02-sql-chart.md) | 必須 | 80分 |
 
 ```mermaid
 flowchart LR
-  A["001 pandas<br>そろえてまとめる"]
+  A["001 pandas<br>そろえてまとめる"] --> B["002 SQLとグラフ<br>傾向を見る"]
 ```
 
 この章の演習は、手元で動かせて、費用はかかりません。pandasとmatplotlibを使います（`requirements.txt`に入っています）。

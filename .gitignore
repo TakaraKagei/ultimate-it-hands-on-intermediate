@@ -53,3 +53,6 @@ tfplan
 
 # 03章04 の make_certs.sh が作る練習用の鍵と証明書（秘密鍵を含むので入れない）
 1-workspace/03-net/04-https/certs/
+
+# 13章02 の show_trend.py が作るグラフ
+1-workspace/13-data/02-sql-chart/chart.png

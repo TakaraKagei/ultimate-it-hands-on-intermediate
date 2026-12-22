@@ -105,6 +105,7 @@ nav = [
     { "13 データ" = [
       "intermediate/13-data/index.md",
       "intermediate/13-data/01-pandas.md",
+      "intermediate/13-data/02-sql-chart.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

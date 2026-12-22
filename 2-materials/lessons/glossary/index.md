@@ -325,3 +325,7 @@
 | <span class="term-star">★</span>結合（merge・join） | 2つの表を、共通の列で横につなぐこと | [pandasで整える](../intermediate/13-data/01-pandas.md) |
 | ☆重複の削除（drop_duplicates） | 同じとみなす行を、1つだけ残して消すこと | [pandasで整える](../intermediate/13-data/01-pandas.md) |
 | ☆ピボットテーブル（pivot table） | 行と列に項目を並べ、値を集計した表 | [pandasで整える](../intermediate/13-data/01-pandas.md) |
+| <span class="term-star">★</span>ウィンドウ関数（Window function） | 行をまとめずに、まわりの行を見た計算（平均・前の行の値など）を足す | [SQLで集計してグラフにする](../intermediate/13-data/02-sql-chart.md) |
+| <span class="term-star">★</span>移動平均（Moving average） | 直前の決まった期間の平均を、1日ずつずらしながら出したもの | [SQLで集計してグラフにする](../intermediate/13-data/02-sql-chart.md) |
+| ☆前週比（Week over week） | 今週の値が、先週の何%か | [SQLで集計してグラフにする](../intermediate/13-data/02-sql-chart.md) |
+| ☆日付の表（Calendar table） | 抜けのない日付の一覧。集計の土台にする | [SQLで集計してグラフにする](../intermediate/13-data/02-sql-chart.md) |
