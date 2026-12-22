@@ -24,6 +24,7 @@ nav = [
       "intermediate/01-comp/index.md",
       "intermediate/01-comp/01-cache.md",
       "intermediate/01-comp/02-numbers.md",
+      "intermediate/01-comp/03-encoding.md",
     ] },
     { "04 プログラミング" = [
       "intermediate/04-prog/index.md",

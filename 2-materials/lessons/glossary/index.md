@@ -30,6 +30,11 @@
 | <span class="term-star">★</span>浮動小数点数（Floating-point number） | 符号・指数・仮数で小数を表す方法。誤差が出ることがある | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
 | ☆ビットフラグ（Bit flag） | 1ビットずつに、オン・オフの意味を持たせたもの | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
 | ☆エンディアン（Endianness） | 数をバイトに分けたとき、どちらのバイトを先に並べるか | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
+| <span class="term-star">★</span>改行コード（Newline） | 行の終わりを表すバイト。LF・CRLF・CRがある | [改行コードと文字コードの調査](../intermediate/01-comp/03-encoding.md) |
+| <span class="term-star">★</span>BOM（Byte Order Mark） | ファイルの先頭に付ける目印。UTF-8では`EF BB BF` | [改行コードと文字コードの調査](../intermediate/01-comp/03-encoding.md) |
+| <span class="term-star">★</span>文字コードの推測（Encoding detection） | 読めるかどうかで、文字コードを推し量ること。外れることがある | [改行コードと文字コードの調査](../intermediate/01-comp/03-encoding.md) |
+| ☆cp932 | Windowsの日本語の文字コード。Shift_JISに文字を足したもの | [改行コードと文字コードの調査](../intermediate/01-comp/03-encoding.md) |
+| ☆`UnicodeDecodeError` | 選んだ文字コードの規則に合わないバイトがあったときのエラー | [改行コードと文字コードの調査](../intermediate/01-comp/03-encoding.md) |
 
 ## 04 プログラミング
 

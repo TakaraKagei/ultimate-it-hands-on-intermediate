@@ -49,3 +49,4 @@ tfplan
 
 # 01章の measure.py が作るファイル
 1-workspace/01-comp/01-cache/menu.json
+1-workspace/01-comp/03-encoding/merged.csv

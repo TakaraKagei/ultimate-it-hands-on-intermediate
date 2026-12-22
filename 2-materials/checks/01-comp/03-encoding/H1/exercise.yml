@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-COMP-003-H1
+lesson: I01-COMP-003
+target: 01-comp/03-encoding
+solution: 2-materials/answers/intermediate/comp/I01-COMP-003
+files:
+  - textcheck.py
