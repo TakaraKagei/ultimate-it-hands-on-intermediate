@@ -191,3 +191,14 @@
 | <span class="term-star">★</span>偽りの合格（False green） | 本当は問題があるのに、CIが合格になってしまうこと | [レビュー：壊れたパイプライン](../intermediate/10-devops/04-review.md) |
 | ☆actionlint | GitHub Actionsのワークフローを検査するツール | [レビュー：壊れたパイプライン](../intermediate/10-devops/04-review.md) |
 | ☆github.ref | ワークフローを動かしたブランチやタグの、完全な名前（`refs/heads/main`など） | [レビュー：壊れたパイプライン](../intermediate/10-devops/04-review.md) |
+
+## 11 セキュリティ
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>OWASP Top 10 | Webアプリの、特に重要なセキュリティのリスクを10個にまとめたもの | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
+| <span class="term-star">★</span>XSS（Cross-Site Scripting） | 外から来た文字が、ページの中でスクリプトとして動いてしまう脆弱性 | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
+| <span class="term-star">★</span>エスケープ（Escape） | 特別な意味を持つ文字を、ただの文字として扱われる形に置きかえること | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
+| <span class="term-star">★</span>CSP（Content Security Policy） | ページで動かしてよいスクリプトなどを、ブラウザに伝える仕組み | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
+| ☆インジェクション（Injection） | 外から来た文字が、命令（HTML・SQL・コマンド）の一部として解釈されてしまうこと | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
+| ☆スキーム（Scheme） | URLの最初の、`https:`や`javascript:`の部分 | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |

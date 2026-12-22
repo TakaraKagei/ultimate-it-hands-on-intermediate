@@ -69,6 +69,10 @@ nav = [
       "intermediate/10-devops/03-terraform-state.md",
       "intermediate/10-devops/04-review.md",
     ] },
+    { "11 セキュリティ" = [
+      "intermediate/11-sec/index.md",
+      "intermediate/11-sec/01-xss.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

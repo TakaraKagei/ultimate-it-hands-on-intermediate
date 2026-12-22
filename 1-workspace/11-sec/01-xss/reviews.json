@@ -1,0 +1,8 @@
+[
+  {"name": "常連のたなか", "rating": 5, "comment": "ブレンドが最高。朝の一杯はここで決まり。", "website": "https://example.com/tanaka"},
+  {"name": "はなこ", "rating": 4, "comment": "ラテの泡が <ふわふわ> でした & 店員さんが親切。", "website": ""},
+  {"name": "ゲスト", "rating": 1, "comment": "<script>alert('XSS: script')</script>", "website": ""},
+  {"name": "画像の人", "rating": 3, "comment": "<img src=x onerror=\"alert('XSS: img')\">", "website": ""},
+  {"name": "\" onmouseover=\"alert('XSS: attr')\" data-x=\"", "rating": 2, "comment": "名前のところが変です。", "website": ""},
+  {"name": "リンクの人", "rating": 5, "comment": "わたしのブログも見てね。", "website": "javascript:alert('XSS: link')"}
+]
