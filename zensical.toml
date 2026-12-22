@@ -62,6 +62,11 @@ nav = [
       "intermediate/09-cloud/01-vpc.md",
       "intermediate/09-cloud/02-iam.md",
     ] },
+    { "10 DevOps" = [
+      "intermediate/10-devops/index.md",
+      "intermediate/10-devops/01-pipeline.md",
+      "intermediate/10-devops/02-secrets.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

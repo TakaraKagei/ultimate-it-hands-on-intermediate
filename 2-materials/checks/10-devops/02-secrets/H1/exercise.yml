@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-DEVOPS-002-H1
+lesson: I01-DEVOPS-002
+target: 10-devops/02-secrets
+solution: 2-materials/answers/intermediate/devops/I01-DEVOPS-002
+files:
+  - settings.py
+  - find_secrets.py

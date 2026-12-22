@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-DEVOPS-001-H1
+lesson: I01-DEVOPS-001
+target: 10-devops/01-pipeline
+solution: 2-materials/answers/intermediate/devops/I01-DEVOPS-001
+files:
+  - .github/workflows/ci.yml

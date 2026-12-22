@@ -167,3 +167,17 @@
 | <span class="term-star">★</span>明示的な拒否 / 暗黙の拒否 | `Deny`と書いたことによる拒否 / 何も許していないことによる拒否 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | ☆ARN（Amazon Resource Name） | AWSのリソースを1つに決める名前 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | ☆IAMロール | サーバーやプログラムに、一時的な権限を渡すための仕組み | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
+
+## 10 DevOps
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>パイプライン（Pipeline） | テスト・ビルド・デプロイなどの手順を、順番につないで自動で動かす仕組み | [テストからデプロイまでのパイプライン](../intermediate/10-devops/01-pipeline.md) |
+| <span class="term-star">★</span>コンテナレジストリ（Container registry） | コンテナのイメージを置いておき、取り出せる場所 | [テストからデプロイまでのパイプライン](../intermediate/10-devops/01-pipeline.md) |
+| <span class="term-star">★</span>GITHUB_TOKEN | ワークフローに自動で渡される、そのリポジトリを操作するための一時的な鍵 | [テストからデプロイまでのパイプライン](../intermediate/10-devops/01-pipeline.md) |
+| ☆ジョブ / ステップ | ワークフローの中の、別々の機械で動く単位 / ジョブの中の1つ1つの手順 | [テストからデプロイまでのパイプライン](../intermediate/10-devops/01-pipeline.md) |
+| ☆タグ（イメージの） | イメージに付ける名札。版やコミットの番号を付ける | [テストからデプロイまでのパイプライン](../intermediate/10-devops/01-pipeline.md) |
+| <span class="term-star">★</span>Secrets | パスワードやAPIキーなど、知られてはいけない設定の値。GitHubではリポジトリや環境ごとに登録できる | [Secretsと環境の分け方](../intermediate/10-devops/02-secrets.md) |
+| <span class="term-star">★</span>ローテーション（Rotation） | 鍵やパスワードを、新しいものに変えること | [Secretsと環境の分け方](../intermediate/10-devops/02-secrets.md) |
+| ☆ステージング（Staging） | 本番に近い形で、本番に出す前に確かめる環境 | [Secretsと環境の分け方](../intermediate/10-devops/02-secrets.md) |
+| ☆フェイルファスト（Fail fast） | 問題があれば、早い段階ですぐに止まること | [Secretsと環境の分け方](../intermediate/10-devops/02-secrets.md) |
