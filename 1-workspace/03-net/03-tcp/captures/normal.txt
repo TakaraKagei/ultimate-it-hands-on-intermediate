@@ -1,0 +1,10 @@
+ 00:00:00.000000 IP 127.0.0.1.33718 > 127.0.0.1.8080: Flags [S], seq 2445042700, win 65495, options [mss 65495,sackOK,TS val 2098633971 ecr 0,nop,wscale 7], length 0
+ 00:00:00.000013 IP 127.0.0.1.8080 > 127.0.0.1.33718: Flags [S.], seq 4229462516, ack 2445042701, win 65483, options [mss 65495,sackOK,TS val 2098633971 ecr 2098633971,nop,wscale 7], length 0
+ 00:00:00.000021 IP 127.0.0.1.33718 > 127.0.0.1.8080: Flags [.], ack 1, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 0
+ 00:00:00.000061 IP 127.0.0.1.33718 > 127.0.0.1.8080: Flags [P.], seq 1:11, ack 1, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 10: HTTP: GET /menu
+ 00:00:00.000064 IP 127.0.0.1.8080 > 127.0.0.1.33718: Flags [.], ack 11, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 0
+ 00:00:00.000140 IP 127.0.0.1.8080 > 127.0.0.1.33718: Flags [P.], seq 1:4, ack 11, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 3: HTTP
+ 00:00:00.000149 IP 127.0.0.1.33718 > 127.0.0.1.8080: Flags [.], ack 4, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 0
+ 00:00:00.000170 IP 127.0.0.1.33718 > 127.0.0.1.8080: Flags [F.], seq 11, ack 4, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 0
+ 00:00:00.000195 IP 127.0.0.1.8080 > 127.0.0.1.33718: Flags [F.], seq 4, ack 12, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 0
+ 00:00:00.000209 IP 127.0.0.1.33718 > 127.0.0.1.8080: Flags [.], ack 5, win 512, options [nop,nop,TS val 2098633971 ecr 2098633971], length 0

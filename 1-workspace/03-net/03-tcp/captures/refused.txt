@@ -1,0 +1,2 @@
+ 00:00:00.000000 IP 127.0.0.1.48386 > 127.0.0.1.8081: Flags [S], seq 2221458775, win 65495, options [mss 65495,sackOK,TS val 2098637204 ecr 0,nop,wscale 7], length 0
+ 00:00:00.000009 IP 127.0.0.1.8081 > 127.0.0.1.48386: Flags [R.], seq 0, ack 2221458776, win 0, length 0

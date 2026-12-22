@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-NET-003-H1
+lesson: I01-NET-003
+target: 03-net/03-tcp
+solution: 2-materials/answers/intermediate/net/I01-NET-003
+files:
+  - tcp_tools.py

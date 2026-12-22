@@ -74,6 +74,12 @@
 | ☆リゾルバ（Resolver） | 利用者のかわりに、権威サーバーへ聞きに行き、答えを覚えておく係 | [DNSのレコード](../intermediate/03-net/02-dns.md) |
 | ☆ゾーンファイル（Zone file） | 1つのドメインのレコードを、まとめて書いたファイル | [DNSのレコード](../intermediate/03-net/02-dns.md) |
 | ☆NXDOMAIN | 「その名前はない」という答え | [DNSのレコード](../intermediate/03-net/02-dns.md) |
+| <span class="term-star">★</span>3ウェイハンドシェイク（3-way handshake） | SYN・SYN＋ACK・ACKの3回のやりとりで、接続を始めること | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
+| <span class="term-star">★</span>RST（Reset） | 接続を、すぐに打ち切る印。断るときや、強制的に切るときに使う | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
+| <span class="term-star">★</span>アイドルタイムアウト（Idle timeout） | 何も流れない接続を、一定の時間で切る決まり | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
+| ☆FIN | 「もう送るものはない」と伝え、接続を閉じ始める印 | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
+| ☆tcpdump | パケットを記録して表示するコマンド | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
+| ☆一時的なポート（Ephemeral port） | クライアント側で、OSが空いている番号を選んで使うポート | [TCPの接続と切断](../intermediate/03-net/03-tcp.md) |
 
 ## 04 プログラミング
 

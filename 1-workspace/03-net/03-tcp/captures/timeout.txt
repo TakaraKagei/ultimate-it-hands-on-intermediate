@@ -1,0 +1,7 @@
+ 00:00:00.000000 IP 127.0.0.1.39604 > 127.0.0.1.8082: Flags [S], seq 3950254798, win 65495, options [mss 65495,sackOK,TS val 2098664368 ecr 0,nop,wscale 7], length 0
+ 00:00:01.016259 IP 127.0.0.1.39604 > 127.0.0.1.8082: Flags [S], seq 3950254798, win 65495, options [mss 65495,sackOK,TS val 2098665385 ecr 0,nop,wscale 7], length 0
+ 00:00:02.033195 IP 127.0.0.1.39604 > 127.0.0.1.8082: Flags [S], seq 3950254798, win 65495, options [mss 65495,sackOK,TS val 2098666402 ecr 0,nop,wscale 7], length 0
+ 00:00:03.064250 IP 127.0.0.1.39604 > 127.0.0.1.8082: Flags [S], seq 3950254798, win 65495, options [mss 65495,sackOK,TS val 2098667433 ecr 0,nop,wscale 7], length 0
+ 00:00:04.079632 IP 127.0.0.1.39604 > 127.0.0.1.8082: Flags [S], seq 3950254798, win 65495, options [mss 65495,sackOK,TS val 2098668448 ecr 0,nop,wscale 7], length 0
+ 00:00:05.103081 IP 127.0.0.1.39604 > 127.0.0.1.8082: Flags [S], seq 3950254798, win 65495, options [mss 65495,sackOK,TS val 2098669471 ecr 0,nop,wscale 7], length 0
+ 00:00:07.154411 IP 127.0.0.1.39604 > 127.0.0.1.8082: Flags [S], seq 3950254798, win 65495, options [mss 65495,sackOK,TS val 2098671523 ecr 0,nop,wscale 7], length 0
