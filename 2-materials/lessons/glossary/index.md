@@ -86,6 +86,11 @@
 | ☆認証局（CA） | 証明書に署名する、信用された組織 | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
 | ☆SAN（Subject Alternative Name） | 証明書が使える名前の一覧 | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
 | ☆HSTS | 次からはHTTPSだけで来るように、ブラウザに伝えるヘッダー | [HTTPの詳細とTLS](../intermediate/03-net/04-https.md) |
+| <span class="term-star">★</span>切り分け（Troubleshooting） | 原因の場所を、1段ずつ確かめて絞り込むこと | [レビュー：通信の障害を調べる](../intermediate/03-net/05-review.md) |
+| <span class="term-star">★</span>シリアル（SOA serial） | ゾーンの版の番号。上がったときだけセカンダリが写し直す | [レビュー：通信の障害を調べる](../intermediate/03-net/05-review.md) |
+| ☆プライマリ・セカンダリ | ゾーンを書くネームサーバーと、それを写すネームサーバー | [レビュー：通信の障害を調べる](../intermediate/03-net/05-review.md) |
+| ☆ゾーン転送（Zone transfer） | セカンダリが、プライマリからゾーンを写すこと | [レビュー：通信の障害を調べる](../intermediate/03-net/05-review.md) |
+| ☆障害の報告（Postmortem） | 原因・影響・直し方・再発を防ぐことをまとめた文書 | [レビュー：通信の障害を調べる](../intermediate/03-net/05-review.md) |
 
 ## 04 プログラミング
 

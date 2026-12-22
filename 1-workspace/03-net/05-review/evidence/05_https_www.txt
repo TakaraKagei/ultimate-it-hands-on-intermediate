@@ -1,0 +1,10 @@
+$ curl -sS -o /dev/null --resolve www.komorebi-coffee.example:443:203.0.113.40 https://www.komorebi-coffee.example/
+curl: (60) SSL: no alternative certificate subject name matches target hostname 'www.komorebi-coffee.example'
+More details here: https://curl.se/docs/sslcerts.html
+
+$ echo | openssl s_client -connect 203.0.113.40:443 -servername www.komorebi-coffee.example 2>/dev/null | openssl x509 -noout -subject -issuer -enddate -ext subjectAltName
+subject=CN=reserve.komorebi-coffee.example
+issuer=CN=Komorebi Practice CA
+notAfter=Mar 22 07:23:37 2027 GMT
+X509v3 Subject Alternative Name: 
+    DNS:reserve.komorebi-coffee.example

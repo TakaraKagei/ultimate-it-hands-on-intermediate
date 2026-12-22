@@ -1,0 +1,10 @@
+$ tcpdump -i eth0 -nn -ttttt "host 203.0.113.20 or (host 203.0.113.40 and port 80)"
+（203.0.113.20 の443番と、203.0.113.40 の80番に、curl でつないだときの記録）
+ 00:00:00.000000 IP 203.0.113.100.38724 > 203.0.113.20.443: Flags [S], seq 1796408413, win 64240, options [mss 1460,sackOK,TS val 919909786 ecr 0,nop,wscale 7], length 0
+ 00:00:00.000039 IP 203.0.113.20.443 > 203.0.113.100.38724: Flags [R.], seq 0, ack 1796408414, win 0, length 0
+ 00:00:00.003700 IP 203.0.113.100.57078 > 203.0.113.40.80: Flags [S], seq 3819984490, win 64240, options [mss 1460,sackOK,TS val 3202079612 ecr 0,nop,wscale 7], length 0
+ 00:00:01.048189 IP 203.0.113.100.57078 > 203.0.113.40.80: Flags [S], seq 3819984490, win 64240, options [mss 1460,sackOK,TS val 3202080657 ecr 0,nop,wscale 7], length 0
+ 00:00:02.070844 IP 203.0.113.100.57078 > 203.0.113.40.80: Flags [S], seq 3819984490, win 64240, options [mss 1460,sackOK,TS val 3202081679 ecr 0,nop,wscale 7], length 0
+ 00:00:03.104213 IP 203.0.113.100.57078 > 203.0.113.40.80: Flags [S], seq 3819984490, win 64240, options [mss 1460,sackOK,TS val 3202082713 ecr 0,nop,wscale 7], length 0
+ 00:00:04.126950 IP 203.0.113.100.57078 > 203.0.113.40.80: Flags [S], seq 3819984490, win 64240, options [mss 1460,sackOK,TS val 3202083735 ecr 0,nop,wscale 7], length 0
+

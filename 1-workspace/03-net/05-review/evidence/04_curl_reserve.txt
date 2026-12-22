@@ -1,0 +1,9 @@
+$ for i in 1 2 3 4 5 6; do printf "%s " "$i"; curl -sS -o /dev/null -w "%{http_code} %{remote_ip}\n" --connect-timeout 3 https://reserve.komorebi-coffee.example/; done
+1 curl: (7) Failed to connect to reserve.komorebi-coffee.example port 443 after 0 ms: Could not connect to server
+000 
+2 200 203.0.113.40
+3 200 203.0.113.40
+4 curl: (7) Failed to connect to reserve.komorebi-coffee.example port 443 after 0 ms: Could not connect to server
+000 
+5 200 203.0.113.40
+6 200 203.0.113.40

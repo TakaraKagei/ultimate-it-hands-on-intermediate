@@ -1,0 +1,11 @@
+# 新しい予約サーバーの証明書を申し込むときの設定（openssl req -config cert.cnf）
+[req]
+distinguished_name = dn
+prompt = no
+req_extensions = ext
+
+[dn]
+CN = reserve.komorebi-coffee.example
+
+[ext]
+subjectAltName = DNS:reserve.komorebi-coffee.example, DNS:www.komorebi-coffee.example

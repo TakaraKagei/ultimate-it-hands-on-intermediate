@@ -1,0 +1,23 @@
+$ dig @203.0.113.54 reserve.komorebi-coffee.example A +norec
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 51737
+;; flags: qr aa; QUERY: 1, ANSWER: 1, AUTHORITY: 2, ADDITIONAL: 3
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; COOKIE: 0a57f4fb1bc19d71010000006b2a2584d2f8e902599d33de (good)
+;; QUESTION SECTION:
+;reserve.komorebi-coffee.example. IN	A
+
+;; ANSWER SECTION:
+reserve.komorebi-coffee.example. 3600 IN A	203.0.113.20
+
+;; AUTHORITY SECTION:
+komorebi-coffee.example. 3600	IN	NS	ns2.komorebi-coffee.example.
+komorebi-coffee.example. 3600	IN	NS	ns1.komorebi-coffee.example.
+
+;; ADDITIONAL SECTION:
+ns1.komorebi-coffee.example. 3600 IN	A	203.0.113.53
+ns2.komorebi-coffee.example. 3600 IN	A	203.0.113.54
+
+;; Query time: 0 msec
+;; SERVER: 203.0.113.54#53(203.0.113.54) (UDP)

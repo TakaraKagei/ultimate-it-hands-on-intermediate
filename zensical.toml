@@ -38,6 +38,7 @@ nav = [
       "intermediate/03-net/02-dns.md",
       "intermediate/03-net/03-tcp.md",
       "intermediate/03-net/04-https.md",
+      "intermediate/03-net/05-review.md",
     ] },
     { "04 プログラミング" = [
       "intermediate/04-prog/index.md",

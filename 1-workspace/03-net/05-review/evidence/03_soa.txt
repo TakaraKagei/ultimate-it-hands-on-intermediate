@@ -1,0 +1,4 @@
+$ dig @203.0.113.53 komorebi-coffee.example SOA +short
+ns1.komorebi-coffee.example. admin.komorebi-coffee.example. 2027031001 3600 600 1209600 300
+$ dig @203.0.113.54 komorebi-coffee.example SOA +short
+ns1.komorebi-coffee.example. admin.komorebi-coffee.example. 2027031001 3600 600 1209600 300

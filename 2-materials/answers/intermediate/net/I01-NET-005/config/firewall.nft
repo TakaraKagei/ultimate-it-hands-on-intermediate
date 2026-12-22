@@ -1,0 +1,19 @@
+#!/usr/sbin/nft -f
+# 新しい予約サーバー（203.0.113.40）のファイアウォール
+# 許可したもの以外は、黙って捨てる（policy drop）
+flush ruleset
+
+table inet filter {
+  chain input {
+    type filter hook input priority 0; policy drop;
+
+    ct state established,related accept
+    iif "lo" accept
+
+    # 管理用のSSH（店舗のVPNからだけ）
+    ip saddr 10.0.0.0/16 tcp dport 22 accept
+
+    # 予約サイト（80番は、HTTPSへ転送するために開ける）
+    tcp dport { 80, 443 } accept
+  }
+}

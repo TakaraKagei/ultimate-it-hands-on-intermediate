@@ -1,0 +1,6 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+# 置いてある設定を直し、report.md を書く演習なので、files は書かない
+id: I01-NET-005-R1
+lesson: I01-NET-005
+target: 03-net/05-review
+solution: 2-materials/answers/intermediate/net/I01-NET-005
