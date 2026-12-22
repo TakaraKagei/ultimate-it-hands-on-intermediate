@@ -187,3 +187,7 @@
 | ☆リモートバックエンド | stateを、手元ではなく共有の場所（S3など）に置く仕組み | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
 | ☆ドリフト（Drift） | Terraformの外で、本物のリソースが変わってしまうこと | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
 | ☆moved ブロック | リソースの名前が変わったことを、Terraformに伝える書き方 | [Terraformの状態ファイル](../intermediate/10-devops/03-terraform-state.md) |
+| <span class="term-star">★</span>終了コード（Exit code） | コマンドが終わったときに返す数。0が成功、それ以外が失敗 | [レビュー：壊れたパイプライン](../intermediate/10-devops/04-review.md) |
+| <span class="term-star">★</span>偽りの合格（False green） | 本当は問題があるのに、CIが合格になってしまうこと | [レビュー：壊れたパイプライン](../intermediate/10-devops/04-review.md) |
+| ☆actionlint | GitHub Actionsのワークフローを検査するツール | [レビュー：壊れたパイプライン](../intermediate/10-devops/04-review.md) |
+| ☆github.ref | ワークフローを動かしたブランチやタグの、完全な名前（`refs/heads/main`など） | [レビュー：壊れたパイプライン](../intermediate/10-devops/04-review.md) |

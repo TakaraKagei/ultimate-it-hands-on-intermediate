@@ -1,0 +1,48 @@
+# 山田さんが書いたワークフロー（レビューで5か所を直したもの）
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7          # 直した：コードを取り出さないと requirements.txt もテストもない
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest                        # 直した：|| true だと、テストが落ちても合格になる
+
+  build:
+    needs: test                            # 直した：ジョブの名前は test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'  # 直した：ref は refs/heads/ から始まる
+    runs-on: ubuntu-latest
+    permissions:                           # 直した：レジストリに書く権限を、このジョブにだけ足す
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          tags: type=sha
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}

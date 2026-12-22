@@ -67,6 +67,7 @@ nav = [
       "intermediate/10-devops/01-pipeline.md",
       "intermediate/10-devops/02-secrets.md",
       "intermediate/10-devops/03-terraform-state.md",
+      "intermediate/10-devops/04-review.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
