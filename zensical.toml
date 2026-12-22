@@ -130,6 +130,7 @@ nav = [
     { "17 総合プロジェクト" = [
       "intermediate/17-cap/index.md",
       "intermediate/17-cap/01-design.md",
+      "intermediate/17-cap/02-api.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

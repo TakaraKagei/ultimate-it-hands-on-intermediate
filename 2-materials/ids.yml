@@ -65,5 +65,6 @@ lessons:
   I01-ARCH-002: 2-materials/lessons/intermediate/16-arch/02-queue.md
   I01-ARCH-003: 2-materials/lessons/intermediate/16-arch/03-distributed.md
   I01-CAP-001: 2-materials/lessons/intermediate/17-cap/01-design.md
+  I01-CAP-002: 2-materials/lessons/intermediate/17-cap/02-api.md
 
 renamed: {}

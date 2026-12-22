@@ -391,3 +391,5 @@
 | <span class="term-star">★</span>要件定義（Requirements definition） | 何を作るか・作らないか・守る決まりを決めること | [要件定義と設計](../intermediate/17-cap/01-design.md) |
 | <span class="term-star">★</span>受け入れ条件（Acceptance criteria） | 「できた」と言える条件。前提・操作・結果で書く | [要件定義と設計](../intermediate/17-cap/01-design.md) |
 | ☆スコープ（Scope） | 今回作る範囲 | [要件定義と設計](../intermediate/17-cap/01-design.md) |
+| <span class="term-star">★</span>ソルト（Salt） | ハッシュの前に足す、人ごとにちがう乱数 | [ログイン付きのAPI](../intermediate/17-cap/02-api.md) |
+| ☆Bearerトークン（Bearer token） | 持っている人を、その本人として扱うトークン | [ログイン付きのAPI](../intermediate/17-cap/02-api.md) |
