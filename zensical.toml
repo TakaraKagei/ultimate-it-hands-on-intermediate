@@ -32,6 +32,10 @@ nav = [
       "intermediate/02-os/02-permissions.md",
       "intermediate/02-os/03-systemd.md",
     ] },
+    { "03 ネットワーク" = [
+      "intermediate/03-net/index.md",
+      "intermediate/03-net/01-subnet.md",
+    ] },
     { "04 プログラミング" = [
       "intermediate/04-prog/index.md",
       "intermediate/04-prog/01-types.md",

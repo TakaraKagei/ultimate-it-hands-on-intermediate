@@ -1,0 +1,10 @@
+[
+  {"name": "pos-1", "segment": "register", "ip": "192.168.10.10/26", "gateway": "192.168.10.1"},
+  {"name": "pos-2", "segment": "register", "ip": "192.168.10.70/26", "gateway": "192.168.10.1"},
+  {"name": "printer", "segment": "register", "ip": "192.168.10.63/26", "gateway": "192.168.10.1"},
+  {"name": "office-pc", "segment": "staff", "ip": "192.168.10.66/24", "gateway": "192.168.10.65"},
+  {"name": "tablet", "segment": "staff", "ip": "192.168.10.64/26", "gateway": "192.168.10.65"},
+  {"name": "camera-1", "segment": "camera", "ip": "192.168.10.130/26", "gateway": "192.168.10.129"},
+  {"name": "camera-2", "segment": "camera", "ip": "192.168.10.130/26", "gateway": "192.168.10.129"},
+  {"name": "camera-3", "segment": "camera", "ip": "192.168.10.140/26", "gateway": "192.168.10.129"}
+]

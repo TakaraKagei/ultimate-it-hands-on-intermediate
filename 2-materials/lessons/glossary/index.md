@@ -59,6 +59,17 @@
 | ☆`Restart=` | サービスが止まったとき、起動し直すかを決める | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
 | ☆`StartLimitBurst=` | 決めた時間の中で、起動してよい回数 | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
 
+## 03 ネットワーク
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>サブネットマスク（Subnet mask） | アドレスのどこまでがネットワークかを表す数。`/26`のようにも書く | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
+| <span class="term-star">★</span>デフォルトゲートウェイ（Default gateway） | 自分のサブネットの外へ送るときに預けるルーター | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
+| <span class="term-star">★</span>最長一致（Longest prefix match） | 合う経路のうち、いちばん細かいものを選ぶ決まり | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
+| ☆ブロードキャストアドレス（Broadcast address） | サブネットの全員あてのアドレス。ホストの部分が全部1 | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
+| ☆デフォルトルート（Default route） | どれにも合わないときの経路。`0.0.0.0/0` | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
+| ☆VLAN | 1つの機械の上で、ネットワークを分ける仕組み | [サブネットとルーティング](../intermediate/03-net/01-subnet.md) |
+
 ## 04 プログラミング
 
 | 用語 | 意味 | 学ぶページ |
