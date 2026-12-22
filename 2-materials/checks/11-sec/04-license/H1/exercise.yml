@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-SEC-004-H1
+lesson: I01-SEC-004
+target: 11-sec/04-license
+solution: 2-materials/answers/intermediate/sec/I01-SEC-004
+files:
+  - license_check.py
+  - reviewed.json

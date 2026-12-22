@@ -1,0 +1,7 @@
+{
+  "Jinja2": {
+    "license": "BSD-3-Clause",
+    "checked_by": "山田",
+    "how": "jinja2-3.1.6.dist-info/licenses/LICENSE.txt を読んだ。3つの条項（3. Neither the name …）がある BSD ライセンス"
+  }
+}

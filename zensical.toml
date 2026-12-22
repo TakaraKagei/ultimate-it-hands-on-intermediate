@@ -74,6 +74,7 @@ nav = [
       "intermediate/11-sec/01-xss.md",
       "intermediate/11-sec/02-ssh.md",
       "intermediate/11-sec/03-auth.md",
+      "intermediate/11-sec/04-license.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

@@ -214,3 +214,9 @@
 | <span class="term-star">★</span>トークン（Token） | ログインのあとに渡す、本人であることを示す文字列 | [認証と認可](../intermediate/11-sec/03-auth.md) |
 | ☆HMAC | 鍵を使って作る、書きかえを見抜くための署名 | [認証と認可](../intermediate/11-sec/03-auth.md) |
 | ☆JWT（JSON Web Token） | 署名つきのトークンの、広く使われている形 | [認証と認可](../intermediate/11-sec/03-auth.md) |
+| <span class="term-star">★</span>ライセンス（License） | ソフトウェアなどを使うときの条件 | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
+| <span class="term-star">★</span>SPDX | ライセンスの名前と組み合わせを、決まった書き方で表す仕組み | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
+| <span class="term-star">★</span>利用規約（Terms of Service） | サービスを使うときの決まり | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
+| ☆パーミッシブ（Permissive）ライセンス | MIT・BSDなど、条件が少なく、自由に使えるライセンス | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
+| ☆コピーレフト（Copyleft） | 書きかえたものや組み合わせたものにも、同じ条件を求める考え方（GPL・AGPLなど） | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
+| ☆デュアルライセンス（Dual license） | 2つのライセンスから選べるようにしたもの（例：AGPLか、有料の商用ライセンス） | [利用規約とライセンスの組み合わせ](../intermediate/11-sec/04-license.md) |
