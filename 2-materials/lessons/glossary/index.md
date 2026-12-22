@@ -25,6 +25,11 @@
 | ☆TTL（Time To Live） | キャッシュに入れたものを使える時間 | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
 | ☆LRU | いちばん長く使われていないものから追い出す決まり | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
 | ☆スワップ（Swap） | メモリが足りないとき、中身の一部をディスクに逃がすこと | [キャッシュとメモリの階層](../intermediate/01-comp/01-cache.md) |
+| <span class="term-star">★</span>16進数（Hexadecimal） | 0〜9とA〜Fの16種類で数を表す方法。2進数の4けたが1文字になる | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
+| <span class="term-star">★</span>2の補数（Two's complement） | 負の数を表す決まり。後ろ半分を負の数として読む | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
+| <span class="term-star">★</span>浮動小数点数（Floating-point number） | 符号・指数・仮数で小数を表す方法。誤差が出ることがある | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
+| ☆ビットフラグ（Bit flag） | 1ビットずつに、オン・オフの意味を持たせたもの | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
+| ☆エンディアン（Endianness） | 数をバイトに分けたとき、どちらのバイトを先に並べるか | [16進数と数の表し方](../intermediate/01-comp/02-numbers.md) |
 
 ## 04 プログラミング
 

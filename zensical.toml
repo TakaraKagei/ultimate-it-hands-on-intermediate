@@ -23,6 +23,7 @@ nav = [
     { "01 コンピュータ" = [
       "intermediate/01-comp/index.md",
       "intermediate/01-comp/01-cache.md",
+      "intermediate/01-comp/02-numbers.md",
     ] },
     { "04 プログラミング" = [
       "intermediate/04-prog/index.md",

@@ -1,0 +1,5 @@
+# コーヒーマシンが送ってくるログ（status は状態の印、temp は 0.1℃単位の16ビットの温度）
+2027-02-14T07:00:00 machine=1 status=0x01 temp=0x0384
+2027-02-14T07:30:00 machine=1 status=0x03 temp=0x0389
+2027-02-14T08:00:00 machine=2 status=0x1F temp=0x0000
+2027-02-14T08:00:05 machine=3 status=0x10 temp=0xFFF6
