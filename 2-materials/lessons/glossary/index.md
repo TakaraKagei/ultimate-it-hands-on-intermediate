@@ -36,6 +36,17 @@
 | ☆cp932 | Windowsの日本語の文字コード。Shift_JISに文字を足したもの | [改行コードと文字コードの調査](../intermediate/01-comp/03-encoding.md) |
 | ☆`UnicodeDecodeError` | 選んだ文字コードの規則に合わないバイトがあったときのエラー | [改行コードと文字コードの調査](../intermediate/01-comp/03-encoding.md) |
 
+## 02 OSとLinux
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>パイプ（Pipe） | 縦棒の記号で、前のコマンドの出力を、次のコマンドの入力にすること | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
+| <span class="term-star">★</span>シェルスクリプト（Shell script） | コマンドの手順を、ファイルにまとめたもの | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
+| <span class="term-star">★</span>終了コード（Exit status） | コマンドが終わったときに返す数。0が成功 | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
+| ☆標準エラー（Standard error） | エラーのメッセージを出す、出力とは別の出口 | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
+| ☆`set -euo pipefail` | 失敗や打ち間違いで止まるようにする、スクリプトの安全の設定 | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
+| ☆ShellCheck | シェルスクリプトの間違いやすいところを教えてくれる道具 | [探す・つなぐ・自動化する](../intermediate/02-os/01-shell.md) |
+
 ## 04 プログラミング
 
 | 用語 | 意味 | 学ぶページ |
