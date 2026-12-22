@@ -102,6 +102,10 @@ nav = [
       "intermediate/12-ops/02-metrics.md",
       "intermediate/12-ops/03-postmortem.md",
     ] },
+    { "13 データ" = [
+      "intermediate/13-data/index.md",
+      "intermediate/13-data/01-pandas.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

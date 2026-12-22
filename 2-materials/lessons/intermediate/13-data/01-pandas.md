@@ -1,0 +1,301 @@
+---
+id: I01-DATA-001
+title: pandasで整える
+level: 中級
+area: データ
+required: true
+time_min: 80
+cost: 無料
+env: [macOS, Linux, WSL2]
+checked: 2026-12-22
+versions:
+  python: "3.14"
+  pandas: "3.1"
+sources:
+  - title: "pandas：read_csv"
+    url: "https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html"
+  - title: "pandas：Merge, join, concatenate and compare"
+    url: "https://pandas.pydata.org/docs/user_guide/merging.html"
+  - title: "pandas：DataFrame.merge（validate）"
+    url: "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.merge.html"
+  - title: "pandas：DataFrame.drop_duplicates"
+    url: "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.drop_duplicates.html"
+  - title: "pandas：DataFrame.pivot_table"
+    url: "https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.pivot_table.html"
+  - title: "pandas：Migration guide for the new string data type (pandas 3.0)"
+    url: "https://pandas.pydata.org/docs/user_guide/migration-3-strings.html"
+---
+
+# pandasで整える
+
+## このページでできるようになること
+
+- 文字コード・日付・数の書き方がばらばらなCSVを、pandasで同じ形にそろえられる
+- 二重に送られた行・空欄・余計な空白を、理由を説明しながら直せる
+- そろえた表をまとめ、日ごと・商品ごとに集計できる
+
+## このレッスンで使うファイル
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `13-data/01-pandas/data/` | 最初からある（3店舗の売上とメニュー。2027年3月1日〜14日） |
+| `13-data/01-pandas/peek.py` | 最初からある（そのまま読むと、どこで困るか） |
+| `13-data/01-pandas/show_sales.py` | 最初からある（まとめた結果を表示する） |
+| `13-data/01-pandas/clean_sales.py` | 自分で作る（`I01-DATA-001-H1`） |
+
+## 案件の場面
+
+!!! case "Issue #45　「3店舗の売上を、まとめて見たい」"
+
+    **森店長より：**
+    3店舗の2週間分の売上を、レジから出してもらいました。店ごとに、日ごとの売上と、よく売れている商品を比べたいです。
+
+    **北村さん：** 3店舗はレジの機械が違うので、CSVの形もばらばらなんだ。文字コード、日付の書き方、列の名前、商品の表し方まで違う。まず全部を同じ形にそろえてから集計しよう。そろえ方を間違えると、数字がずれたまま会議に出てしまうから、1つずつ確かめながらね。
+
+!!! info "初級の復習"
+
+    CSVの集計とpandasの基本は、初級の「[CSVを整えて集計しよう](https://takarakagei.github.io/ultimate-it-hands-on/beginner/13-data/02-csv/)」、文字コードは01章03で学びました。
+
+## まずイメージをつかもう
+
+!!! analogy "例えると"
+
+    3店舗のCSVをまとめるのは、**3つの国から届いた家計簿**を1冊にまとめるのと同じです。
+    - 言葉（文字コード）が違えば、まず読める言葉に直します
+    - 日付の書き方（`2027/03/01`・`2027-3-1`）や、お金の書き方（`1,100`）をそろえます
+    - 同じページが2回コピーされていたら、1回分だけ数えます
+    - 空欄があれば、ほかの欄から計算できるなら埋め、できなければ印を付けます
+
+    **例えが合わないところ：** 家計簿なら、人が読んでおかしいと気づけます。データは何千行もあるので、気づくための確かめ（合計・行数・あり得ない値）を、プログラムに書いておきます。
+
+```mermaid
+flowchart LR
+  S["三条店<br>cp932・2027/03/01<br>金額 1,100"] --> T["そろえる<br>store・date・item・qty・amount"]
+  K["北山店<br>商品コード・単価<br>二重送信・返品"] --> T
+  E["駅前店<br>BOM付き・2027-3-1<br>空白・空欄"] --> T
+  M["メニュー<br>コード・名前・単価"] --> T
+  T --> C["まとめる"] --> R["日ごと・商品ごと"]
+```
+
+## 仕組みを知ろう
+
+### そのまま読むと、どこで困るか
+
+`peek.py`で、3つのCSVを、何も指定せずに`pd.read_csv`で読みました。
+
+```text
+== data/sanjo.csv
+  読めない：UnicodeDecodeError: invalid start byte（位置 0）
+== data/kitayama.csv
+  383行　列：['receipt_no', 'date', 'time', 'item_code', 'qty', 'unit_price']
+  型：receipt_no=str, date=str, time=str, item_code=str, qty=int64, unit_price=int64
+  欠けている値：
+（途中は省略）
+== data/ekimae.csv
+  415行　列：['販売日', '商品名', '個数', '売上']
+  型：販売日=str, 商品名=str, 個数=float64, 売上=int64
+  欠けている値：個数=10
+```
+
+| 店 | 困ること | 直し方 |
+|---|---|---|
+| 三条 | cp932なので、UTF-8として読めない。金額が`"1,100"`の文字 | `encoding="cp932"`。カンマを取ってから数にする |
+| 北山 | 商品がコード。3月8日の分が2回送られている（同じ`receipt_no`が25行） | メニューと結合する。`receipt_no`で重複を消す |
+| 駅前 | `個数`が空欄の行がある（そのため`float64`になる）。商品名の前後に空白 | 売上÷単価で埋める。空白を取る |
+
+駅前店の商品名は、見た目は同じでも、別のものとして数えられてしまいます。
+
+```text
+['\u3000コーヒーゼリー', ..., 'カフェラテ', 'カフェラテ ', 'カフェラテ\u3000', ...]
+```
+
+`\u3000`は全角の空白です。Pythonの`str.strip()`（pandasでは`.str.strip()`）は、全角の空白も取ります。
+
+### pandas 3の型
+
+pandas 3では、文字の列は`str`という型になりました（それまでは`object`）。日付は`pd.to_datetime`で日付の型にします。`format`を書いておくと、`03/04`が3月4日か4月3日か、で迷うことがありません。
+
+| 列 | そろえる型 | 理由 |
+|---|---|---|
+| `date` | 日付（datetime） | 並べ替え・曜日・期間の計算ができる |
+| `qty`・`amount` | 整数 | 空欄があると小数（`float64`）になる。埋めたあと整数に戻す |
+| `store`・`item` | 文字 | そのまま |
+
+### 結合（merge）と、確かめ
+
+北山店の商品コードを、メニューの名前と単価に変えるには、`merge`で結合します。
+
+```mermaid
+flowchart LR
+  A["北山店<br>item_code=L01, qty=2"] --> M{"merge<br>on=item_code"}
+  B["メニュー<br>L01=カフェラテ, 550円"] --> M
+  M --> C["カフェラテ, 2個, 1,100円"]
+```
+
+`validate="many_to_one"`を付けると、メニューの側に同じコードが2つあったとき、エラーにしてくれます。また、`how="left"`で結合すると、メニューにないコードは名前が空（欠けている値）になります。黙って捨てずに、エラーにして知らせます。
+
+!!! info "現場では"
+
+    - そろえたあと、**行数と合計**を確かめます。「元のCSVの売上の合計」と「まとめた表の合計」が合わないなら、どこかで行を落としたか、二重に数えています
+    - 返品（個数がマイナス）は、消さずに残します。消すと、売上が実際より多く見えます
+    - 重複を消すときは、**何が同じなら同じ行か**（ここでは`receipt_no`）を決めてから消します。全部の列が同じでも、同じ時刻に同じ商品が2つ売れることはあります
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>データクレンジング（Data cleansing） | データの形・書き方・誤りを直して、使える形にそろえること |
+| <span class="term-star">★</span>結合（merge・join） | 2つの表を、共通の列で横につなぐこと |
+| ☆重複の削除（drop_duplicates） | 同じとみなす行を、1つだけ残して消すこと |
+| ☆ピボットテーブル（pivot table） | 行と列に項目を並べ、値を集計した表 |
+
+!!! question "考えてみよう　`I01-DATA-001-Q1`"
+
+    北山店の3月8日の分は、2回送られていました。
+
+    - 重複を消さずに集計すると、北山店の売上はどう見えますか。そのまま会議に出すと、どんな判断を間違えるおそれがありますか。
+    - `drop_duplicates()`（列を指定しない）で消すのと、`drop_duplicates(subset="receipt_no")`で消すのとでは、考え方がどう違いますか。どちらが安全ですか。
+
+## 自分で書いてみよう　`I01-DATA-001-H1`
+
+3店舗のCSVを、同じ形にそろえてまとめる道具を作ります。
+
+```mermaid
+flowchart TD
+  M["load_menu"] --> K["load_kitayama"]
+  M --> E["load_ekimae"]
+  S["load_sanjo"] --> C["combine"]
+  K --> C
+  E --> C
+  C --> D["daily_sales"]
+  C --> R["item_ranking"]
+```
+
+**作るファイル：** `13-data/01-pandas/clean_sales.py`（作業フォルダ`1-workspace`の中）
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+touch 13-data/01-pandas/clean_sales.py
+```
+
+<!-- design:13-data/01-pandas/clean_sales.py -->
+**`13-data/01-pandas/clean_sales.py`の設計**
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。`import pandas as pd`を書きます。
+2. 3つの店を読む関数は、どれも同じ列の表を返します。
+
+    | 列 | 型 | 中身 |
+    |---|---|---|
+    | `store` | 文字 | `"三条"`・`"北山"`・`"駅前"` |
+    | `date` | 日付 | 売れた日 |
+    | `item` | 文字 | 商品名（メニューの`name`と同じ） |
+    | `qty` | 整数 | 個数（返品はマイナス） |
+    | `amount` | 整数 | 金額（円） |
+
+3. 次の関数を、**中身を自分で考えて**書きます。
+
+    | 関数 | すること |
+    |---|---|
+    | `load_menu(path)` | `menu.csv`（`item_code`, `name`, `price`）を読む |
+    | `load_sanjo(path)` | 三条店。cp932、日付は`2027/03/01`、金額はカンマ付きの文字 |
+    | `load_kitayama(path, menu)` | 北山店。`receipt_no`の重複を消す。メニューと結合し、金額＝個数×単価。メニューにないコードがあれば`ValueError` |
+    | `load_ekimae(path, menu)` | 駅前店。BOM付きUTF-8、日付は`2027-3-1`。商品名の前後の空白を取る。個数の空欄は売上÷単価で埋める |
+    | `combine(frames)` | 表のリストを1つにまとめ、日付・店の順に並べ、行の番号を0から振り直す |
+    | `daily_sales(df)` | 行が日付・列が店の、売上の合計の表 |
+    | `item_ranking(df)` | 商品ごとの`qty`と`amount`の合計（列はこの順）を、金額の多い順に |
+
+**書き方のヒント**
+
+- `pd.read_csv(path, encoding="cp932", dtype=str)`のように、まず文字として読むと、思わぬ変換が起きない
+- カンマを取るのは`.str.replace(",", "", regex=False)`、整数にするのは`.astype(int)`
+- 結合は`raw.merge(menu, on="item_code", how="left", validate="many_to_one")`
+- 空欄を別の列から埋めるのは`.fillna(別のSeries)`
+- 並べ替えは`sort_values(["date", "store"])`、番号の振り直しは`reset_index(drop=True)`
+- 集計の表は`pivot_table(index=..., columns=..., values=..., aggfunc="sum")`
+<!-- /design -->
+
+```bash
+cd 13-data/01-pandas
+python show_sales.py
+```
+
+```text
+三条：469行　売上 358,320円
+北山：358行　売上 267,550円
+駅前：415行　売上 307,210円
+
+合計：1242行　売上 933,080円
+
+== 日ごとの売上（最初の7日）
+store          三条     北山     駅前
+date
+2027-03-01  21190  18130  14910
+2027-03-02  20810  17560  17080
+2027-03-03  23770  16550  14720
+2027-03-04  22190  16170  17020
+2027-03-05  20430  18230  22450
+2027-03-06  35270  25660  29760
+2027-03-07  36630  27460  33940
+
+== 商品ごと
+         qty  amount
+item
+カフェラテ    532  292600
+ブレンド     468  210600
+抹茶ラテ     280  168000
+サンドイッチ   182  118300
+チーズケーキ   195   93600
+コーヒーゼリー  119   49980
+```
+
+北山店は383行から、重複の25行を消して358行になりました。3月6日・7日（土日）は、どの店も売上が増えています。
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+python check.py I01-DATA-001-H1
+```
+
+```text
+✅ 1 三条店を読む
+✅ 2 北山店を読む
+✅ 3 駅前店を読む
+✅ 4 まとめて集計する
+
+合格：4/4。Claudeと答え合わせをしてみよう。
+```
+
+!!! question "考えてみよう　`I01-DATA-001-Q2`"
+
+    来月から、4店舗めの「河原町店」が加わります。レジは北山店と同じ機械ですが、メニューに河原町店だけの商品（`K01`・季節のタルト）があります。
+
+    - 今の`load_kitayama`をそのまま使うと、何が起きますか。それは良いことですか、困ることですか。
+    - 店が増えても、そろえ方の間違いにすぐ気づけるようにするには、どんな確かめを足しますか。
+
+## Claudeと答え合わせしよう
+
+```text
+I01-DATA-001-Q2
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - まず全部を同じ形（列・型・書き方）にそろえてから、まとめて集計する
+    - 文字コード・日付の形は、推測させずに指定する
+    - 重複は「何が同じなら同じ行か」を決めて消す。返品は消さない
+    - 行数と合計を確かめ、おかしなデータは黙って捨てずにエラーにする
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| `UnicodeDecodeError` | 三条店を`encoding="cp932"`で読んだか |
+| 駅前店の商品が6種類より多くなる | 商品名の前後の空白（全角の空白も）を取ったか |
+| `qty`が小数（`float64`）のまま | 空欄を埋めたあと、整数（`int64`）に戻したか |
+| 北山店が383行のまま | `receipt_no`で重複を消したか |
+| 合計が933,080円にならない | 店ごとの行数と合計を、`show_sales.py`の結果と比べたか。どの店でずれているか |
+
+!!! next "次のレベル"
+
+    上級では、大きなデータを速く扱う方法（Polars・Parquet・DuckDB）、データの品質を自動で確かめる仕組み（スキーマの検証）、データの変更の履歴を残す方法を学びます。

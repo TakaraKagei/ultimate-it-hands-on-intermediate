@@ -316,3 +316,12 @@
 | <span class="term-star">★</span>再発防止策（Action item） | 同じ障害を起こさない・早く気づく・早く直すための対策 | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |
 | ☆タイムライン（Timeline） | 障害のできごとを、時刻の順に並べたもの | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |
 | ☆検知までの時間（Time to detect） | 障害が始まってから、気づくまでの時間 | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |
+
+## 13 データ
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>データクレンジング（Data cleansing） | データの形・書き方・誤りを直して、使える形にそろえること | [pandasで整える](../intermediate/13-data/01-pandas.md) |
+| <span class="term-star">★</span>結合（merge・join） | 2つの表を、共通の列で横につなぐこと | [pandasで整える](../intermediate/13-data/01-pandas.md) |
+| ☆重複の削除（drop_duplicates） | 同じとみなす行を、1つだけ残して消すこと | [pandasで整える](../intermediate/13-data/01-pandas.md) |
+| ☆ピボットテーブル（pivot table） | 行と列に項目を並べ、値を集計した表 | [pandasで整える](../intermediate/13-data/01-pandas.md) |
