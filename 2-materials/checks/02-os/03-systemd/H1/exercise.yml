@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-OS-003-H1
+lesson: I01-OS-003
+target: 02-os/03-systemd
+solution: 2-materials/answers/intermediate/os/I01-OS-003
+files:
+  - komorebi-api.service
+  - journal_report.py

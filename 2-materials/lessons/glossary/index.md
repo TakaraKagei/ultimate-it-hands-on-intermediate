@@ -52,6 +52,12 @@
 | ☆グループ（Group） | 役割ごとに、ユーザーをまとめたもの | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
 | ☆サービス用のユーザー（Service account） | 人ではなく、アプリを動かすためのユーザー | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
 | ☆`chown` | ファイルの所有者とグループを変えるコマンド | [ユーザーと権限の設計](../intermediate/02-os/02-permissions.md) |
+| <span class="term-star">★</span>systemd | 多くのLinuxで、起動とサービスを管理するしくみ | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
+| <span class="term-star">★</span>ユニットファイル（Unit file） | サービスの動かし方を書いた、systemdへの指示書 | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
+| <span class="term-star">★</span>ジャーナル（Journal） | systemdが集めたログ。`journalctl`で読む | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
+| ☆`systemctl enable` | 起動のときに、サービスが動くようにする | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
+| ☆`Restart=` | サービスが止まったとき、起動し直すかを決める | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
+| ☆`StartLimitBurst=` | 決めた時間の中で、起動してよい回数 | [サービスとログの管理](../intermediate/02-os/03-systemd.md) |
 
 ## 04 プログラミング
 

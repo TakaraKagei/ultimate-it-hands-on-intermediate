@@ -1,0 +1,19 @@
+[Unit]
+Description=こもれび珈琲 予約API
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=app
+Group=app
+WorkingDirectory=/opt/komorebi
+EnvironmentFile=/etc/komorebi/api.env
+ExecStart=/usr/bin/python3 /opt/komorebi/app.py
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

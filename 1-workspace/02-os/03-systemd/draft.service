@@ -1,0 +1,5 @@
+[Unit]
+Description=komorebi api
+
+[Service]
+ExecStart=python3 app.py

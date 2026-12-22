@@ -30,6 +30,7 @@ nav = [
       "intermediate/02-os/index.md",
       "intermediate/02-os/01-shell.md",
       "intermediate/02-os/02-permissions.md",
+      "intermediate/02-os/03-systemd.md",
     ] },
     { "04 プログラミング" = [
       "intermediate/04-prog/index.md",
