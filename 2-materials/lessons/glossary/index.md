@@ -100,3 +100,34 @@
 | <span class="term-star">★</span>async / await | 非同期処理の結果を、順番に書いたように待てる書き方 | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
 | ☆Promise | 「あとで結果が届く」ことを表すJavaScriptの値 | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
 | ☆JavaScriptのモジュール | `export`と`import`で、ファイルどうしをつなぐ仕組み | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
+
+## 07 データベース
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>集計関数（Aggregate function） | 複数の行から1つの値を作る関数。`COUNT`・`SUM`など | [集計と結合](../intermediate/07-db/01-groupby.md) |
+| <span class="term-star">★</span>GROUP BY | 行を、列の値ごとのグループに分ける | [集計と結合](../intermediate/07-db/01-groupby.md) |
+| <span class="term-star">★</span>HAVING | グループに分けて集計したあとで、グループを絞り込む | [集計と結合](../intermediate/07-db/01-groupby.md) |
+| <span class="term-star">★</span>LEFT JOIN | 左の表の行をすべて残して、右の表をつなぐ。相手がなければ右の列は`NULL` | [集計と結合](../intermediate/07-db/01-groupby.md) |
+| ☆NULL | 値がないことを表す特別な値。`= NULL`ではなく`IS NULL`で比べる | [集計と結合](../intermediate/07-db/01-groupby.md) |
+| <span class="term-star">★</span>正規化（Normalization） | 1つの事実を1か所に書くように、表を分けること | [表の設計と正規化](../intermediate/07-db/02-normalize.md) |
+| <span class="term-star">★</span>主キー（Primary key） | 表の中で、行を1つに決められる列（または列の組） | [表の設計と正規化](../intermediate/07-db/02-normalize.md) |
+| <span class="term-star">★</span>外部キー（Foreign key） | ほかの表の主キーを指す列。ない値を入れられなくする | [表の設計と正規化](../intermediate/07-db/02-normalize.md) |
+| <span class="term-star">★</span>制約（Constraint） | 表に入れてよい値の決まり。決まりに合わないデータを断る | [表の設計と正規化](../intermediate/07-db/02-normalize.md) |
+| ☆ER図 | 表（Entity）と、表どうしの関係（Relationship）を描いた図 | [表の設計と正規化](../intermediate/07-db/02-normalize.md) |
+| ☆UPSERT | なければ追加し、あれば更新する（または何もしない）書き方 | [表の設計と正規化](../intermediate/07-db/02-normalize.md) |
+| <span class="term-star">★</span>トランザクション（Transaction） | 複数の操作を、全部成功か全部取り消しかの1つのまとまりにする仕組み | [トランザクションと同時実行](../intermediate/07-db/03-transaction.md) |
+| <span class="term-star">★</span>コミット / ロールバック | トランザクションの変更を確定する / 取り消す | [トランザクションと同時実行](../intermediate/07-db/03-transaction.md) |
+| <span class="term-star">★</span>更新の消失（Lost update） | 同時に書きかえたとき、片方の変更が上書きされて消えること | [トランザクションと同時実行](../intermediate/07-db/03-transaction.md) |
+| <span class="term-star">★</span>分離レベル（Isolation level） | 同時に動くトランザクションが、お互いの変更をどこまで見るかの決まり | [トランザクションと同時実行](../intermediate/07-db/03-transaction.md) |
+| ☆ACID | トランザクションが守る4つの性質（原子性・一貫性・独立性・永続性）の頭文字 | [トランザクションと同時実行](../intermediate/07-db/03-transaction.md) |
+| ☆競合状態（Race condition） | 処理の順番やタイミングによって、結果が変わってしまう状態 | [トランザクションと同時実行](../intermediate/07-db/03-transaction.md) |
+| <span class="term-star">★</span>ORM（Object-Relational Mapping） | 表の行とプログラムのオブジェクトを対応させ、SQLを書かずにデータを扱う仕組み | [ORMとマイグレーション](../intermediate/07-db/04-orm.md) |
+| <span class="term-star">★</span>マイグレーション（Migration） | データベースの表の変更を、番号付きのファイルとして記録し、順番に当てる仕組み | [ORMとマイグレーション](../intermediate/07-db/04-orm.md) |
+| <span class="term-star">★</span>N+1問題 | 一覧を1回読んだあと、1件ごとに追加のSQLが走り、SQLの回数が件数に比例して増える問題 | [ORMとマイグレーション](../intermediate/07-db/04-orm.md) |
+| ☆遅延読み込み（Lazy loading） | つながった先のデータを、使うときに初めて読み込むこと | [ORMとマイグレーション](../intermediate/07-db/04-orm.md) |
+| <span class="term-star">★</span>バックアップ（Backup） | 事故に備えて、データの複製を別に取っておくこと | [バックアップと復元](../intermediate/07-db/05-backup.md) |
+| <span class="term-star">★</span>復元（Restore） | バックアップから、データを元の状態に戻すこと | [バックアップと復元](../intermediate/07-db/05-backup.md) |
+| <span class="term-star">★</span>RPO / RTO | どの時点まで戻れればよいか / どれくらいの時間で戻せればよいか | [バックアップと復元](../intermediate/07-db/05-backup.md) |
+| ☆WAL（Write-Ahead Logging） | 変更を先に別のファイル（ログ）に書いてから、本体に移す仕組み | [バックアップと復元](../intermediate/07-db/05-backup.md) |
+| ☆3-2-1の決まり | 3つのコピーを、2種類の記録場所に、1つは別の場所に置く、という目安 | [バックアップと復元](../intermediate/07-db/05-backup.md) |

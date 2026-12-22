@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-DB-001-H1
+lesson: I01-DB-001
+target: 07-db/01-groupby
+solution: 2-materials/answers/intermediate/db/I01-DB-001
+files:
+  - queries.py

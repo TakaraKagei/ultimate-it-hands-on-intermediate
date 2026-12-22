@@ -53,7 +53,7 @@ sources:
 
 !!! info "初級の復習"
 
-    HTMLとJavaScriptの基本は、初級の「[HTMLとCSSとJavaScript](https://takarakagei.github.io/ultimate-it-hands-on/beginner/06-web/02-html/)」で学びました。
+    HTMLとJavaScriptの基本は、初級の「[HTML・CSS・JavaScript](https://takarakagei.github.io/ultimate-it-hands-on/beginner/06-web/02-html/)」で学びました。
 
 ## まずイメージをつかもう
 

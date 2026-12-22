@@ -49,7 +49,7 @@ sources:
 
 !!! info "初級の復習"
 
-    HTTPのリクエストとレスポンス、ヘッダーは、初級の「[HTTPとWebの通信](https://takarakagei.github.io/ultimate-it-hands-on/beginner/03-net/04-http/)」で学びました。
+    HTTPのリクエストとレスポンス、ヘッダーは、初級の「[HTTPとHTTPS](https://takarakagei.github.io/ultimate-it-hands-on/beginner/03-net/04-http/)」で学びました。
 
 ## まずイメージをつかもう
 

@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-DB-005-H1
+lesson: I01-DB-005
+target: 07-db/05-backup
+solution: 2-materials/answers/intermediate/db/I01-DB-005
+files:
+  - backup.py

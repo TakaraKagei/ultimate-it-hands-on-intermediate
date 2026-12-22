@@ -43,6 +43,14 @@ nav = [
       "intermediate/06-web/02-fastapi.md",
       "intermediate/06-web/03-fetch.md",
     ] },
+    { "07 データベース" = [
+      "intermediate/07-db/index.md",
+      "intermediate/07-db/01-groupby.md",
+      "intermediate/07-db/02-normalize.md",
+      "intermediate/07-db/03-transaction.md",
+      "intermediate/07-db/04-orm.md",
+      "intermediate/07-db/05-backup.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

@@ -19,5 +19,10 @@ lessons:
   I01-WEB-001: 2-materials/lessons/intermediate/06-web/01-session.md
   I01-WEB-002: 2-materials/lessons/intermediate/06-web/02-fastapi.md
   I01-WEB-003: 2-materials/lessons/intermediate/06-web/03-fetch.md
+  I01-DB-001: 2-materials/lessons/intermediate/07-db/01-groupby.md
+  I01-DB-002: 2-materials/lessons/intermediate/07-db/02-normalize.md
+  I01-DB-003: 2-materials/lessons/intermediate/07-db/03-transaction.md
+  I01-DB-004: 2-materials/lessons/intermediate/07-db/04-orm.md
+  I01-DB-005: 2-materials/lessons/intermediate/07-db/05-backup.md
 
 renamed: {}
