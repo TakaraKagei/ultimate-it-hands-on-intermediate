@@ -247,6 +247,9 @@
 | <span class="term-star">★</span>明示的な拒否 / 暗黙の拒否 | `Deny`と書いたことによる拒否 / 何も許していないことによる拒否 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | ☆ARN（Amazon Resource Name） | AWSのリソースを1つに決める名前 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
 | ☆IAMロール | サーバーやプログラムに、一時的な権限を渡すための仕組み | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
+| <span class="term-star">★</span>セキュリティグループ（Security group） | リソースに付ける、通してよい通信のリスト。allowだけを書く | [クラウドでWebアプリを組み立てる](../intermediate/09-cloud/03-webapp.md) |
+| ☆ステートフル（Stateful） | 通した通信の返事は、自動で通すこと | [クラウドでWebアプリを組み立てる](../intermediate/09-cloud/03-webapp.md) |
+| ☆多層防御（Defense in depth） | 1つの守りが破れても大丈夫なように、守りを重ねること | [クラウドでWebアプリを組み立てる](../intermediate/09-cloud/03-webapp.md) |
 
 ## 10 DevOps
 

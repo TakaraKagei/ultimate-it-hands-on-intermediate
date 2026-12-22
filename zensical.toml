@@ -82,6 +82,7 @@ nav = [
       "intermediate/09-cloud/index.md",
       "intermediate/09-cloud/01-vpc.md",
       "intermediate/09-cloud/02-iam.md",
+      "intermediate/09-cloud/03-webapp.md",
     ] },
     { "10 DevOps" = [
       "intermediate/10-devops/index.md",

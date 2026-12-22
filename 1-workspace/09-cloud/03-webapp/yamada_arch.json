@@ -1,0 +1,12 @@
+{
+  "resources": {
+    "alb": {"tier": "public", "security_group": "sg-alb", "port": 443, "entry": true},
+    "app": {"tier": "public", "security_group": "sg-app", "port": 8000},
+    "db":  {"tier": "public", "security_group": "sg-db", "port": 5432, "publicly_accessible": true}
+  },
+  "security_groups": {
+    "sg-alb": {"inbound": [{"port": 80, "from": "0.0.0.0/0"}, {"port": 443, "from": "0.0.0.0/0"}]},
+    "sg-app": {"inbound": [{"port": 8000, "from": "0.0.0.0/0"}, {"port": 22, "from": "0.0.0.0/0"}]},
+    "sg-db":  {"inbound": [{"port": 5432, "from": "0.0.0.0/0"}]}
+  }
+}

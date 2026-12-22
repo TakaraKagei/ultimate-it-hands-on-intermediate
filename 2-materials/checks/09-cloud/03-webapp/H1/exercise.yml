@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-CLOUD-003-H1
+lesson: I01-CLOUD-003
+target: 09-cloud/03-webapp
+solution: 2-materials/answers/intermediate/cloud/I01-CLOUD-003
+files:
+  - sg_check.py
+  - arch.json
