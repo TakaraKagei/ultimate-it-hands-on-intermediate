@@ -124,6 +124,7 @@ nav = [
     { "16 システム設計" = [
       "intermediate/16-arch/index.md",
       "intermediate/16-arch/01-cache.md",
+      "intermediate/16-arch/02-queue.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

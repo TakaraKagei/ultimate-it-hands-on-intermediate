@@ -375,3 +375,7 @@
 |---|---|---|
 | <span class="term-star">★</span>キャッシュアサイド（Cache-aside） | 必要になったときに、アプリがデータベースから読んでキャッシュに置くやり方 | [キャッシュで速くする](../intermediate/16-arch/01-cache.md) |
 | <span class="term-star">★</span>無効化（Invalidation） | 元のデータが変わったときに、キャッシュを消すこと | [キャッシュで速くする](../intermediate/16-arch/01-cache.md) |
+| <span class="term-star">★</span>ワーカー（Worker） | キューから仕事を取り出して、処理するプログラム | [メッセージキューで分ける](../intermediate/16-arch/02-queue.md) |
+| <span class="term-star">★</span>DLQ（Dead-letter queue） | 何度も失敗したメッセージを移しておく、別のキュー | [メッセージキューで分ける](../intermediate/16-arch/02-queue.md) |
+| ☆見えなくなる時間（Visibility timeout） | 取り出したメッセージが、ほかのワーカーから見えなくなる時間 | [メッセージキューで分ける](../intermediate/16-arch/02-queue.md) |
+| ☆非同期処理（Asynchronous processing） | 頼んだ処理の終わりを待たずに、先に進むやり方 | [メッセージキューで分ける](../intermediate/16-arch/02-queue.md) |
