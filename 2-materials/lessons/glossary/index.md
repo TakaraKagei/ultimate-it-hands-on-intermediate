@@ -329,3 +329,7 @@
 | <span class="term-star">★</span>移動平均（Moving average） | 直前の決まった期間の平均を、1日ずつずらしながら出したもの | [SQLで集計してグラフにする](../intermediate/13-data/02-sql-chart.md) |
 | ☆前週比（Week over week） | 今週の値が、先週の何%か | [SQLで集計してグラフにする](../intermediate/13-data/02-sql-chart.md) |
 | ☆日付の表（Calendar table） | 抜けのない日付の一覧。集計の土台にする | [SQLで集計してグラフにする](../intermediate/13-data/02-sql-chart.md) |
+| <span class="term-star">★</span>冪等（Idempotent） | 何回やっても、1回やったときと同じ結果になること | [パイプラインを自動で動かす](../intermediate/13-data/03-pipeline.md) |
+| <span class="term-star">★</span>アトミック（Atomic） | 途中の状態が見えず、全部できたか、何もしなかったかのどちらかになること | [パイプラインを自動で動かす](../intermediate/13-data/03-pipeline.md) |
+| ☆指数バックオフ（Exponential backoff） | やり直すたびに、待つ時間を2倍などに延ばすこと | [パイプラインを自動で動かす](../intermediate/13-data/03-pipeline.md) |
+| ☆バックフィル（Backfill） | できていない過去の分を、あとからまとめて処理すること | [パイプラインを自動で動かす](../intermediate/13-data/03-pipeline.md) |

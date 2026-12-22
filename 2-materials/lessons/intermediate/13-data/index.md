@@ -14,10 +14,11 @@
 |---|---|---|---|
 | `I01-DATA-001` | [pandasで整える](01-pandas.md) | 必須 | 80分 |
 | `I01-DATA-002` | [SQLで集計してグラフにする](02-sql-chart.md) | 必須 | 80分 |
+| `I01-DATA-003` | [パイプラインを自動で動かす](03-pipeline.md) | 必須 | 80分 |
 
 ```mermaid
 flowchart LR
-  A["001 pandas<br>そろえてまとめる"] --> B["002 SQLとグラフ<br>傾向を見る"]
+  A["001 pandas<br>そろえてまとめる"] --> B["002 SQLとグラフ<br>傾向を見る"] --> C["003 パイプライン<br>毎朝、自動で"]
 ```
 
 この章の演習は、手元で動かせて、費用はかかりません。pandasとmatplotlibを使います（`requirements.txt`に入っています）。

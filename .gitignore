@@ -56,3 +56,7 @@ tfplan
 
 # 13章02 の show_trend.py が作るグラフ
 1-workspace/13-data/02-sql-chart/chart.png
+
+# 13章03 の naive_job.py・pipeline.py が作るもの
+1-workspace/13-data/03-pipeline/summary.csv
+1-workspace/13-data/03-pipeline/out/

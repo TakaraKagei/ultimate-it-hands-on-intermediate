@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-DATA-003-H1
+lesson: I01-DATA-003
+target: 13-data/03-pipeline
+solution: 2-materials/answers/intermediate/data/I01-DATA-003
+files:
+  - pipeline.py

@@ -53,5 +53,6 @@ lessons:
   I01-NET-005: 2-materials/lessons/intermediate/03-net/05-review.md
   I01-DATA-001: 2-materials/lessons/intermediate/13-data/01-pandas.md
   I01-DATA-002: 2-materials/lessons/intermediate/13-data/02-sql-chart.md
+  I01-DATA-003: 2-materials/lessons/intermediate/13-data/03-pipeline.md
 
 renamed: {}
