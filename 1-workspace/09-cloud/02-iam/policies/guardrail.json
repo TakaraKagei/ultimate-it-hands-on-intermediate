@@ -1,0 +1,17 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "NoBucketDelete",
+      "Effect": "Deny",
+      "Action": "s3:DeleteBucket",
+      "Resource": "*"
+    },
+    {
+      "Sid": "ProtectCustomerData",
+      "Effect": "Deny",
+      "Action": "s3:*",
+      "Resource": ["arn:aws:s3:::komorebi-customers", "arn:aws:s3:::komorebi-customers/*"]
+    }
+  ]
+}

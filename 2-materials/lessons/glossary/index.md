@@ -150,3 +150,20 @@
 | <span class="term-star">★</span>レイヤー（Layer） | Dockerfileの命令ごとに積み重なる、イメージの層。変わっていない層は使い回される | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
 | ☆SIGTERM / SIGKILL | プロセスに「止まって」と頼む合図 / 強制的に止める合図 | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
 | ☆PID 1 | コンテナの中で、最初に起動したプロセス。合図を受け取る役目がある | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
+
+## 09 クラウド
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>VPC（Virtual Private Cloud） | クラウドの中に作る、自分専用のネットワーク | [VPCの設計](../intermediate/09-cloud/01-vpc.md) |
+| <span class="term-star">★</span>サブネット（Subnet） | VPCを、さらに小さく分けたネットワーク。層やゾーンごとに作る | [VPCの設計](../intermediate/09-cloud/01-vpc.md) |
+| <span class="term-star">★</span>ルートテーブル（Route table） | 宛先ごとに、通信をどこへ送るかを決めた表 | [VPCの設計](../intermediate/09-cloud/01-vpc.md) |
+| <span class="term-star">★</span>NATゲートウェイ | 中からインターネットへ出る通信だけを通し、外から中へは入れない出口 | [VPCの設計](../intermediate/09-cloud/01-vpc.md) |
+| ☆アベイラビリティゾーン（AZ） | 同じ地域の中の、離れた場所にあるデータセンターのまとまり | [VPCの設計](../intermediate/09-cloud/01-vpc.md) |
+| ☆インターネットゲートウェイ | VPCとインターネットをつなぐ出入口 | [VPCの設計](../intermediate/09-cloud/01-vpc.md) |
+| <span class="term-star">★</span>IAM（Identity and Access Management） | だれが、どのリソースに、何をしてよいかを管理する仕組み | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
+| <span class="term-star">★</span>ポリシー（Policy） | 許す操作・拒否する操作を書いたJSONの文書 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
+| <span class="term-star">★</span>最小権限（Least privilege） | 仕事に必要な操作とリソースだけを許すこと | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
+| <span class="term-star">★</span>明示的な拒否 / 暗黙の拒否 | `Deny`と書いたことによる拒否 / 何も許していないことによる拒否 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
+| ☆ARN（Amazon Resource Name） | AWSのリソースを1つに決める名前 | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |
+| ☆IAMロール | サーバーやプログラムに、一時的な権限を渡すための仕組み | [IAMと最小権限](../intermediate/09-cloud/02-iam.md) |

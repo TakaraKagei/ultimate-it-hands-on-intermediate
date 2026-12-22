@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-CLOUD-001-H1
+lesson: I01-CLOUD-001
+target: 09-cloud/01-vpc
+solution: 2-materials/answers/intermediate/cloud/I01-CLOUD-001
+files:
+  - vpc_plan.py

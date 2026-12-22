@@ -27,5 +27,7 @@ lessons:
   I01-VIRT-001: 2-materials/lessons/intermediate/08-virt/01-volume-network.md
   I01-VIRT-002: 2-materials/lessons/intermediate/08-virt/02-compose.md
   I01-VIRT-003: 2-materials/lessons/intermediate/08-virt/03-small-image.md
+  I01-CLOUD-001: 2-materials/lessons/intermediate/09-cloud/01-vpc.md
+  I01-CLOUD-002: 2-materials/lessons/intermediate/09-cloud/02-iam.md
 
 renamed: {}
