@@ -226,6 +226,11 @@
 | <span class="term-star">★</span>レイヤー（Layer） | Dockerfileの命令ごとに積み重なる、イメージの層。変わっていない層は使い回される | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
 | ☆SIGTERM / SIGKILL | プロセスに「止まって」と頼む合図 / 強制的に止める合図 | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
 | ☆PID 1 | コンテナの中で、最初に起動したプロセス。合図を受け取る役目がある | [小さく安全なイメージ](../intermediate/08-virt/03-small-image.md) |
+| <span class="term-star">★</span>Pod | Kubernetesで動かす、いちばん小さな単位。1つ以上のコンテナが入る | [Kubernetesの基本](../intermediate/08-virt/04-k8s.md) |
+| <span class="term-star">★</span>Deployment | 「同じPodをいくつ動かすか」を書き、数を保ち、版を入れ替える仕組み | [Kubernetesの基本](../intermediate/08-virt/04-k8s.md) |
+| <span class="term-star">★</span>Service | いくつものPodの前に置く、変わらない入り口（名前と住所） | [Kubernetesの基本](../intermediate/08-virt/04-k8s.md) |
+| ☆マニフェスト（Manifest） | 望む姿を書いたYAMLのファイル | [Kubernetesの基本](../intermediate/08-virt/04-k8s.md) |
+| ☆ローリングアップデート（Rolling update） | 古いPodを少しずつ新しいPodに入れ替えて、止めずに版を上げるやり方 | [Kubernetesの基本](../intermediate/08-virt/04-k8s.md) |
 
 ## 09 クラウド
 

@@ -76,6 +76,7 @@ nav = [
       "intermediate/08-virt/01-volume-network.md",
       "intermediate/08-virt/02-compose.md",
       "intermediate/08-virt/03-small-image.md",
+      "intermediate/08-virt/04-k8s.md",
     ] },
     { "09 クラウド" = [
       "intermediate/09-cloud/index.md",

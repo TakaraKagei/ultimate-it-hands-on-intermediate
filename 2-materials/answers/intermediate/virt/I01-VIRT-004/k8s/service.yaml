@@ -1,0 +1,11 @@
+# 3つの Pod の前に、1つの入り口（名前と住所）を置く
+apiVersion: v1
+kind: Service
+metadata:
+  name: order-api
+spec:
+  selector:
+    app: order-api
+  ports:
+    - port: 80
+      targetPort: 8000

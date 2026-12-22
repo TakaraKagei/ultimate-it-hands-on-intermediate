@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-VIRT-004-H1
+lesson: I01-VIRT-004
+target: 08-virt/04-k8s
+solution: 2-materials/answers/intermediate/virt/I01-VIRT-004
+files:
+  - k8s/deployment.yaml
+  - k8s/service.yaml
