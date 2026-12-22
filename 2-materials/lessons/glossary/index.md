@@ -202,3 +202,9 @@
 | <span class="term-star">★</span>CSP（Content Security Policy） | ページで動かしてよいスクリプトなどを、ブラウザに伝える仕組み | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
 | ☆インジェクション（Injection） | 外から来た文字が、命令（HTML・SQL・コマンド）の一部として解釈されてしまうこと | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
 | ☆スキーム（Scheme） | URLの最初の、`https:`や`javascript:`の部分 | [OWASP Top 10とXSS](../intermediate/11-sec/01-xss.md) |
+| <span class="term-star">★</span>秘密鍵 / 公開鍵 | 自分だけが持つ鍵 / 配ってよい鍵。秘密鍵で署名し、公開鍵で検証する | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
+| <span class="term-star">★</span>署名と検証 | 秘密鍵で「本人が作り、書きかえられていない」印を付けること / それを公開鍵で確かめること | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
+| <span class="term-star">★</span>指紋（Fingerprint） | 公開鍵をハッシュにした、短い見分け用の文字 | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
+| <span class="term-star">★</span>中間者攻撃（Man-in-the-middle attack） | 通信の間に入って、相手になりすましたり、盗み見たりする攻撃 | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
+| ☆known_hosts | つないだことのあるサーバーの公開鍵を覚えておくファイル | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |
+| ☆authorized_keys | ログインを許す人の公開鍵を並べたファイル | [公開鍵暗号とSSH](../intermediate/11-sec/02-ssh.md) |

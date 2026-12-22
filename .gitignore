@@ -41,3 +41,8 @@ Thumbs.db
 tfplan
 1-workspace/10-devops/03-terraform-state/infra/out/
 1-workspace/10-devops/03-terraform-state/infra/.terraform.lock.hcl
+
+# 11章で練習のために作る鍵と署名（秘密鍵をコミットしない）
+1-workspace/11-sec/02-ssh/practice_key*
+1-workspace/11-sec/02-ssh/prices.txt*
+1-workspace/11-sec/02-ssh/allowed_signers

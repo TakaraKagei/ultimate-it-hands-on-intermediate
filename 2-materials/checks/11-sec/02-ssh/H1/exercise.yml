@@ -1,0 +1,8 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-SEC-002-H1
+lesson: I01-SEC-002
+target: 11-sec/02-ssh
+solution: 2-materials/answers/intermediate/sec/I01-SEC-002
+files:
+  - ssh_tools.py
+  - config

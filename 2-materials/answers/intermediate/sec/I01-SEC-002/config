@@ -1,0 +1,12 @@
+# こもれび珈琲の本番サーバーにつなぐための SSH の設定（~/.ssh/config に足して使う）
+Host komorebi-prod
+    HostName 203.0.113.10
+    User deploy
+    Port 2222
+    # この鍵だけを使う（ほかの鍵を順に試さない）
+    IdentityFile ~/.ssh/id_komorebi
+    IdentitiesOnly yes
+    # パスワードでのログインは使わない
+    PasswordAuthentication no
+    # 知らないサーバーの鍵は、確かめずに受け入れない
+    StrictHostKeyChecking yes

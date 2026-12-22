@@ -34,5 +34,6 @@ lessons:
   I01-DEVOPS-003: 2-materials/lessons/intermediate/10-devops/03-terraform-state.md
   I01-DEVOPS-004: 2-materials/lessons/intermediate/10-devops/04-review.md
   I01-SEC-001: 2-materials/lessons/intermediate/11-sec/01-xss.md
+  I01-SEC-002: 2-materials/lessons/intermediate/11-sec/02-ssh.md
 
 renamed: {}

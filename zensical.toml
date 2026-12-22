@@ -72,6 +72,7 @@ nav = [
     { "11 セキュリティ" = [
       "intermediate/11-sec/index.md",
       "intermediate/11-sec/01-xss.md",
+      "intermediate/11-sec/02-ssh.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
