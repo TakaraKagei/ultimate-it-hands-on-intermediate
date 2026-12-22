@@ -1,0 +1,13 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-CAP-004-H1
+lesson: I01-CAP-004
+target: 17-cap/app
+solution: 2-materials/answers/intermediate/cap/app
+files:
+  - requirements.txt
+  - requirements-dev.txt
+  - .dockerignore
+  - Dockerfile
+  - compose.yaml
+  - .github/workflows/ci.yml
+  - README.md

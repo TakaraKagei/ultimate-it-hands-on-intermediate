@@ -395,3 +395,5 @@
 | ☆Bearerトークン（Bearer token） | 持っている人を、その本人として扱うトークン | [ログイン付きのAPI](../intermediate/17-cap/02-api.md) |
 | <span class="term-star">★</span>自動テスト（Automated test） | コンピュータが実行して、結果が正しいかを確かめるプログラム | [画面とテスト](../intermediate/17-cap/03-web-test.md) |
 | ☆E2Eテスト（End-to-end test） | 画面の操作から、データベースまでを通して確かめるテスト | [画面とテスト](../intermediate/17-cap/03-web-test.md) |
+| <span class="term-star">★</span>名前付きボリューム（Named volume） | Dockerが管理する、コンテナとは別のデータの置き場所 | [コンテナとCIで届ける](../intermediate/17-cap/04-deliver.md) |
+| ☆ビルドキャッシュ（Build cache） | 前に作った層を使い回して、ビルドを速くする仕組み | [コンテナとCIで届ける](../intermediate/17-cap/04-deliver.md) |

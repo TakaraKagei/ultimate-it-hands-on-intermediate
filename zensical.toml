@@ -132,6 +132,7 @@ nav = [
       "intermediate/17-cap/01-design.md",
       "intermediate/17-cap/02-api.md",
       "intermediate/17-cap/03-web-test.md",
+      "intermediate/17-cap/04-deliver.md",
     ] },
   ] },
   { "用語辞典" = "glossary/index.md" },

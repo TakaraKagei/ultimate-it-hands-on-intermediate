@@ -1,0 +1,17 @@
+# こもれび珈琲 席の予約を、データを残しながら動かす
+services:
+  app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - cafe-data:/data            # SQLite のファイル（CAFE_DB）を、コンテナを作り直しても残す
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  cafe-data:
