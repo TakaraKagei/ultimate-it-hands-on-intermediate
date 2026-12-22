@@ -236,3 +236,8 @@
 | ☆4つのゴールデンシグナル | レイテンシー・トラフィック・エラー・サチュレーション | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
 | ☆ランブック（Runbook） | アラートが鳴ったときに、何を見て何をするかを書いた手順書 | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
 | ☆アラート疲れ（Alert fatigue） | 知らせが多すぎて、大事な知らせまで無視されるようになること | [メトリクスとアラート](../intermediate/12-ops/02-metrics.md) |
+| <span class="term-star">★</span>ポストモーテム（Postmortem） | 障害のあとに書く振り返りの文書 | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |
+| <span class="term-star">★</span>ブレームレス（Blameless） | 人を責めずに、仕組みの原因に注目すること | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |
+| <span class="term-star">★</span>再発防止策（Action item） | 同じ障害を起こさない・早く気づく・早く直すための対策 | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |
+| ☆タイムライン（Timeline） | 障害のできごとを、時刻の順に並べたもの | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |
+| ☆検知までの時間（Time to detect） | 障害が始まってから、気づくまでの時間 | [ポストモーテムを書く](../intermediate/12-ops/03-postmortem.md) |

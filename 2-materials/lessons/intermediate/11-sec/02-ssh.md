@@ -240,7 +240,7 @@ touch 11-sec/02-ssh/ssh_tools.py 11-sec/02-ssh/config
     |---|---|
     | `parse_public_key(line)` | 「種類 base64 コメント」の1行を、`(種類, 鍵のバイト列, コメント)`にする。コメントがなければ空の文字列。形が違う・base64が壊れている・**鍵のバイト列の中の種類**が行の種類と違うときは`ValueError` |
     | `fingerprint(line)` | 鍵のバイト列をSHA-256でハッシュにし、base64にして最後の`=`を取り、前に`SHA256:`を付けて返す |
-    | `check_host(known_hosts, host, key_line)` | known_hostsの各行（「ホスト名,ホスト名 種類 base64」）のうち、`host`を含み、種類が同じ行を探す。同じ鍵があれば`"known"`、違う鍵しかなければ`"changed"`、なければ`"unknown"`。`#`の行と`\|`で始まる行（ハッシュ化した行）は見ない |
+    | `check_host(known_hosts, host, key_line)` | known_hostsの各行（「ホスト名,ホスト名 種類 base64」）のうち、`host`を含み、種類が同じ行を探す。同じ鍵があれば`"known"`、違う鍵しかなければ`"changed"`、なければ`"unknown"`。`#`の行と、縦線（パイプ）で始まる行（ホスト名をハッシュにして隠した行）は見ない |
     | `audit_authorized_keys(text, revoked)` | 各行を調べ、「N行目：…」の文のリストを返す。読めない行、指紋が`revoked`にある鍵（文にコメントを入れる）、コメントがない鍵、前の行と同じ鍵（「M行目と同じ鍵です」）を見つける。`#`の行と空の行は飛ばす |
 
 3. `if __name__ == "__main__":`の中で、2つのことを表示します。1つ目は、`keys/`の2つのサーバーの鍵を、`[203.0.113.10]:2222`として`check_host`にかけた結果です。2つ目は、`authorized_keys`の点検の結果です（`revoked_sato.pub`の指紋を使わせない）。
