@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-AIDEV-001-H2
+lesson: I01-AIDEV-001
+target: 15-aidev/01-test-first
+solution: 2-materials/answers/intermediate/aidev/I01-AIDEV-001
+files:
+  - booking.py

@@ -354,3 +354,11 @@
 | <span class="term-star">★</span>Embedding（埋め込み） | 文を、意味の近さが分かる数のベクトルにすること | [検索してから答えるRAG](../intermediate/14-aiml/04-rag.md) |
 | ☆コサイン類似度（Cosine similarity） | 2つのベクトルの向きの近さ。1に近いほど似ている | [検索してから答えるRAG](../intermediate/14-aiml/04-rag.md) |
 | ☆TF-IDF | 文書の中でよく出て、ほかの文書にはあまり出ない言葉ほど、重くする方法 | [検索してから答えるRAG](../intermediate/14-aiml/04-rag.md) |
+
+## 15 AI開発ツール
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>テスト駆動開発（TDD） | テストを先に書き、それが通るように実装し、整える、を繰り返す進め方 | [テストを先に書いて頼む](../intermediate/15-aidev/01-test-first.md) |
+| <span class="term-star">★</span>境界値（Boundary value） | ルールが切りかわる、ちょうどの値。バグが集まりやすい | [テストを先に書いて頼む](../intermediate/15-aidev/01-test-first.md) |
+| ☆ミューテーションテスト（Mutation testing） | わざと間違えたコードで、テストが失敗するかを確かめる方法 | [テストを先に書いて頼む](../intermediate/15-aidev/01-test-first.md) |
