@@ -1,0 +1,281 @@
+---
+id: I01-WEB-001
+title: Cookieとセッション
+level: 中級
+area: Web
+required: true
+time_min: 70
+cost: 無料
+env: [macOS, Linux, WSL2]
+checked: 2026-12-22
+versions:
+  python: "3.14"
+sources:
+  - title: "MDN：HTTP Cookie の使用"
+    url: "https://developer.mozilla.org/ja/docs/Web/HTTP/Guides/Cookies"
+  - title: "MDN：Set-Cookie"
+    url: "https://developer.mozilla.org/ja/docs/Web/HTTP/Reference/Headers/Set-Cookie"
+  - title: "OWASP：Session Management Cheat Sheet"
+    url: "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+  - title: "Python documentation：secrets"
+    url: "https://docs.python.org/3/library/secrets.html"
+---
+
+# Cookieとセッション
+
+## このページでできるようになること
+
+- HTTPが「前のリクエストを覚えていない」ことと、Cookieでそれを補う仕組みを説明できる
+- Cookieに大事な値を直接入れてはいけない理由と、セッションIDを使う理由を説明できる
+- セッションの仕組み（作る・取り出す・期限・消す）を自分で書ける
+- `HttpOnly`・`Secure`・`SameSite`の役割を説明できる
+
+## このレッスンで使うファイル
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `06-web/01-session/demo_server.py` | 最初からある（Cookieのやり取りを見るサーバー） |
+| `06-web/01-session/session.py` | 自分で作る（`I01-WEB-001-H1`） |
+
+## 案件の場面
+
+!!! case "Issue #40　店長の管理画面で、毎回ログインさせられる"
+
+    **森店長より：**
+    売上の管理画面で、ページを移るたびにログインを求められます。一度ログインしたら、しばらくはそのままにしてほしいです。
+    でも、お店のパソコンはアルバイトの子も使うので、ずっとログインしたままなのは困ります。
+
+    **北村さん：** HTTPは、前のリクエストのことを覚えていないからね。Cookieとセッションで「さっきの人」だと分かるようにしよう。
+
+!!! info "初級の復習"
+
+    HTTPのリクエストとレスポンス、ヘッダーは、初級の「[HTTPとWebの通信](https://takarakagei.github.io/ultimate-it-hands-on/beginner/03-net/04-http/)」で学びました。
+
+## まずイメージをつかもう
+
+!!! analogy "例えると"
+
+    コートを預かる**クローク**です。
+    お客さまがコートを預けると、店は**番号札**を渡します。コートそのもの（大事な情報）は店の奥にしまい、お客さまは番号札だけを持ち歩きます。帰るときに番号札を見せれば、店は「この人のコートはこれ」と分かります。
+
+    - 番号札 ＝ **セッションID**（Cookieに入れて、ブラウザが持ち歩く）
+    - 店の奥のコート掛け ＝ **セッションの入れ物**（サーバーが持つ）
+
+    **例えが合わないところ：** クロークの番号札は「15番」のような連番ですが、セッションIDは**推測できない長い文字列**にします。連番だと、他人の番号を当てて、その人になりすませてしまうからです。
+
+```mermaid
+sequenceDiagram
+  participant B as ブラウザ
+  participant S as サーバー
+  B->>S: POST /login（名前とパスワード）
+  S->>S: セッションを作る<br>abc123 → 店長
+  S-->>B: Set-Cookie: session_id=abc123
+  B->>S: GET /sales<br>Cookie: session_id=abc123
+  S->>S: abc123 はだれ？ → 店長
+  S-->>B: 売上のページ
+```
+
+## 仕組みを知ろう
+
+### Cookie
+
+**Cookie**は、サーバーがブラウザに預ける小さなデータです。
+
+1. サーバーは、レスポンスの`Set-Cookie`ヘッダーで、ブラウザに値を預ける
+2. ブラウザは、次から同じサイトへのリクエストに、`Cookie`ヘッダーでその値を付けて送る
+
+HTTPは、リクエストごとに独立していて、前のリクエストを覚えていません（**ステートレス**）。Cookieを使うと、「さっきと同じブラウザだ」と分かるようになります。
+
+### Cookieに大事な値を入れない
+
+Cookieは、ブラウザの中にあるので、使う人が**自由に書きかえられます**。`role=admin`や`visits=1`のような値をそのまま信じると、書きかえるだけで管理者になれてしまいます。
+
+だから、Cookieには推測できない**セッションID**だけを入れ、だれがログインしているかなどの大事な情報は、**サーバーの中**に置きます。
+
+```mermaid
+flowchart TD
+  subgraph BAD["危ない：Cookieに大事な値"]
+    B1["Cookie: user=店長"] --> B2["書きかえて<br>user=オーナー"] --> B3["サーバーが信じてしまう"]
+  end
+  subgraph GOOD["安全：Cookieにはセッションだけ"]
+    G1["Cookie: session_id=長い乱数"] --> G2["サーバーの入れ物で<br>だれかを調べる"]
+    G2 --> G3["知らないIDなら<br>ログインしていない扱い"]
+  end
+```
+
+### Cookieの属性
+
+`Set-Cookie`には、値のあとに**属性**を付けて、Cookieの扱い方を決めます。
+
+| 属性 | 意味 | 防げること |
+|---|---|---|
+| `HttpOnly` | JavaScriptから読めなくする | 悪いスクリプトに、セッションIDを盗まれる（11章のXSS） |
+| `Secure` | HTTPSのときだけ送る | 通信の途中で、セッションIDをのぞかれる |
+| `SameSite=Lax` | ほかのサイトから送られるリクエストには、原則付けない | ほかのサイトから勝手に操作される（CSRF） |
+| `Max-Age` / `Expires` | Cookieの期限 | 付けなければ、ブラウザを閉じると消える |
+| `Path=/` | どのパスに送るか | — |
+
+### セッションの期限
+
+ログインしたままの時間が長いほど、パソコンを離れたすきに使われる危険が増えます。そこで「最後に使ってから30分たったらログアウト」のような**期限**を、サーバー側で決めます。使うたびに時刻を更新すれば、作業中の人は追い出されません。
+
+!!! info "現場では"
+
+    現場では、セッションの仕組みを一から作ることは少なく、フレームワークの機能を使います。それでも、「セッションIDは推測できない乱数にする」「Cookieには`HttpOnly`と`Secure`を付ける」「ログアウトでサーバー側のセッションも消す」は、どのフレームワークを使っても、自分で確かめるべき点です。
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>Cookie | サーバーがブラウザに預け、ブラウザが次のリクエストで送り返す小さなデータ |
+| <span class="term-star">★</span>セッション（Session） | サーバーが、ログインなどの状態を、複数のリクエストにまたがって覚えておく仕組み |
+| <span class="term-star">★</span>ステートレス（Stateless） | 前のリクエストの状態を覚えていないこと。HTTPの性質 |
+| <span class="term-star">★</span>セッションID | セッションを見分けるための、推測できない文字列 |
+| ☆HttpOnly / Secure / SameSite | Cookieの属性。JavaScriptから読めない／HTTPSだけ／ほかのサイトから送らない |
+
+!!! question "考えてみよう　`I01-WEB-001-Q1`"
+
+    `demo_server.py`を開いて読んでください（まだ実行しません）。このサーバーは、来店の回数を`visits`というCookieに入れています。
+
+    - 1回目と2回目のリクエストで、サーバーとブラウザのあいだを、どんなヘッダーが行き来すると思いますか。
+    - 「10回来店したら、コーヒー1杯無料」という特典を、この仕組みのまま作ったら、何が起きると思いますか。
+
+## 動かしてみよう
+
+`demo_server.py`を起動します。
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace/06-web/01-session
+python demo_server.py
+```
+
+別のターミナルを開き、`curl -i`でヘッダーも表示して、リクエストを送ります。
+
+```bash
+curl -i http://localhost:8001/
+```
+
+```text
+HTTP/1.0 200 OK
+Server: BaseHTTP/0.6 Python/3.14.6
+Date: Tue, 22 Dec 2026 04:21:48 GMT
+Content-Type: text/plain; charset=utf-8
+Set-Cookie: visits=1; Path=/; HttpOnly
+
+1回目の来店です
+```
+
+`Set-Cookie`で、`visits=1`を預けられました。ブラウザのかわりに、`Cookie`ヘッダーを自分で付けて送ります。
+
+```bash
+curl -i -H "Cookie: visits=1" http://localhost:8001/
+curl -i -H "Cookie: visits=99" http://localhost:8001/
+```
+
+1つ目は「2回目の来店です」になります。2つ目は、1回も来ていないのに「100回目の来店です」になります。Cookieの値は、送る側が自由に変えられるのです。確かめたら、サーバーのターミナルで`Ctrl+C`を押して止めます。
+
+## 自分で書いてみよう　`I01-WEB-001-H1`
+
+Issue #40のために、セッションの仕組みを作ります。
+
+```mermaid
+flowchart TD
+  G["get(session_id, now)"] --> Q1{"入れ物にある？"}
+  Q1 -->|"ない"| N1["None"]
+  Q1 -->|"ある"| Q2{"最後に使ってから<br>30分を過ぎた？"}
+  Q2 -->|"過ぎた"| D["入れ物から消して<br>None"]
+  Q2 -->|"まだ"| U["最後に使った時刻を<br>now に更新"]
+  U --> R["ユーザー名を返す"]
+```
+
+**作るファイル：** `06-web/01-session/session.py`（作業フォルダ`1-workspace`の中）
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+touch 06-web/01-session/session.py
+```
+
+<!-- design:06-web/01-session/session.py -->
+**`06-web/01-session/session.py`の設計**
+
+1. ファイルの最初に、何をするファイルかを書きます（docstring）。例：`"""ログインしたままにするための、セッションの仕組み。"""`
+2. 使うモジュールと、決まった値を書きます。
+
+    ```python
+    import secrets
+    from datetime import datetime, timedelta
+
+    IDLE_LIMIT = timedelta(minutes=30)  # 30分なにもしなければ、ログアウトする
+    COOKIE_NAME = "session_id"
+    ```
+
+3. クラス`SessionStore`を作ります。`__init__`で、セッションID → `(ユーザー名, 最後に使った時刻)`の辞書を用意します。次のメソッドを、**中身を自分で考えて**書きます。
+
+    | メソッド | すること |
+    |---|---|
+    | `create(self, user, now)` | 新しいセッションを作り、推測できないセッションIDを返す |
+    | `get(self, session_id, now)` | セッションIDのユーザー名を返す。ない・期限切れ（最後に使ってから`IDLE_LIMIT`を過ぎた）なら`None`。使えたら、最後に使った時刻を`now`にする |
+    | `destroy(self, session_id)` | セッションを消す（ログアウト）。ないIDでもエラーにしない |
+
+4. 次の関数を、**中身を自分で考えて**書きます。
+
+    | 関数 | すること |
+    |---|---|
+    | `parse_cookie(header)` | `Cookie`ヘッダー（`"a=1; session_id=abc"`）を、辞書`{"a": "1", "session_id": "abc"}`にして返す。空なら`{}` |
+    | `set_cookie_header(session_id)` | ログインしたときに返す`Set-Cookie`の値を返す。`session_id=…`のあとに`HttpOnly`・`Secure`・`SameSite=Lax`・`Path=/`を付ける |
+
+**書き方のヒント**
+
+- 推測できない文字列は`secrets.token_urlsafe(32)`で作る。`random`は使わない
+- 今の時刻は、引数の`now`で受け取る（`I01-PROG-006`の依存の注入。テストで時刻を自由に決められる）
+- Cookieの値の中に、`=`を含むこともある。`"a=b=c".split("=", 1)`のように、最初の`=`だけで分ける
+- 辞書から消すとき、ないキーでもエラーにしないなら`dict.pop(キー, None)`
+<!-- /design -->
+
+```bash
+python check.py I01-WEB-001-H1
+```
+
+```text
+✅ 1 セッションを作って取り出せる
+✅ 2 セッションIDは推測できない
+✅ 3 30分なにもしないとログアウトする
+✅ 4 Cookieを読み書きできる
+
+合格：4/4。Claudeと答え合わせをしてみよう。
+```
+
+!!! question "考えてみよう　`I01-WEB-001-Q2`"
+
+    店長のお店のパソコンで、店長がログアウトせずに席を離れ、アルバイトの人がそのまま使い始めたとします。
+
+    - この演習のセッションの仕組みで、守れること・守れないことは何ですか。
+    - ログアウトのボタンを押したとき、Cookieを消すだけで、サーバーのセッションを消さないと、何が困りますか。
+
+## Claudeと答え合わせしよう
+
+```text
+I01-WEB-001-Q1
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - HTTPは前のリクエストを覚えていない。Cookieで、ブラウザに値を預けて送り返してもらう
+    - Cookieは書きかえられる。大事な情報はサーバーに置き、Cookieには推測できないセッションIDだけを入れる
+    - セッションには期限を付け、ログアウトではサーバー側のセッションも消す
+    - Cookieには`HttpOnly`・`Secure`・`SameSite`を付ける
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| `curl: (7) Failed to connect` | `demo_server.py`を起動したままにしているか。別のターミナルで`curl`しているか |
+| `OSError: [Errno 48] Address already in use` | 前に起動したサーバーが残っている。そのターミナルで`Ctrl+C` |
+| 「30分なにもしないとログアウトする」が不合格 | `get`で使えたとき、最後に使った時刻を`now`に更新しているか |
+| 「Cookieを読み書きできる」が不合格 | `split("=", 1)`で、最初の`=`だけで分けているか |
+
+!!! next "次のレベル"
+
+    上級では、トークン（JWTなど）を使う認証との比べ方や、複数のサーバーでセッションを共有する方法（Redisなど）を学びます。

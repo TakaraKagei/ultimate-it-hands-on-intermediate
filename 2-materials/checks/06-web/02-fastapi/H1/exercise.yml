@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-WEB-002-H1
+lesson: I01-WEB-002
+target: 06-web/02-fastapi
+solution: 2-materials/answers/intermediate/web/I01-WEB-002
+files:
+  - app.py

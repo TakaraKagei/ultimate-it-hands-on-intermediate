@@ -16,5 +16,8 @@ lessons:
   I01-GIT-002: 2-materials/lessons/intermediate/05-git/02-rebase.md
   I01-GIT-003: 2-materials/lessons/intermediate/05-git/03-team.md
   I01-GIT-004: 2-materials/lessons/intermediate/05-git/04-pr-review.md
+  I01-WEB-001: 2-materials/lessons/intermediate/06-web/01-session.md
+  I01-WEB-002: 2-materials/lessons/intermediate/06-web/02-fastapi.md
+  I01-WEB-003: 2-materials/lessons/intermediate/06-web/03-fetch.md
 
 renamed: {}

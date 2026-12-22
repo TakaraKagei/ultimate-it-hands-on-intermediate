@@ -37,6 +37,12 @@ nav = [
       "intermediate/05-git/03-team.md",
       "intermediate/05-git/04-pr-review.md",
     ] },
+    { "06 Web" = [
+      "intermediate/06-web/index.md",
+      "intermediate/06-web/01-session.md",
+      "intermediate/06-web/02-fastapi.md",
+      "intermediate/06-web/03-fetch.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

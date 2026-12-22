@@ -71,6 +71,7 @@ flowchart TD
 | VS Code | ファイルを書く | 同じ |
 | Claude Code | 答え合わせ・AIと開発する | Hooks・MCPまで使う（15章） |
 | Docker | コンテナを動かす | **必須**。Composeで、いくつものコンテナを一度に動かす |
+| Node.js | 画面のJavaScriptを、ブラウザの外で動かして確かめる（06章） | 新しく使う |
 
 中級では、データベース（PostgreSQL）やキャッシュ（Redis）などを、自分のパソコンで本物に近い形で動かします。それぞれをパソコンに直接入れると、片付けが大変です。Dockerのコンテナなら、使い終わったら消すだけです。
 
@@ -129,7 +130,17 @@ docker compose version
 
     `Cannot connect to the Docker daemon`と出たら、Dockerが起動していません。Docker Desktopを起動するか、Colimaを使っている人は`colima start`を実行してから、もう一度試します。
 
-### 4. レッスンごとにブランチを作る
+### 4. Node.jsを確かめる
+
+06章では、画面のJavaScriptの動作確認に、Node.jsを使います。
+
+```bash
+node --version
+```
+
+**確認：** `v22`以上のバージョンが表示されれば成功です。`command not found`と出たら、公式サイト（nodejs.org）から、LTSと書かれた版を入れます。Homebrewを使っている人は`brew install node`でも入れられます。
+
+### 5. レッスンごとにブランチを作る
 
 初級と同じく、`main`は公開元との同期だけに使い、作業はレッスンごとのブランチで行います。
 

@@ -80,3 +80,23 @@
 | <span class="term-star">★</span>秘密情報（Secret） | APIキー・パスワード・秘密鍵など、他人に知られてはいけない値 | [PRレビューの実践](../intermediate/05-git/04-pr-review.md) |
 | <span class="term-star">★</span>環境変数（Environment variable） | プログラムの外から渡す設定の値。秘密情報をコードに書かずに渡すのに使う | [PRレビューの実践](../intermediate/05-git/04-pr-review.md) |
 | ☆Approve / Request changes | GitHubのレビューの結果。承認／修正の依頼 | [PRレビューの実践](../intermediate/05-git/04-pr-review.md) |
+
+## 06 Web
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>Cookie | サーバーがブラウザに預け、ブラウザが次のリクエストで送り返す小さなデータ | [Cookieとセッション](../intermediate/06-web/01-session.md) |
+| <span class="term-star">★</span>セッション（Session） | サーバーが、ログインなどの状態を、複数のリクエストにまたがって覚えておく仕組み | [Cookieとセッション](../intermediate/06-web/01-session.md) |
+| <span class="term-star">★</span>ステートレス（Stateless） | 前のリクエストの状態を覚えていないこと。HTTPの性質 | [Cookieとセッション](../intermediate/06-web/01-session.md) |
+| <span class="term-star">★</span>セッションID | セッションを見分けるための、推測できない文字列 | [Cookieとセッション](../intermediate/06-web/01-session.md) |
+| ☆HttpOnly / Secure / SameSite | Cookieの属性。JavaScriptから読めない／HTTPSだけ／ほかのサイトから送らない | [Cookieとセッション](../intermediate/06-web/01-session.md) |
+| <span class="term-star">★</span>エンドポイント（Endpoint） | APIの、パスとメソッドの組み合わせごとの窓口 | [FastAPIでAPIを作る](../intermediate/06-web/02-fastapi.md) |
+| <span class="term-star">★</span>ステータスコード（Status code） | レスポンスの結果を表す3けたの数。2xxは成功、4xxは送る側の問題 | [FastAPIでAPIを作る](../intermediate/06-web/02-fastapi.md) |
+| <span class="term-star">★</span>バリデーション（Validation） | 受け取ったデータが、決めた形と条件に合っているか確かめること | [FastAPIでAPIを作る](../intermediate/06-web/02-fastapi.md) |
+| ☆Pydantic | Pythonで、データの形を決めて確かめるライブラリ。FastAPIが使う | [FastAPIでAPIを作る](../intermediate/06-web/02-fastapi.md) |
+| ☆OpenAPI | APIの仕様を書くための、決まった形式 | [FastAPIでAPIを作る](../intermediate/06-web/02-fastapi.md) |
+| <span class="term-star">★</span>fetch | JavaScriptから、HTTPのリクエストを送る関数 | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
+| <span class="term-star">★</span>非同期処理（Asynchronous） | 時間のかかる処理の終わりを待つあいだ、ほかの処理を止めない進め方 | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
+| <span class="term-star">★</span>async / await | 非同期処理の結果を、順番に書いたように待てる書き方 | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
+| ☆Promise | 「あとで結果が届く」ことを表すJavaScriptの値 | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
+| ☆JavaScriptのモジュール | `export`と`import`で、ファイルどうしをつなぐ仕組み | [画面からAPIを呼ぶ](../intermediate/06-web/03-fetch.md) |
