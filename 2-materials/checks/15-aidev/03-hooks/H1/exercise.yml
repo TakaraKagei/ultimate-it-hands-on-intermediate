@@ -1,0 +1,11 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-AIDEV-003-H1
+lesson: I01-AIDEV-003
+target: 15-aidev/03-hooks
+solution: 2-materials/answers/intermediate/aidev/I01-AIDEV-003
+files:
+  - project/.claude/hooks/protect_files.py
+  - project/.claude/hooks/run_tests.py
+  - project/.claude/settings.json
+  - project/.claude/agents/reviewer.md
+  - project/.mcp.json

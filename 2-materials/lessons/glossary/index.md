@@ -365,3 +365,6 @@
 | <span class="term-star">★</span>Rules（`.claude/rules/`） | 分野やファイルごとのルール。`paths`で、効く範囲を決められる | [ルールとチームの設定](../intermediate/15-aidev/02-team-settings.md) |
 | <span class="term-star">★</span>権限のルール（Permission rules） | 道具の使用を、allow（許可）・ask（確認）・deny（禁止）で決める設定 | [ルールとチームの設定](../intermediate/15-aidev/02-team-settings.md) |
 | ☆globパターン（Glob pattern） | `**`や`*`で、ファイルの場所をまとめて表す書き方 | [ルールとチームの設定](../intermediate/15-aidev/02-team-settings.md) |
+| <span class="term-star">★</span>Hooks | 決まったタイミングで、Claude Codeが必ずコマンドを実行する仕組み | [HooksとSubagentsとMCP](../intermediate/15-aidev/03-hooks.md) |
+| <span class="term-star">★</span>MCP（Model Context Protocol） | AIのアプリと、外の道具やデータをつなぐ共通の決まり | [HooksとSubagentsとMCP](../intermediate/15-aidev/03-hooks.md) |
+| ☆Subagents | 別の会話で特定の作業をする助手。結果だけを返す | [HooksとSubagentsとMCP](../intermediate/15-aidev/03-hooks.md) |

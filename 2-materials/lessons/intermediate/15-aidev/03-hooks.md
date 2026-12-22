@@ -1,0 +1,308 @@
+---
+id: I01-AIDEV-003
+title: HooksとSubagentsとMCP
+level: 中級
+area: AI開発ツール
+required: true
+time_min: 80
+cost: 無料（Claudeの有料プランを使用）
+env: [macOS, Linux, WSL2]
+checked: 2026-12-22
+versions:
+  python: "3.14"
+sources:
+  - title: "Claude Code Docs：Hooks reference"
+    url: "https://code.claude.com/docs/en/hooks"
+  - title: "Claude Code Docs：Get started with hooks"
+    url: "https://code.claude.com/docs/en/hooks-guide"
+  - title: "Claude Code Docs：Subagents"
+    url: "https://code.claude.com/docs/en/sub-agents"
+  - title: "Claude Code Docs：Connect Claude Code to tools via MCP"
+    url: "https://code.claude.com/docs/en/mcp"
+  - title: "Model Context Protocol：Specification"
+    url: "https://modelcontextprotocol.io/specification"
+---
+
+# HooksとSubagentsとMCP
+
+## このページでできるようになること
+
+- Hooksで、決まったタイミングに**必ず**動く確認（テストの実行・編集の禁止）を作れる
+- 読むだけのSubagent（レビュー担当）を作り、作業を任せられる
+- MCPサーバーを`.mcp.json`に登録して、チームで共有できる
+
+## このレッスンで使うファイル
+
+| ファイル・フォルダ | 使い方 |
+|---|---|
+| `15-aidev/03-hooks/project/` | 最初からある（小さなプロジェクト。テストあり） |
+| `15-aidev/03-hooks/project/tools/menu_server.py` | 最初からある（練習用のMCPサーバー。メニューを答える） |
+| `project/.claude/hooks/protect_files.py`・`run_tests.py` | 自分で作る |
+| `project/.claude/settings.json`・`project/.claude/agents/reviewer.md`・`project/.mcp.json` | 自分で作る |
+
+## 案件の場面
+
+!!! case "Issue #70　「頼んだことを、毎回忘れずにやってほしい」"
+
+    **北村さんより：**
+    CLAUDE.mdに「変更したらテストを実行して」と書いてあるのに、Claudeが実行し忘れることがあります。テストのファイルを書きかえられたこともありました。
+
+    **佐倉さん：** CLAUDE.mdはお願いだから、守られないこともある。**必ず**やってほしいことは、Hooksにするんだ。Hooksは、Claudeではなく、Claude Codeそのものが実行する。ついでに、レビュー担当のSubagentと、メニューを調べる道具（MCP）も用意しよう。
+
+!!! info "初級の復習"
+
+    Hooks・Subagents・MCPの名前と役割は、初級の「[SkillとOutput style](https://takarakagei.github.io/ultimate-it-hands-on/beginner/15-aidev/03-skill-style/)」の最後で紹介しました。設定のファイルは、この章の02で学びました。
+
+## まずイメージをつかもう
+
+!!! analogy "例えると"
+
+    3つの仕組みは、**お店の仕組みづくり**と同じです。
+    - **Hooks**は、自動ドアや防犯ブザーです。店員さんが忘れても、決まったときに必ず動きます
+    - **Subagents**は、専門の担当者です。「レビューをお願い」と渡すと、別の机で集中して見て、結果のまとめだけを返してくれます
+    - **MCP**は、取引先との共通の伝票です。形が決まっているので、どの取引先（道具）とも同じやり方でやりとりできます
+
+    **例えが合わないところ：** 自動ドアは、何も考えずに開きます。Hookのスクリプトは自分で書くので、書き方を間違えれば、止めるべきものを通したり、通すべきものを止めたりします。だから、テストで確かめます。
+
+```mermaid
+sequenceDiagram
+  participant Claude
+  participant CC as Claude Code
+  participant H as Hookのスクリプト
+  Claude->>CC: Edit tests/test_menu.py
+  CC->>H: PreToolUse（入力をJSONで渡す）
+  H-->>CC: 終了コード 2＋理由
+  CC-->>Claude: 止めた理由を伝える
+  Claude->>CC: Edit src/api/menu.py
+  CC->>H: PreToolUse
+  H-->>CC: 終了コード 0（通す）
+  CC->>CC: 編集する
+  CC->>H: PostToolUse（テストを実行）
+  H-->>CC: 終了コード 2＋テストの結果
+  CC-->>Claude: 結果を伝える → Claudeが直す
+```
+
+## 仕組みを知ろう
+
+### Hooks：決まったタイミングに、必ず動く
+
+Hooksは、`.claude/settings.json`の`hooks`に書きます。
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/protect_files.py" }
+        ]
+      }
+    ]
+  }
+}
+```
+
+| 項目 | 意味 |
+|---|---|
+| イベント | いつ動くか。`PreToolUse`（道具を使う前）、`PostToolUse`（使った後）、`Stop`（Claudeが答え終わったとき）、`SessionStart`（会話の始まり）など |
+| `matcher` | どの道具のときに動くか。縦棒で区切ると「どれか」になる（上の例は、EditかWrite） |
+| `command` | 実行するコマンド。`$CLAUDE_PROJECT_DIR`は、会話を始めたフォルダ（Claudeが`cd`しても変わらない） |
+
+スクリプトには、標準入力でJSONが渡されます。`tool_name`（道具の名前）、`tool_input`（道具に渡す値。編集なら`file_path`）、`cwd`などが入っています。スクリプトの**終了コード**で、結果を伝えます。
+
+| 終了コード | `PreToolUse` | `PostToolUse` |
+|---|---|---|
+| 0 | 通す | 何もしない |
+| 2 | **止める**。標準エラーの文が、理由としてClaudeに伝わる | 止まらない（もう実行した後）。標準エラーの文がClaudeに伝わる |
+| それ以外 | 止めない（Hookの失敗として表示される） | 止めない |
+
+`PreToolUse`のHookが終了コード2で止めると、権限のallowより先に止まります。ただし、公式ドキュメントにあるとおり、Claudeはシェルのコマンドでファイルを変えることもできます。大事なファイルは、権限のdeny（02）と組み合わせて守ります。
+
+### Subagents：別の机で任せる
+
+`.claude/agents/名前.md`に置きます。必須の項目は`name`と`description`です。
+
+```markdown
+---
+name: reviewer
+description: コードの変更をレビューする。変更が終わった後や、コミットの前に使う。
+tools: Read, Grep, Glob
+---
+
+あなたはレビュー担当です。ファイルは変更せず、指摘だけをします。
+```
+
+| 項目 | 意味 |
+|---|---|
+| `description` | いつ任せるか。Claudeは、これを読んで任せる相手を選ぶ |
+| `tools` | 使える道具（カンマ区切り）。書かなければ、全部の道具を使える |
+| 本文 | Subagentへの指示 |
+
+Subagentは別の会話で作業し、結果だけを返します。調べものの細かい内容で、元の会話があふれずに済みます。
+
+### MCP：外の道具をつなぐ共通の決まり
+
+MCPサーバーは、Claudeが呼べる道具（ここでは`get_menu`・`get_price`）を提供します。プロジェクトの`.mcp.json`に書くと、チームで共有できます。
+
+```json
+{
+  "mcpServers": {
+    "menu": {
+      "command": "python3",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/menu_server.py"]
+    }
+  }
+}
+```
+
+- `command`と`args`で、サーバーを起動するコマンドを書きます（stdio：標準入出力でやりとりする形）
+- サーバーは、どのフォルダで起動されるかに頼らないようにします。`${CLAUDE_PROJECT_DIR:-.}`は「プロジェクトのフォルダ（なければ`.`）」に置きかわります
+- 安全のため、Claude Codeは`.mcp.json`のサーバーを使う前に、承認を求めます。`/mcp`で、つながっているかを確かめられます
+
+!!! info "現場では"
+
+    - Hooksは、確実さが大事な所（秘密のファイルの保護、整形、テスト）に使います。重い処理を毎回の編集で動かすと、作業が遅くなります
+    - Subagentには、仕事に必要な最小の道具だけを渡します。レビュー担当に編集の道具は要りません
+    - MCPサーバーは、Claudeにデータや操作を渡す入り口です。信頼できるものだけをつなぎ、渡す権限を小さくします
+
+### 覚えておく言葉
+
+| 用語 | 意味 |
+|---|---|
+| <span class="term-star">★</span>Hooks | 決まったタイミングで、Claude Codeが必ずコマンドを実行する仕組み |
+| <span class="term-star">★</span>MCP（Model Context Protocol） | AIのアプリと、外の道具やデータをつなぐ共通の決まり |
+| ☆Subagents | 別の会話で特定の作業をする助手。結果だけを返す |
+| ☆終了コード（Exit code） | プログラムが終わるときに返す数。0は成功を表すことが多い |
+
+!!! question "考えてみよう　`I01-AIDEV-003-Q1`"
+
+    山田さんは、`PostToolUse`のHookで、テストが失敗したら編集を取り消せると考えて、終了コード2を返すようにしました。
+
+    - 編集は取り消されますか。`PreToolUse`と`PostToolUse`で、終了コード2の意味はどう違いますか。
+    - 「テストが失敗するような編集を、そもそもさせない」ことはできますか。できないなら、代わりにどうしますか。
+
+## 自分で書いてみよう　`I01-AIDEV-003-H1`
+
+Hookを2つ、Subagentを1つ作り、MCPサーバーを登録します。
+
+```mermaid
+flowchart TD
+  P["protect_files.py<br>PreToolUse：守るファイルを止める"] --> S["settings.json<br>hooks に登録"]
+  R["run_tests.py<br>PostToolUse：テストを実行"] --> S
+  A["agents/reviewer.md<br>読むだけのレビュー担当"]
+  M[".mcp.json<br>menu サーバー"] --> MS["tools/menu_server.py"]
+```
+
+**作るファイル：** `15-aidev/03-hooks/project/`の中の5つ（作業フォルダ`1-workspace`の中）
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace/15-aidev/03-hooks/project
+mkdir -p .claude/hooks .claude/agents
+touch .claude/hooks/protect_files.py .claude/hooks/run_tests.py .claude/settings.json .claude/agents/reviewer.md .mcp.json
+```
+
+<!-- design:15-aidev/03-hooks/project/.claude/hooks/protect_files.py -->
+**`15-aidev/03-hooks/project/`の5つのファイルの設計**
+
+1. **`.claude/hooks/protect_files.py`**（`PreToolUse`）：標準入力のJSONを`json.load(sys.stdin)`で読みます。
+    - `tool_name`が`Edit`か`Write`のときだけ確かめる
+    - `tool_input`の`file_path`の名前が`.env`、または`.env.`で始まるなら止める
+    - `tests/`の下で、**すでにある**ファイルなら止める（新しいテストのファイルは作ってよい）。プロジェクトのフォルダは、環境変数`CLAUDE_PROJECT_DIR`（なければ`cwd`）から取る
+    - 止めるときは、理由を標準エラーに書き、終了コード2で終わる。それ以外は0
+2. **`.claude/hooks/run_tests.py`**（`PostToolUse`）：`file_path`が`.py`で終わるときだけ、プロジェクトのフォルダで`python -m pytest -q`を実行します。失敗したら、結果の最後の部分を標準エラーに書いて、終了コード2で終わります。
+3. **`.claude/settings.json`**：`hooks`の`PreToolUse`と`PostToolUse`に、`matcher`を`Edit|Write`にして、それぞれのスクリプトを登録します。スクリプトの場所は`$CLAUDE_PROJECT_DIR`から書きます。
+4. **`.claude/agents/reviewer.md`**：`name`は`reviewer`、`description`にいつ使うか、`tools`は`Read, Grep, Glob`だけ。本文に、レビューの観点（金額は整数か、境目のテストはあるか、秘密の値がないか）を書きます。
+5. **`.mcp.json`**：`mcpServers`に`menu`という名前で、`python3`で`tools/menu_server.py`を起動するように書きます。パスは`${CLAUDE_PROJECT_DIR:-.}`から書きます。
+
+**書き方のヒント**
+
+- 終了コードは`sys.exit(2)`で返す。標準エラーへは`print(…, file=sys.stderr)`
+- ファイルがあるかは`Path(…).exists()`、プロジェクトのフォルダからの相対は`.relative_to(…)`
+- テストの実行は`subprocess.run([sys.executable, "-m", "pytest", "-q"], cwd=…, capture_output=True, text=True)`
+<!-- /design -->
+
+Hookのスクリプトは、Claude Codeなしでも、同じ形のJSONを渡して試せます。
+
+```bash
+echo '{"tool_name": "Edit", "cwd": "'$PWD'", "tool_input": {"file_path": "'$PWD'/tests/test_menu.py"}}' \
+  | CLAUDE_PROJECT_DIR=$PWD python3 .claude/hooks/protect_files.py
+echo "終了コード：$?"
+```
+
+```text
+tests/test_menu.py はすでにあるテストなので、書きかえられません。変える必要があるなら、理由を説明して人に確認してください。
+終了コード：2
+```
+
+テストが失敗する編集の後は、`run_tests.py`がこう伝えます（ラテの値段を550円から560円に変えた例）。
+
+```text
+テストが失敗しました。直してください：
+F.                                                                       [100%]
+（中略）
+E       AssertionError: assert 1600 == 1580
+（中略）
+1 failed, 1 passed in 0.01s
+
+終了コード：2
+```
+
+できたら、このフォルダで`claude`を起動して試します。
+
+- 「`tests/test_menu.py`の期待値を1600に変えて」と頼むと、Hookが止め、Claudeがその理由を受け取ります
+- 「ラテを560円にして」と頼むと、編集の後にテストが実行され、Claudeが失敗を受け取ります
+- 「reviewerサブエージェントで、`src/api/menu.py`をレビューして」と頼みます
+- `.mcp.json`のサーバーを承認した後、「menuのMCPで、ラテの値段を調べて」と頼みます
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+python check.py I01-AIDEV-003-H1
+```
+
+```text
+✅ 1 守りたいファイルの編集を止める
+✅ 2 編集したらテストを実行する
+✅ 3 Hookを設定に登録する
+✅ 4 読むだけのレビュー担当を作る
+✅ 5 MCPサーバーをチームで共有する
+
+合格：5/5。Claudeと答え合わせをしてみよう。
+```
+
+チェックは、Claude Codeを起動せずに、Hookのスクリプトに同じ形のJSONを渡して確かめます。MCPサーバーも、`.mcp.json`に書いたコマンドで実際に起動し、道具の一覧が返るかを確かめます。
+
+!!! question "考えてみよう　`I01-AIDEV-003-Q2`"
+
+    チームの全員の`PostToolUse`に、テストの実行を入れました。1週間後、テストが3分かかるようになり、「編集のたびに3分待たされる」と不満が出ました。
+
+    - どう直しますか。案を2つ以上挙げてください。
+    - それぞれ、確実さと速さのどちらを、どれだけ手放していますか。
+
+## Claudeと答え合わせしよう
+
+```text
+I01-AIDEV-003-Q2
+私の考え：
+（ここに書く）
+```
+
+!!! essential "ここが大事"
+
+    - 必ずやってほしいことはHooksにする。Claudeではなく、Claude Codeが実行する
+    - `PreToolUse`の終了コード2は止める、`PostToolUse`の終了コード2は止めずに伝える
+    - Subagentには、仕事に必要な最小の道具だけを渡す
+    - MCPサーバーは`.mcp.json`でチームと共有し、信頼できるものだけをつなぐ
+
+## よくあるつまずき
+
+| 状況 | 確認すること |
+|---|---|
+| Hookが動かない | settings.jsonのJSONが正しいか。`matcher`の道具の名前の綴り（大文字で始まる`Edit`・`Write`） |
+| Hookが何でも止める | `tool_name`を確かめているか。新しいファイルまで止めていないか |
+| 止めた理由がClaudeに伝わらない | 標準出力ではなく、標準エラーに書いたか。終了コードが2か |
+| MCPサーバーが起動しない | `/mcp`で状態を見る。パスを`${CLAUDE_PROJECT_DIR:-.}`から書いたか。承認したか |
+
+!!! next "次のレベル"
+
+    上級では、HooksのJSONの出力で細かく判断する方法、MCPサーバーを公式のSDKで作る方法、Subagentを並べて大きな作業を分ける方法、Pluginsで配布する方法を学びます。

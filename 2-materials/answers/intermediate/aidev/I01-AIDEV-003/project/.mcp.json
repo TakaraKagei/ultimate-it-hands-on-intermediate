@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "menu": {
+      "command": "python3",
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/tools/menu_server.py"]
+    }
+  }
+}

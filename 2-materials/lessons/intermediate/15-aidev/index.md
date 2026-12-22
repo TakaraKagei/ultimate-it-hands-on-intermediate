@@ -6,6 +6,7 @@
 
 - テストを先に書き、それを約束としてClaudeに実装を頼める
 - CLAUDE.md・rules・権限の設定を分けて、チームで共有できる
+- Hooks・Subagents・MCPで、確認を自動にし、作業を任せ、道具をつなげる
 
 ## レッスン
 
@@ -13,10 +14,12 @@
 |---|---|---|---|
 | `I01-AIDEV-001` | [テストを先に書いて頼む](01-test-first.md) | 必須 | 70分 |
 | `I01-AIDEV-002` | [ルールとチームの設定](02-team-settings.md) | 必須 | 60分 |
+| `I01-AIDEV-003` | [HooksとSubagentsとMCP](03-hooks.md) | 必須 | 80分 |
 
 ```mermaid
 flowchart LR
   A["001 テストを先に<br>約束を渡して頼む"] --> B["002 ルールと設定<br>チームで共有する"]
+  B --> C["003 Hooks・MCP<br>必ず動く確認と道具"]
 ```
 
 この章の演習は、手元で動かせます。Claude Codeを使う演習では、Claudeの有料プランを使います。チェックは、Claudeを使わずに動きます。
