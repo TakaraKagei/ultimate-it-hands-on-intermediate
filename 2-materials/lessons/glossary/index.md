@@ -1,0 +1,58 @@
+# 用語辞典
+
+中級編の各レッスンの「覚えておく言葉」をまとめたページです。詳しい説明は、「学ぶページ」のレッスンで確認しましょう。
+
+- <span class="term-star">★</span> 説明できる：自分の言葉で説明できるようにする用語
+- ☆ 聞いたことがある：名前と大まかな位置づけが分かればよい用語
+
+このページは `tools/build_glossary.py` で自動で作っています。直接編集せず、各レッスンの表を直してください。
+
+## 00 中級の始め方
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>開発環境 | プログラムを書いて動かすための、道具と設定のまとまり | [中級の道具をそろえよう](../intermediate/00-start/02-tools.md) |
+| <span class="term-star">★</span>Docker Compose | いくつものコンテナを、1つの設定ファイルでまとめて動かす道具 | [中級の道具をそろえよう](../intermediate/00-start/02-tools.md) |
+| ☆upstream | Forkの元になった、公開元のリポジトリ | [中級の道具をそろえよう](../intermediate/00-start/02-tools.md) |
+
+## 04 プログラミング
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>オブジェクト（Object） | 型と中身を持つ、メモリ上の値。Pythonでは、すべての値がオブジェクト | [型と値のしくみ](../intermediate/04-prog/01-types.md) |
+| <span class="term-star">★</span>ミュータブル（Mutable） | 作ったあとで中身を変更できること。リスト・辞書・集合 | [型と値のしくみ](../intermediate/04-prog/01-types.md) |
+| <span class="term-star">★</span>イミュータブル（Immutable） | 作ったあとで中身を変更できないこと。数・文字列・タプル | [型と値のしくみ](../intermediate/04-prog/01-types.md) |
+| <span class="term-star">★</span>浮動小数点数（Floating point） | 数を2進数の「桁と小数点の位置」で表す方式。`float`。0.1などは正確に表せない | [型と値のしくみ](../intermediate/04-prog/01-types.md) |
+| <span class="term-star">★</span>Decimal | 10進数のまま計算する、Pythonの数の型。金額の計算に使う | [型と値のしくみ](../intermediate/04-prog/01-types.md) |
+| ☆浅いコピー / 深いコピー | 外側だけをコピーするか、中身までコピーするか | [型と値のしくみ](../intermediate/04-prog/01-types.md) |
+| ☆参照（Reference） | 変数がオブジェクトを指していること | [型と値のしくみ](../intermediate/04-prog/01-types.md) |
+| <span class="term-star">★</span>タプル（Tuple） | 順番がある、変更できない値の組 | [データ構造の使い分け](../intermediate/04-prog/02-structures.md) |
+| <span class="term-star">★</span>集合（Set） | 重複がなく、順番のない値の集まり。「含まれているか」をすぐ調べられる | [データ構造の使い分け](../intermediate/04-prog/02-structures.md) |
+| <span class="term-star">★</span>ハッシュ値（Hash value） | 値から計算する番号。集合や辞書は、この番号で値をしまう棚を決める | [データ構造の使い分け](../intermediate/04-prog/02-structures.md) |
+| <span class="term-star">★</span>break / continue | ループを終わらせる命令／今回の残りを飛ばす命令 | [データ構造の使い分け](../intermediate/04-prog/02-structures.md) |
+| ☆ハッシュできる（Hashable） | 中身が変わらず、ハッシュ値を計算できること | [データ構造の使い分け](../intermediate/04-prog/02-structures.md) |
+| ☆while | 条件が正しいあいだ、くり返す書き方 | [データ構造の使い分け](../intermediate/04-prog/02-structures.md) |
+| <span class="term-star">★</span>型ヒント（Type hint） | 変数・引数・戻り値に入る値の型を書いた説明。実行中には確かめない | [型ヒントとデータクラス](../intermediate/04-prog/03-dataclass.md) |
+| <span class="term-star">★</span>データクラス（Data class） | `@dataclass`で、欄と型を書くだけで作れるクラス | [型ヒントとデータクラス](../intermediate/04-prog/03-dataclass.md) |
+| <span class="term-star">★</span>型チェッカー（Type checker） | 型ヒントを読み、実行せずに型の誤りを探す道具。mypyなど | [型ヒントとデータクラス](../intermediate/04-prog/03-dataclass.md) |
+| ☆`__post_init__` | データクラスを作った直後に呼ばれる関数。値の確かめに使う | [型ヒントとデータクラス](../intermediate/04-prog/03-dataclass.md) |
+| ☆frozen | データクラスを、作ったあとで変更できないようにする設定 | [型ヒントとデータクラス](../intermediate/04-prog/03-dataclass.md) |
+| <span class="term-star">★</span>モジュール（Module） | 1つの`.py`ファイル。`import`して使う | [パッケージとモジュール](../intermediate/04-prog/04-package.md) |
+| <span class="term-star">★</span>パッケージ（Package） | モジュールをまとめた、`__init__.py`のあるフォルダ | [パッケージとモジュール](../intermediate/04-prog/04-package.md) |
+| <span class="term-star">★</span>リファクタリング（Refactoring） | 動きを変えずに、プログラムの作りを整えること | [パッケージとモジュール](../intermediate/04-prog/04-package.md) |
+| ☆`sys.path` | Pythonがモジュールを探す場所のリスト | [パッケージとモジュール](../intermediate/04-prog/04-package.md) |
+| ☆循環import | 2つのモジュールが、お互いを`import`し合うこと。エラーの原因になる | [パッケージとモジュール](../intermediate/04-prog/04-package.md) |
+| <span class="term-star">★</span>O記法（Big O notation） | 件数が増えたときの、時間の増え方を表す書き方 | [計算量とソート](../intermediate/04-prog/05-sort.md) |
+| <span class="term-star">★</span>ソート（Sort） | データを、決まった順番に並べかえること | [計算量とソート](../intermediate/04-prog/05-sort.md) |
+| <span class="term-star">★</span>安定なソート（Stable sort） | 同じ値の要素の、元の順番を保つソート | [計算量とソート](../intermediate/04-prog/05-sort.md) |
+| <span class="term-star">★</span>再帰（Recursion） | 関数が、自分自身を呼び出すこと | [計算量とソート](../intermediate/04-prog/05-sort.md) |
+| ☆挿入ソート / マージソート | 正しい位置に差し込むソート／分けて合わせるソート | [計算量とソート](../intermediate/04-prog/05-sort.md) |
+| <span class="term-star">★</span>依存（Dependency） | 関数やプログラムが、動くために頼っているもの | [テストしやすい設計](../intermediate/04-prog/06-testable.md) |
+| <span class="term-star">★</span>依存の注入（Dependency injection） | 依存を中で作らず、引数などで外から渡すこと | [テストしやすい設計](../intermediate/04-prog/06-testable.md) |
+| <span class="term-star">★</span>fixture | テストの下準備を返す、pytestの仕組み | [テストしやすい設計](../intermediate/04-prog/06-testable.md) |
+| ☆parametrize | 同じテストを、いろいろな入力で何回も実行する、pytestの仕組み | [テストしやすい設計](../intermediate/04-prog/06-testable.md) |
+| ☆テストダブル（Test double） | テストのために、本物のかわりに使う値や関数。決まった日時を返す時計など | [テストしやすい設計](../intermediate/04-prog/06-testable.md) |
+| <span class="term-star">★</span>要件（Requirement） | 作るものに求められること。依頼の文章には、全部は書いていない | [設計を自分で考える](../intermediate/04-prog/07-design.md) |
+| <span class="term-star">★</span>インターフェース（Interface） | 部品の使い方（名前・引数・戻り値）。中の作りとは分けて決める | [設計を自分で考える](../intermediate/04-prog/07-design.md) |
+| <span class="term-star">★</span>設計（Design） | 要件を、どんな部品に分けて、どうつなぐかを決めること | [設計を自分で考える](../intermediate/04-prog/07-design.md) |
+| ☆設計メモ | 分け方・決めたこと・迷ったことを短く書いた文書 | [設計を自分で考える](../intermediate/04-prog/07-design.md) |

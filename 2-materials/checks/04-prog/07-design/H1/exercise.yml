@@ -1,0 +1,9 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-PROG-007-H1
+lesson: I01-PROG-007
+target: 04-prog/07-design
+solution: 2-materials/answers/intermediate/prog/I01-PROG-007
+files:
+  - DESIGN.md
+  - points.py
+  - test_points.py

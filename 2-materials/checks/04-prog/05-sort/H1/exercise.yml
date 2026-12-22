@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-PROG-005-H1
+lesson: I01-PROG-005
+target: 04-prog/05-sort
+solution: 2-materials/answers/intermediate/prog/I01-PROG-005
+files:
+  - sorting.py

@@ -1,0 +1,6 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+# 置いてあるファイルを直す演習なので、files は書かない
+id: I01-PROG-001-R1
+lesson: I01-PROG-001
+target: 04-prog/01-types/review
+solution: 2-materials/answers/intermediate/prog/I01-PROG-001/review

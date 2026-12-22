@@ -1,0 +1,11 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-PROG-004-H1
+lesson: I01-PROG-004
+target: 04-prog/04-package
+solution: 2-materials/answers/intermediate/prog/I01-PROG-004
+files:
+  - cafe/__init__.py
+  - cafe/menu.py
+  - cafe/orders.py
+  - cafe/report.py
+  - main.py
