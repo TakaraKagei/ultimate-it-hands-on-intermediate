@@ -121,6 +121,10 @@ nav = [
       "intermediate/15-aidev/02-team-settings.md",
       "intermediate/15-aidev/03-hooks.md",
     ] },
+    { "16 システム設計" = [
+      "intermediate/16-arch/index.md",
+      "intermediate/16-arch/01-cache.md",
+    ] },
   ] },
   { "用語辞典" = "glossary/index.md" },
 ]

@@ -368,3 +368,10 @@
 | <span class="term-star">★</span>Hooks | 決まったタイミングで、Claude Codeが必ずコマンドを実行する仕組み | [HooksとSubagentsとMCP](../intermediate/15-aidev/03-hooks.md) |
 | <span class="term-star">★</span>MCP（Model Context Protocol） | AIのアプリと、外の道具やデータをつなぐ共通の決まり | [HooksとSubagentsとMCP](../intermediate/15-aidev/03-hooks.md) |
 | ☆Subagents | 別の会話で特定の作業をする助手。結果だけを返す | [HooksとSubagentsとMCP](../intermediate/15-aidev/03-hooks.md) |
+
+## 16 システム設計
+
+| 用語 | 意味 | 学ぶページ |
+|---|---|---|
+| <span class="term-star">★</span>キャッシュアサイド（Cache-aside） | 必要になったときに、アプリがデータベースから読んでキャッシュに置くやり方 | [キャッシュで速くする](../intermediate/16-arch/01-cache.md) |
+| <span class="term-star">★</span>無効化（Invalidation） | 元のデータが変わったときに、キャッシュを消すこと | [キャッシュで速くする](../intermediate/16-arch/01-cache.md) |
