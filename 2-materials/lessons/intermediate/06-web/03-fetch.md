@@ -45,6 +45,7 @@ sources:
 
     **佐倉さんより：**
     予約のAPIができたので、お客さまが使う画面を作ってください。
+
     - フォームに名前・日付・時刻・人数を入れて予約できる
     - 予約すると、ページを読み込み直さずに、下の一覧に出る
     - 入力が正しくないときは、どこが違うかを表示する
@@ -179,7 +180,7 @@ mkdir -p 06-web/03-fetch/static
 touch 06-web/03-fetch/static/index.html 06-web/03-fetch/static/view.js 06-web/03-fetch/static/app.js
 ```
 
-**`static/index.html`**は、次のものを置きます。
+<strong><code>static/index.html</code></strong>は、次のものを置きます。
 
 - `id="reserve-form"`のフォーム。中に`name`（文字）・`day`（`type="date"`）・`start`（`type="time"`）・`party`（`type="number"`、1〜8）の入力欄と、送るボタン
 - 結果を表示する`<p id="message">`

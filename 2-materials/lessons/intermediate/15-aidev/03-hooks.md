@@ -58,6 +58,7 @@ sources:
 !!! analogy "例えると"
 
     3つの仕組みは、**お店の仕組みづくり**と同じです。
+
     - **Hooks**は、自動ドアや防犯ブザーです。店員さんが忘れても、決まったときに必ず動きます
     - **Subagents**は、専門の担当者です。「レビューをお願い」と渡すと、別の机で集中して見て、結果のまとめだけを返してくれます
     - **MCP**は、取引先との共通の伝票です。形が決まっているので、どの取引先（道具）とも同じやり方でやりとりできます
@@ -205,15 +206,15 @@ touch .claude/hooks/protect_files.py .claude/hooks/run_tests.py .claude/settings
 <!-- design:15-aidev/03-hooks/project/.claude/hooks/protect_files.py -->
 **`15-aidev/03-hooks/project/`の5つのファイルの設計**
 
-1. **`.claude/hooks/protect_files.py`**（`PreToolUse`）：標準入力のJSONを`json.load(sys.stdin)`で読みます。
+1. <strong><code>.claude/hooks/protect_files.py</code></strong>（`PreToolUse`）：標準入力のJSONを`json.load(sys.stdin)`で読みます。
     - `tool_name`が`Edit`か`Write`のときだけ確かめる
     - `tool_input`の`file_path`の名前が`.env`、または`.env.`で始まるなら止める
     - `tests/`の下で、**すでにある**ファイルなら止める（新しいテストのファイルは作ってよい）。プロジェクトのフォルダは、環境変数`CLAUDE_PROJECT_DIR`（なければ`cwd`）から取る
     - 止めるときは、理由を標準エラーに書き、終了コード2で終わる。それ以外は0
-2. **`.claude/hooks/run_tests.py`**（`PostToolUse`）：`file_path`が`.py`で終わるときだけ、プロジェクトのフォルダで`python -m pytest -q`を実行します。失敗したら、結果の最後の部分を標準エラーに書いて、終了コード2で終わります。
-3. **`.claude/settings.json`**：`hooks`の`PreToolUse`と`PostToolUse`に、`matcher`を`Edit|Write`にして、それぞれのスクリプトを登録します。スクリプトの場所は`$CLAUDE_PROJECT_DIR`から書きます。
-4. **`.claude/agents/reviewer.md`**：`name`は`reviewer`、`description`にいつ使うか、`tools`は`Read, Grep, Glob`だけ。本文に、レビューの観点（金額は整数か、境目のテストはあるか、秘密の値がないか）を書きます。
-5. **`.mcp.json`**：`mcpServers`に`menu`という名前で、`python3`で`tools/menu_server.py`を起動するように書きます。パスは`${CLAUDE_PROJECT_DIR:-.}`から書きます。
+2. <strong><code>.claude/hooks/run_tests.py</code></strong>（`PostToolUse`）：`file_path`が`.py`で終わるときだけ、プロジェクトのフォルダで`python -m pytest -q`を実行します。失敗したら、結果の最後の部分を標準エラーに書いて、終了コード2で終わります。
+3. <strong><code>.claude/settings.json</code></strong>：`hooks`の`PreToolUse`と`PostToolUse`に、`matcher`を`Edit|Write`にして、それぞれのスクリプトを登録します。スクリプトの場所は`$CLAUDE_PROJECT_DIR`から書きます。
+4. <strong><code>.claude/agents/reviewer.md</code></strong>：`name`は`reviewer`、`description`にいつ使うか、`tools`は`Read, Grep, Glob`だけ。本文に、レビューの観点（金額は整数か、境目のテストはあるか、秘密の値がないか）を書きます。
+5. <strong><code>.mcp.json</code></strong>：`mcpServers`に`menu`という名前で、`python3`で`tools/menu_server.py`を起動するように書きます。パスは`${CLAUDE_PROJECT_DIR:-.}`から書きます。
 
 **書き方のヒント**
 

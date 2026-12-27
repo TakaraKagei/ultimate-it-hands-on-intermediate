@@ -55,6 +55,7 @@ sources:
 !!! analogy "例えると"
 
     チームの設定は、**お店の新人さんに渡すもの**と同じです。
+
     - **CLAUDE.md**は、初日に渡す1枚の「お店の決まり」。短くないと、大事なことが頭に残りません
     - **rules**は、持ち場ごとのマニュアル。レジに立つときにレジのマニュアル、厨房では厨房のマニュアルを開きます
     - **権限の設定**は、鍵です。「金庫は開けないでね」とお願いするより、金庫の鍵を渡さないほうが確実です
@@ -169,15 +170,15 @@ touch .claude/rules/api.md .claude/rules/tests.md .claude/settings.json
 <!-- design:15-aidev/02-team-settings/project/.claude/settings.json -->
 **`15-aidev/02-team-settings/project/`の5つのファイルの設計**
 
-1. **`CLAUDE.md`**：今のCLAUDE.mdを読み、次のように直します。
+1. <strong><code>CLAUDE.md</code></strong>：今のCLAUDE.mdを読み、次のように直します。
     - 決済サービスのキーを消す（キーは`.env`に書くもので、例は`.env.example`にある）
     - ファイルの一覧、一般的なコードの書き方、昔のメモを消す
     - テストの実行のしかた（`python -m pytest -q`）と、チームの決まりを残す
     - 「金額の計算」と「テストについて」は、rulesに移す（ここには残さない）
     - 全部で40行以内にする
-2. **`.claude/rules/api.md`**：front matterの`paths`を`src/api/`の下の`.py`だけに合うように書き、本文に金額の計算のルールを移します。
-3. **`.claude/rules/tests.md`**：`paths`を`tests/`の下の`.py`に合うように書き、本文に「テストの期待値を勝手に変えない」ことを書きます。
-4. **`.claude/settings.json`**：`permissions`に、次を書きます。
+2. <strong><code>.claude/rules/api.md</code></strong>：front matterの`paths`を`src/api/`の下の`.py`だけに合うように書き、本文に金額の計算のルールを移します。
+3. <strong><code>.claude/rules/tests.md</code></strong>：`paths`を`tests/`の下の`.py`に合うように書き、本文に「テストの期待値を勝手に変えない」ことを書きます。
+4. <strong><code>.claude/settings.json</code></strong>：`permissions`に、次を書きます。
 
     | 種類 | 入れるもの |
     |---|---|
@@ -185,7 +186,7 @@ touch .claude/rules/api.md .claude/rules/tests.md .claude/settings.json
     | `ask` | `tests`の下のファイルの編集 |
     | `deny` | `.env`と`.env.`で始まるファイルを読むこと |
 
-5. **`.gitignore`**：`.env`、`.claude/settings.local.json`、`CLAUDE.local.md`を足します。`.claude/`の全体は外しません（共有するので）。
+5. <strong><code>.gitignore</code></strong>：`.env`、`.claude/settings.local.json`、`CLAUDE.local.md`を足します。`.claude/`の全体は外しません（共有するので）。
 <!-- /design -->
 
 できたら、このフォルダで`claude`を起動して、効いているかを確かめます。`/context all`を実行すると、「Memory files」の下に、読まれているCLAUDE.mdやルールが表示されます（`/memory`は、それらを開いて編集するためのコマンドです）。`src/api/menu.py`を読ませてから「金額のルールを教えて」と聞くと、rules/api.mdの内容に沿って答えるはずです。

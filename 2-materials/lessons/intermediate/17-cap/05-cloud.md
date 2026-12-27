@@ -59,6 +59,7 @@ sources:
 !!! analogy "例えると"
 
     クラウドへの引っ越しは、**お店をショッピングモールに出す**ことに似ています。
+
     - モールは夜も開いていて、警備もしてくれます（夜も動く・HTTPS）
     - ただし、モールの**レンタルの棚**は、閉店のたびに中身を片付けられます。大事な帳簿は、モールの**貸し金庫**に入れます（コンテナのファイルは消える → 管理されたデータベース）
     - 家賃は、使った分だけです。毎月の上限を決めて、超えそうなら知らせてもらいます（予算の知らせ）
@@ -154,7 +155,7 @@ touch cost.py plan.md
 <!-- design:17-cap/app/deploy/cost.py -->
 **`17-cap/app/deploy/`の2つのファイルの設計**
 
-1. **`cost.py`**：
+1. <strong><code>cost.py</code></strong>：
     - `line_cost(unit_price, used, free=0)`：`(used - free) × unit_price`。マイナスにはしない（無料の量より少なければ0）
     - `estimate(pricing, usage)`：`pricing["items"]`の項目ごとに費用を計算し、`{"items": {項目: 費用}, "total": 合計}`を返す
         - `usage`にない項目は、使う量を0とする
@@ -162,7 +163,7 @@ touch cost.py plan.md
         - 合計は`math.ceil`で切り上げる
     - `alerts(amount, budget, thresholds=(0.5, 0.9, 1.0))`：`amount`が`budget × 線`以上になった線を、`[50, 90]`のような％の整数のリストで返す
     - `forecast(spent, day, days_in_month)`：`spent ÷ day × days_in_month`を切り上げて返す。`day`が1〜`days_in_month`でなければ`ValueError`
-2. **`plan.md`**：次の見出しを作り、中身を書きます。
+2. <strong><code>plan.md</code></strong>：次の見出しを作り、中身を書きます。
     - `## 構成`：どのサービスで、何を動かすか
     - `## データの置き場所`：コンテナのファイルが消えることへの対策と、バックアップ
     - `## HTTPS とログイン`：HTTPSで公開すること、秘密の値の置き場所

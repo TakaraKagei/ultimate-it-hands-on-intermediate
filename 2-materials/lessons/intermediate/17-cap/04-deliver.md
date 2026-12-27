@@ -57,6 +57,7 @@ sources:
 !!! analogy "例えると"
 
     納品の準備は、**お弁当の宅配**です。
+
     - コンテナは、おかずとご飯を詰めた**お弁当箱**です。どの家で開けても、同じお弁当が出てきます（どのパソコンでも同じように動く）
     - ボリュームは、お弁当箱とは別の**保冷バッグ**です。お弁当箱を新しくしても、中の大事なもの（予約のデータ）は残ります
     - CIは、出発前の**検品**です。味見（テスト）に合格したお弁当だけを詰めます
@@ -168,15 +169,15 @@ touch requirements.txt requirements-dev.txt .dockerignore Dockerfile compose.yam
 <!-- design:17-cap/app/Dockerfile -->
 **`17-cap/app/`の7つのファイルの設計**
 
-1. **`requirements.txt`**：`fastapi==0.168.4`と`uvicorn==0.58.0`。**`requirements-dev.txt`**：1行目に`-r requirements.txt`、続けて`pytest==9.2.0`と`httpx2==2.18.1`（`TestClient`が使う）。
-2. **`.dockerignore`**：`.venv/`、`__pycache__/`、`.pytest_cache/`、`*.db`、`.env`、`.git/`、`.github/`、`tests/`。
-3. **`Dockerfile`**：
+1. <strong><code>requirements.txt</code></strong>：`fastapi==0.168.4`と`uvicorn==0.58.0`。<strong><code>requirements-dev.txt</code></strong>：1行目に`-r requirements.txt`、続けて`pytest==9.2.0`と`httpx2==2.18.1`（`TestClient`が使う）。
+2. <strong><code>.dockerignore</code></strong>：`.venv/`、`__pycache__/`、`.pytest_cache/`、`*.db`、`.env`、`.git/`、`.github/`、`tests/`。
+3. <strong><code>Dockerfile</code></strong>：
     - 1段目（`FROM python:3.14-slim AS build`）：`/venv`に仮想環境を作り、`requirements.txt`をコピーして`pip install --no-cache-dir`
     - 2段目（`FROM python:3.14-slim`）：`useradd`で`app`ユーザーを作り、`/data`を作って`app`のものにする。`/venv`を1段目からコピーする
     - `WORKDIR /app`にして、`main.py`・`web.py`・`db/`・`static/`をコピーする
     - `USER app`。`ENV`で`PATH=/venv/bin:$PATH`と`CAFE_DB=/data/cafe.db`
     - `CMD ["uvicorn", "web:app", "--host", "0.0.0.0", "--port", "8000"]`
-4. **`compose.yaml`**：
+4. <strong><code>compose.yaml</code></strong>：
     - サービス`app`を`build: .`で作り、`ports`は`"8000:8000"`
     - `volumes`で`cafe-data:/data`をつなぎ、いちばん下の`volumes:`に`cafe-data:`を書く
     - `healthcheck`の`test`は、次の形にする
@@ -185,11 +186,11 @@ touch requirements.txt requirements-dev.txt .dockerignore Dockerfile compose.yam
     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/')"]
     ```
 
-5. **`.github/workflows/ci.yml`**：`on`は`main`への`push`と`pull_request`。
+5. <strong><code>.github/workflows/ci.yml</code></strong>：`on`は`main`への`push`と`pull_request`。
     - job`test`：`actions/checkout@v7`と`actions/setup-python@v7`（`python-version: "3.14"`）を使う
     - その後、`pip install -r requirements-dev.txt`と`python -m pytest -q`を実行する
     - job`build`：`needs: test`。`actions/checkout@v7`の後、`docker build -t cafe-reserve .`
-6. **`README.md`**：次の見出しを作ります。
+6. <strong><code>README.md</code></strong>：次の見出しを作ります。
     - `## 必要なもの`
     - `## 起動のしかた`：`docker compose up -d --build`、止め方、データの消し方
     - `## テストのしかた`：仮想環境・`requirements-dev.txt`・`python -m pytest -q`

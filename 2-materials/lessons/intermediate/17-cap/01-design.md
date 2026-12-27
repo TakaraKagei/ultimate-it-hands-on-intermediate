@@ -55,6 +55,7 @@ sources:
 !!! analogy "例えると"
 
     要件定義は、**家を建てる前の打ち合わせ**です。
+
     - 「広いリビングがほしい」「できれば庭も」「車庫は今回はいい」と聞いて、間取り図（設計）に落とします
     - 「どのくらい広い？」が決まっていないまま工事を始めると、壁を壊して作り直すことになります
     - 引き渡しのときに確かめる項目（受け入れ条件）を、先に決めておきます
@@ -166,7 +167,7 @@ touch docs/requirements.md docs/api.md db/schema.sql
 <!-- design:17-cap/app/docs/requirements.md -->
 **`17-cap/app/`の3つのファイルの設計**
 
-1. **`docs/requirements.md`**：次の見出し（行の先頭に`##`と空白）を作り、kickoff.mdを読んで中身を書きます。
+1. <strong><code>docs/requirements.md</code></strong>：次の見出し（行の先頭に`##`と空白）を作り、kickoff.mdを読んで中身を書きます。
     - `## 目的`：なぜ作るか（1〜2文）
     - `## 利用者`：誰が使うか
     - `## 機能（今回つくる）`：番号付きの箇条書き
@@ -174,14 +175,14 @@ touch docs/requirements.md docs/api.md db/schema.sql
     - `## 決まり`：営業時間と30分きざみ、人数（1〜8人）、1つの時刻の席（20席）、パスワード、ほかの人の予約
     - `## 受け入れ条件`：「前提 | 操作 | 結果」の表。6行以上。満席・ログインしていない・ほかのお客さまの予約を取り消す、の場合を必ず入れる
     - `## 決めていないこと・質問`
-2. **`docs/api.md`**：「メソッド | パス | ログイン | 説明 | 成功 | 主な失敗」の表に、次の6つを書きます。ログインの列は「必要」か「不要」です。
+2. <strong><code>docs/api.md</code></strong>：「メソッド | パス | ログイン | 説明 | 成功 | 主な失敗」の表に、次の6つを書きます。ログインの列は「必要」か「不要」です。
 
     | メソッドとパス | ログイン |
     |---|---|
     | `POST /signup`・`POST /login` | 不要 |
     | `GET /me`・`GET /reservations`・`POST /reservations`・`DELETE /reservations/{id}` | 必要 |
 
-3. **`db/schema.sql`**：SQLiteのテーブルを3つ作ります。
+3. <strong><code>db/schema.sql</code></strong>：SQLiteのテーブルを3つ作ります。
     - `users`：`id`（主キー）、`email`（必須・重複なし）、`password_hash`（必須）、`created_at`
     - `sessions`：`token`（主キー）、`user_id`（`users`への外部キー）、`expires_at`
     - `reservations`：`id`、`user_id`（外部キー）、`date`、`time`、`people`（1〜8の`CHECK`）、`created_at`

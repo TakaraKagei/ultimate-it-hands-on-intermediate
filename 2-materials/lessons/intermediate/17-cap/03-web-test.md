@@ -56,6 +56,7 @@ sources:
 !!! analogy "例えると"
 
     画面とテストは、**お店の入口と、開店前の点検表**です。
+
     - 画面は入口です。お客さまは、厨房（API）の中を知らなくても、入口から注文できます
     - 点検表（テスト）には「冷蔵庫は5℃以下」「レジのお釣りは足りている」のように、確かめることが並んでいます。毎朝、上から順に確かめます
     - 点検表が本当に役に立つかは、わざと冷蔵庫の温度を上げてみると分かります。「異常」と気づけない点検表は、ないのと同じです
@@ -160,22 +161,22 @@ touch static/index.html static/view.js static/app.js tests/test_api.py
 <!-- design:17-cap/app/static/view.js -->
 **`17-cap/app/`の4つのファイルの設計**
 
-1. **`static/index.html`**：次の部品を置きます。最後に`<script type="module" src="/static/app.js"></script>`で読み込みます。
+1. <strong><code>static/index.html</code></strong>：次の部品を置きます。最後に`<script type="module" src="/static/app.js"></script>`で読み込みます。
     - `id="message"`：知らせを出す場所
     - `id="login-form"`：メールアドレスとパスワードの入力、「ログイン」ボタン、「この内容で登録する」ボタン
     - `id="reserve-form"`：日付（`type="date"`）、時刻（`select`）、人数（`type="number"`、1〜8）、「予約する」ボタン
     - `id="reservation-list"`：自分の予約の一覧（`ul`）
-2. **`static/view.js`**：次の関数を`export`します。
+2. <strong><code>static/view.js</code></strong>：次の関数を`export`します。
     - `slotOptions()`：`"10:00"`から`"19:30"`までの30分きざみの配列（20個）
     - `reservationText(r)`：`{date: "2027-01-05", time: "12:00", people: 4}`から`"1月5日 12:00 4名"`
     - `authHeaders(token)`：`Content-Type: application/json`と`Authorization: Bearer トークン`の見出し
     - `errorText(status, body)`：401は「ログインしてください」、409は`body.detail`の文、422は「入力を確かめてください」、そのほかも分かる文
-3. **`static/app.js`**：`view.js`の関数を`import`し、次を行います。
+3. <strong><code>static/app.js</code></strong>：`view.js`の関数を`import`し、次を行います。
     - 時刻の`select`に`slotOptions()`を入れる
     - ログイン・登録で`/login`・`/signup`を呼び、トークンを`sessionStorage`に置く
     - 予約で`/reservations`に`POST`し、一覧を読み直す。一覧の各行に「取り消す」ボタンを付け、`DELETE`で呼ぶ
     - `fetch`には`authHeaders(token)`を付ける。うまくいかないときは`errorText`の文を、`textContent`で`message`に出す（`innerHTML`は使わない）
-4. **`tests/test_api.py`**：pytestのフィクスチャで、テストごとに`CAFE_DB`を`tmp_path`のファイルにし、`TestClient(main.app)`を返します。受け入れ条件から、次を確かめるテストを書きます。
+4. <strong><code>tests/test_api.py</code></strong>：pytestのフィクスチャで、テストごとに`CAFE_DB`を`tmp_path`のファイルにし、`TestClient(main.app)`を返します。受け入れ条件から、次を確かめるテストを書きます。
     - 登録するとログインできる・同じメールアドレスは409
     - 予約すると一覧に出る・ログインしていないと401
     - 人数：0人と9人は422、8人は201
