@@ -19,7 +19,7 @@ flowchart LR
 |---|---|---|
 | 初級 | ITの主要な言葉と仕組みを、自分の言葉で説明できる | [公開中](https://takarakagei.github.io/ultimate-it-hands-on/) |
 | 中級 | 複数の技術を組み合わせて、システムを作り・運用できる | 制作中（このサイト） |
-| 上級 | 要件に合わせて設計し、性能・安全・費用を考えて改善できる | 予定 |
+| 上級 | 要件に合わせて設計し、性能・安全・費用を考えて改善できる | [公開中](https://takarakagei.github.io/ultimate-it-hands-on-advanced/) |
 | Specialist | AWS・ネットワーク・セキュリティ・AIなどを専門的に深掘りする | 予定 |
 
 ## はじめる
