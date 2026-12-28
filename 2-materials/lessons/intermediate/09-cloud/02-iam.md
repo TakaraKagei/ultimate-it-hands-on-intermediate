@@ -40,6 +40,13 @@ sources:
 | `09-cloud/02-iam/iam_eval.py` | 自分で作る（`I01-CLOUD-002-H1`） |
 | `09-cloud/02-iam/policies/app_policy_least.json` | 自分で作る（`I01-CLOUD-002-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    09章の最初に描いた自分の構成図（`09-cloud/01-vpc/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の予約APIからS3への矢印の「権限」です
+    - 図の矢印に、許す3つの操作（写真を読む・日報を書く・日報の一覧を見る）を書きこもう
+
 ## 案件の場面
 
 !!! case "セキュリティ点検の指摘　予約APIのサーバーの権限が広すぎる"

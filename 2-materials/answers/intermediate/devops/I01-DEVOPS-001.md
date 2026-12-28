@@ -5,6 +5,50 @@ checked: 2026-12-22
 
 # I01-DEVOPS-001 模範解答・答え合わせ観点
 
+## I01-DEVOPS-001-D1
+
+### 模範解答
+
+`2-materials/answers/intermediate/devops/I01-DEVOPS-001/architecture.drawio`（draw.io で開ける）。骨組みを文字にすると、次のとおり。
+
+```mermaid
+flowchart LR
+  dev["開発者"]
+  gh["GitHub PR・main"]
+  test["test のジョブ pytest"]
+  build["build のジョブ docker build（main のときだけ）"]
+  reg["レジストリ ghcr.io"]
+  sec["Secrets 環境 prod（承認が必要）"]
+  state["Terraform の state 共有の置き場所・ロック"]
+  dev -->|"PR・マージ"| gh
+  gh -->|"動く"| test
+  test -->|"合格したら"| build
+  build -->|"push"| reg
+  gh -.->|"環境ごとの秘密"| sec
+  dev -.->|"terraform apply"| state
+```
+
+レビューでは、学習者の図を `python 2-materials/checks/diagram.py <図のファイル>` で文字にしてから読む。模範解答と形がちがっても、「描くもの」の流れが読み取れればよい。
+
+### 必ず押さえる観点
+
+- PRではテストだけ、mainではテスト → ビルド → レジストリ。合格しないとイメージは作られない
+- 権限は、最初は読むだけにし、レジストリに書く権限はbuildのジョブにだけ足す
+- 秘密はコードに書かず、環境ごとのSecretsから環境変数で渡す。漏れた鍵は、まず無効にする
+- Terraformのstateは秘密を含むので、Gitに入れず、鍵とロックのある共有の置き場所に置く
+- 図形に役割の分かる名前があり、矢印の端が図形につながっている。人にも AI にも読める図になっている
+
+### よくある誤解
+
+- テストに失敗しても、ビルドが動く（needsを書き忘れる・|| true で失敗を隠す）
+- 全部のジョブに、書く権限を付ける
+- 鍵をcompose.yamlやREADMEに書く
+
+### 理解を深める追加質問
+
+- 本番に届ける前に、だれかの承認がほしい。図のどこに何を足すか
+- 壊れているのに全部緑になるCIに、どうすれば気づけるか（04のレッスンを読んだあとで考えよう）
+
 ## I01-DEVOPS-001-Q1
 
 ### 模範解答

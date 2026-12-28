@@ -1,0 +1,49 @@
+<mxfile host="uitho">
+  <diagram id="arch" name="構成図">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="e0" value="開く" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cb" target="ui">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="fetch（JSON）" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ui" target="api">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="保存" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="api" target="data">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="Cookie: session_id" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="mb" target="adm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="だれかを調べる" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="adm" target="ses">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="売上を読む" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="adm" target="data">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="cb" value="お客さまのブラウザ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ui" value="予約の画面&lt;br&gt;index.html・app.js" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="240" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="api" value="予約API&lt;br&gt;FastAPI・Pydantic（422）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="440" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="data" value="予約のデータ" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="mb" value="森店長のブラウザ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="345" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="adm" value="管理画面&lt;br&gt;ログイン" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="440" y="345" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ses" value="セッションの入れ物&lt;br&gt;30分で期限切れ" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=10;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="640" y="340" width="140" height="70" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

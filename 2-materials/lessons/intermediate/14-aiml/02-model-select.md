@@ -39,6 +39,13 @@ sources:
 | `14-aiml/02-model-select/run_selection.py` | 最初からある（比べて選び、最後に3月で確かめる） |
 | `14-aiml/02-model-select/model_select.py` | 自分で作る（`I01-AIML-002-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    14章の最初に描いた自分の構成図（`14-aiml/01-knn/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の「予測」の選び方（交差検証）です
+    - 図の予測に、比べたモデルと、選んだモデルを書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #54　「どの予測の方法を使えばいい？」"

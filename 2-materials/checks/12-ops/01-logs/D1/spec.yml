@@ -1,0 +1,92 @@
+# I01-OPS-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  staff:
+    words:
+    - 担当
+    - スタッフ
+    - 開発者
+    - 運用
+    - 北村
+    - 佐倉
+    - 山田
+    - staff
+    - developer
+    msg: 呼ばれて調べる、担当者を描こう
+  log:
+    words:
+    - ログ
+    - log
+    - json
+    msg: 調べられる形のログを描こう
+  metric:
+    words:
+    - メトリクス
+    - metric
+    - metrics
+    - p95
+    - エラー率
+    - 応答時間
+    msg: 1分ごとの数字（メトリクス）を描こう
+  alert:
+    words:
+    - アラート
+    - alert
+    - 決まり
+    - しきい値
+    - 通知
+    - page
+    msg: 人を呼ぶ、アラートの決まりを描こう
+  pm:
+    words:
+    - ポストモーテム
+    - postmortem
+    - 振り返り
+    msg: 障害のあとの振り返り（ポストモーテム）を描こう
+  app:
+    words:
+    - api
+    - 予約
+    - 注文
+    - アプリ
+    - サービス
+    - app
+    msg: 見張られる、予約・注文のAPIを描こう
+    exclude:
+    - log
+    - metric
+    - alert
+links:
+- a: app
+  b: log
+  msg: APIから、ログへの矢印を描こう
+  direct: true
+- a: app
+  b: metric
+  msg: APIの記録から、メトリクスへの道を描こう
+  avoid:
+  - staff
+- a: metric
+  b: alert
+  msg: メトリクスから、アラートの決まりへの道を描こう
+- a: alert
+  b: staff
+  msg: アラートの決まりから、担当者を呼ぶ道を描こう
+  avoid:
+  - app
+- a: staff
+  b: pm
+  msg: 担当者が、ポストモーテムを書くところを描こう
+  avoid:
+  - app
+mention:
+- words:
+  - request_id
+  - order_id
+  - id
+  msg: ログに入れる欄（order_id・request_id など）を、図に書こう
+- words:
+  - p95
+  - '800'
+  - 5分
+  - 続
+  msg: いつ人を呼ぶか（例：p95が800msを超えた状態が5分続いたら）を、図に書こう

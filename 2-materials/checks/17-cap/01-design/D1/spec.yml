@@ -1,0 +1,89 @@
+# I01-CAP-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  dev:
+    words:
+    - 開発者
+    - developer
+    - 佐倉
+    - 北村
+    - 山田
+    msg: コードを書く開発者を描こう
+  user:
+    words:
+    - お客さま
+    - スマホ
+    - 利用者
+    - ブラウザ
+    - user
+    msg: 予約するお客さまを描こう
+    exclude:
+    - dev
+  db:
+    words:
+    - データベース
+    - db
+    - sqlite
+    - users
+    - reservations
+    msg: データベースを描こう
+  api:
+    words:
+    - api
+    - main.py
+    - サーバー
+    - fastapi
+    msg: API（main.py）を描こう
+    exclude:
+    - db
+  ci:
+    words:
+    - ci
+    - github actions
+    - テスト
+    - test
+    - pytest
+    msg: 変更のたびにテストを流す、CIを描こう
+  image:
+    words:
+    - イメージ
+    - コンテナ
+    - docker
+    - image
+    - compose
+    msg: 届けるもの（コンテナのイメージ）を描こう
+    exclude:
+    - ci
+links:
+- a: user
+  b: api
+  msg: お客さまから、APIまでの道を描こう
+  avoid:
+  - db
+- a: api
+  b: db
+  msg: APIから、データベースへの矢印を描こう
+  direct: true
+- a: dev
+  b: ci
+  msg: 開発者から、CIまでの道を描こう
+  avoid:
+  - user
+- a: ci
+  b: image
+  msg: CIから、コンテナのイメージまでの道を描こう
+  avoid:
+  - user
+never:
+- a: user
+  b: db
+  msg: お客さまとデータベースが直接つながっています。APIを通して、本人の予約だけを返そう
+mention:
+- words:
+  - ハッシュ
+  - hash
+  msg: パスワードをそのまま保存しないこと（ハッシュ）を、図に書こう
+- words:
+  - トークン
+  - token
+  - bearer
+  msg: ログインのあと、本人をどう確かめるか（トークン）を、図に書こう

@@ -36,6 +36,13 @@ sources:
 | `17-cap/app/db/schema.sql` | 01で作った（テーブルの設計） |
 | `17-cap/app/main.py` | 自分で作る（API） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    17章の最初に描いた自分の構成図（`17-cap/01-design/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のAPIとデータベースです
+    - 図のAPIに、作るエンドポイントと、401・404を返すところを書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #91　「登録・ログイン・予約のAPIを作る」"

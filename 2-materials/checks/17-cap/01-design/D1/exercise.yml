@@ -1,0 +1,7 @@
+# 動作確認の情報（2-materials/tools/runner.py が使う）
+id: I01-CAP-001-D1
+lesson: I01-CAP-001
+target: 17-cap/01-design
+solution: 2-materials/answers/intermediate/cap/I01-CAP-001
+files:
+  - architecture.drawio

@@ -46,6 +46,13 @@ sources:
 | `10-devops/03-terraform-state/tf_review.py` | 自分で作る（`I01-DEVOPS-003-H1`） |
 | `10-devops/03-terraform-state/.gitignore` | 自分で作る（`I01-DEVOPS-003-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    10章の最初に描いた自分の構成図（`10-devops/01-pipeline/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のTerraformのstateの置き場所です
+    - 図のstateに、鍵（暗号化・権限）とロックを書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #81　インフラをTerraformで、チームで管理する"

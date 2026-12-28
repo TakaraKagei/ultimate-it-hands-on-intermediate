@@ -38,6 +38,13 @@ sources:
 | `17-cap/app/static/index.html`・`view.js`・`app.js` | 自分で作る（画面） |
 | `17-cap/app/tests/test_api.py` | 自分で作る（APIのテスト） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    17章の最初に描いた自分の構成図（`17-cap/01-design/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の予約の画面と、APIのテストです
+    - 図に、テスト（tests/test_api.py）からAPIへの矢印を描き足そう
+
 ## 案件の場面
 
 !!! case "Issue #92　「お客さまが使える形にする」"

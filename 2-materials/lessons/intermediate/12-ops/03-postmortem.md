@@ -36,6 +36,13 @@ sources:
 | `12-ops/03-postmortem/timeline.py` | 自分で作る（`I01-OPS-003-H1`） |
 | `12-ops/03-postmortem/postmortem.md` | 自分で作る（`I01-OPS-003-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    12章の最初に描いた自分の構成図（`12-ops/01-logs/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回書くのは、図のポストモーテムです
+    - 図に、発生・検知・対応開始・復旧の時刻を書きこんでから始めよう
+
 ## 案件の場面
 
 !!! case "02のアラートのあとで　「振り返りを書いてください」"

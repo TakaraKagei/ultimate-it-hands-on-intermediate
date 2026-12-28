@@ -1,0 +1,49 @@
+<mxfile host="uitho">
+  <diagram id="arch" name="構成図">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="e0" value="PR・マージ" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="dev" target="gh">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="動く" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="gh" target="test">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="合格したら" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="test" target="build">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="push" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="build" target="reg">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="環境ごとの秘密" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="gh" target="sec">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="terraform apply" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;dashed=1;" edge="1" parent="1" source="dev" target="state">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="dev" value="開発者" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="gh" value="GitHub&lt;br&gt;PR・main" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="240" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="test" value="test のジョブ&lt;br&gt;pytest" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="440" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="build" value="build のジョブ&lt;br&gt;docker build（main のときだけ）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="640" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="reg" value="レジストリ&lt;br&gt;ghcr.io" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="840" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="sec" value="Secrets&lt;br&gt;環境 prod（承認が必要）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="240" y="495" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="state" value="Terraform の state&lt;br&gt;共有の置き場所・ロック" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="495" width="140" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

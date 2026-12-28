@@ -41,6 +41,13 @@ sources:
 | `08-virt/03-small-image/Dockerfile` | 自分で作る（`I01-VIRT-003-H1`） |
 | `08-virt/03-small-image/.dockerignore` | 自分で作る（`I01-VIRT-003-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    08章の最初に描いた自分の構成図（`08-virt/01-volume-network/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の予約APIのコンテナの中身（イメージ）です
+    - 図の予約APIに、イメージの大きさと、動かすユーザー（rootではない）を書きこもう
+
 ## 案件の場面
 
 !!! case "PR #66　予約APIのDockerfileを追加しました"

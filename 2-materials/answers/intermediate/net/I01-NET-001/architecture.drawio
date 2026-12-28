@@ -1,0 +1,70 @@
+<mxfile host="uitho">
+  <diagram id="arch" name="構成図">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1400" pageHeight="900">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="g0" value="お店のネットワーク" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;dashed=1;strokeColor=#757575;verticalAlign=top;align=left;spacingLeft=8;fontSize=12;fontColor=#616161;" vertex="1" parent="1">
+          <mxGeometry x="10" y="6" width="400" height="570" as="geometry"/>
+        </mxCell>
+        <mxCell id="e0" value="" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="pos" target="rt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" value="" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="off" target="rt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="cam" target="rt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="インターネットにだけ" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="wifi" target="rt">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="rt" target="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="決済" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="net" target="pay">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" value="モバイル回線" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="ph" target="net">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" value="① 名前を引く" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="net" target="dns">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" value="② HTTPS（443番）" style="rounded=0;html=1;endArrow=block;fontSize=11;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="net" target="web">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="pos" value="レジ&lt;br&gt;192.168.10.64/26" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="off" value="事務所" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="cam" value="防犯カメラ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="345" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="wifi" value="お客さま用Wi-Fi" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="495" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="rt" value="お店のルーター" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="240" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="net" value="インターネット" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="440" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="pay" value="決済のサーバー" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="640" y="45" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="dns" value="DNS&lt;br&gt;komorebi-coffee.example" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="640" y="195" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="web" value="予約サイト&lt;br&gt;HTTPS（443番）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="640" y="345" width="140" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ph" value="お客さまのスマホ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#1565C0;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="440" y="495" width="140" height="60" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

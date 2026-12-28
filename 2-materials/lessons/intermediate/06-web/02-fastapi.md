@@ -39,6 +39,13 @@ sources:
 |---|---|
 | `06-web/02-fastapi/app.py` | 自分で作る（`I01-WEB-002-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    06章の最初に描いた自分の構成図（`06-web/01-session/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の予約API（FastAPIとPydantic）です
+    - 図の予約APIに、作るエンドポイント（GET・POST /reservations など）を書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #42　予約のAPIを作る"

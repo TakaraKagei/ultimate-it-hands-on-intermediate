@@ -38,6 +38,13 @@ sources:
 | `10-devops/02-secrets/settings.py` | 自分で作る（`I01-DEVOPS-002-H1`） |
 | `10-devops/02-secrets/find_secrets.py` | 自分で作る（`I01-DEVOPS-002-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    10章の最初に描いた自分の構成図（`10-devops/01-pipeline/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のSecrets（環境ごとに違う鍵を、コードの外から渡す仕組み）です
+    - 図に、開発・ステージング・本番の3つの環境と、それぞれの鍵の置き場所を描き足そう
+
 ## 案件の場面
 
 !!! case "PR #78のレビュー　「APIキーがコードに入っていた」"

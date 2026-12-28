@@ -4,7 +4,7 @@ title: テストからデプロイまでのパイプライン
 level: 中級
 area: DevOps
 required: true
-time_min: 80
+time_min: 110
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -28,6 +28,7 @@ sources:
 
 ## このページでできるようになること
 
+- 案件の構成を図に描き、AIのレビューを手がかりに直せる
 - テスト → イメージのビルド → レジストリへの登録、を1つのワークフローにつなげられる
 - `needs`と`if`で、「テストに合格したときだけ」「mainのときだけ」を決められる
 - `permissions`で、ジョブに渡す権限を最小にできる
@@ -40,6 +41,7 @@ sources:
 | `10-devops/01-pipeline/pricing.py`、`test_pricing.py` | 最初からある（会計のプログラムとテスト） |
 | `10-devops/01-pipeline/requirements.txt`、`Dockerfile` | 最初からある |
 | `10-devops/01-pipeline/.github/workflows/ci.yml` | 自分で作る（`I01-DEVOPS-001-H1`） |
+| `10-devops/01-pipeline/architecture.drawio` | 自分で描く（`I01-DEVOPS-001-D1`） |
 
 ## 案件の場面
 
@@ -53,6 +55,63 @@ sources:
 !!! info "初級の復習"
 
     CI/CDとGitHub Actionsの基本は、初級の「[DevOpsとCI/CD](https://takarakagei.github.io/ultimate-it-hands-on/beginner/10-devops/01-cicd/)」と「[GitHub Actionsでテストを自動化しよう](https://takarakagei.github.io/ultimate-it-hands-on/beginner/10-devops/02-actions/)」で学びました。
+
+## まず想像で構成図を描こう　`I01-DEVOPS-001-D1`
+
+仕組みを学ぶ前に、この案件の構成を、頭の中にあるイメージで図にしてみます。まちがえてかまいません。描いた図はClaudeにレビューしてもらって直し、**この章で作るアーキテクチャ**として、章の最後まで使います。
+
+**作るファイル：** `10-devops/01-pipeline/architecture.drawio`
+
+!!! tip "draw.ioの使い方"
+
+    使い方は、03章の「[まず想像で構成図を描こう](../03-net/01-subnet.md)」にまとめてあります。図形には役割の分かる名前を付け、矢印の両端を図形につなぎます。AIに見えている形は、`python diagram.py 10-devops/01-pipeline/architecture.drawio`で確かめられます。
+
+### 描くもの
+
+北村さんの手作業のデプロイを、自動のパイプラインに置きかえます。佐倉さんの決めごと（PRではテストだけ、mainに入ったらテストしてイメージを作る）を、図にします。
+
+描き方は2つから選べます。何も見ずに描きたい人は、1つめのタブだけを読もう。
+
+=== "流れから描く"
+
+    次の流れが、図から読み取れるようにします。
+
+    - PRを出したとき、テストだけが動くまで
+    - mainに入ったとき、テストに合格したら、イメージがレジストリに置かれるまで
+    - 本番用の鍵やTerraformのstateを、コードの外に置くところ
+
+=== "文章を図に直す"
+
+    次の文章を、図に直そう。太字が図形、「〜に」「〜から」が矢印です。
+
+    1. **開発者**は、PRを出すか、mainにマージする（**GitHub**）
+    2. GitHub Actionsの**test のジョブ**が、pytestを流す。PRのときは、ここまで
+    3. mainのときだけ、testに合格したら、**build のジョブ**がイメージを作り、**レジストリ**（ghcr.io）に置く。書く権限は、buildのジョブにだけ付ける
+    4. 本番用の鍵は、GitHubの環境（prod）の**Secrets**に置き、コードには書かない。Terraformの**state**は、鍵とロックのある共有の置き場所に置く
+
+### 確かめる
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+python check.py I01-DEVOPS-001-D1
+```
+
+チェックが見るのは、骨組み（だれが、何を通って、どこにつながるか）だけです。足りない部品や、もっと良い置き方は、Claudeに見てもらいます。
+
+### Claudeにレビューしてもらう
+
+```text
+I01-DEVOPS-001-D1
+architecture.drawio をレビューしてください。「描くもの」の流れに合わないところや、足りない部品を教えてください。答えは言わずに、ヒントからお願いします。
+```
+
+言われたことは、すぐに直さないで、どの流れに関係するかを確かめてから直そう。
+
+!!! mydiagram "これが、この章で作るアーキテクチャ"
+
+    レビューで直した図を、この章のあいだ使います。このあとのレッスンでは、最初にこの図を開き、「今回作るのは図のどこか」を確かめてから進めます。
+
+    このレッスンを読み終えたら、もう一度図を見直そう。分かったことを書きこんだり、まちがいに気づいたところを直したりしてかまいません。
 
 ## まずイメージをつかもう
 

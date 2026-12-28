@@ -1,0 +1,80 @@
+# I01-AIML-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  history:
+    words:
+    - 記録
+    - 履歴
+    - 過去
+    - 1年
+    msg: 予測のもとになる、1年分の記録を描こう
+  predict:
+    words:
+    - 予測
+    - k近傍
+    - knn
+    - モデル
+    msg: 来店数を予測するところ（k近傍法）を描こう
+  manager:
+    words:
+    - 店長
+    - 担当
+    - スタッフ
+    - 北村
+    msg: 結果を受け取る、店長や担当を描こう
+  inquiry:
+    words:
+    - 問い合わせ
+    - 問合せ
+    - フォーム
+    msg: 届くお問い合わせを描こう
+  claude:
+    words:
+    - claude
+    - llm
+    msg: 仕分けと答えを作る、Claude APIを描こう
+  guide:
+    words:
+    - 案内
+    - 文書
+    - 資料
+    - faq
+    msg: 答えのもとになる、お店の案内を描こう
+    exclude:
+    - claude
+  review:
+    words:
+    - 要確認
+    - 確認
+    - 人が見る
+    - チェック
+    msg: AIの返事が使えないときに回す「要確認」を描こう
+links:
+- a: history
+  b: predict
+  msg: 1年分の記録から、予測への道を描こう
+- a: predict
+  b: manager
+  msg: 予測の結果を、店長に知らせる道を描こう
+  avoid:
+  - claude
+- a: inquiry
+  b: claude
+  msg: お問い合わせから、Claude APIへの道を描こう
+  avoid:
+  - guide
+- a: claude
+  b: review
+  msg: Claudeの返事を確かめて、使えないものを「要確認」に回す道を描こう
+  avoid:
+  - inquiry
+- a: guide
+  b: claude
+  msg: お店の案内を探して、Claudeに渡す道を描こう
+  avoid:
+  - inquiry
+mention:
+- words:
+  - 標準化
+  - スケール
+  - そろえ
+  msg: 予測の前に、数の大きさをそろえる（標準化）ことを、図に書こう

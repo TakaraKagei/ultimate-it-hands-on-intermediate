@@ -38,6 +38,13 @@ sources:
 | `14-aiml/04-rag/run_rag.py` | 最初からある（検索の結果と、Claudeへの依頼を表示する） |
 | `14-aiml/04-rag/rag.py` | 自分で作る（`I01-AIML-004-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    14章の最初に描いた自分の構成図（`14-aiml/01-knn/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の「お店の案内 → 検索 → Claude」のところ（RAG）です
+    - 図の検索に、何件の文書を渡すか（k）を書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #61　「お店の案内に、AIで答えたい」"

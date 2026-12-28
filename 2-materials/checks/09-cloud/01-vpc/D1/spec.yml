@@ -1,0 +1,94 @@
+# I01-CLOUD-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - お客さま
+    - 利用者
+    - ユーザー
+    - スマホ
+    - ブラウザ
+    - user
+    - users
+    - client
+    msg: 予約システムを使う、お客さまを描こう
+  lb:
+    words:
+    - ロードバランサー
+    - load balancer
+    - lb
+    - alb
+    - elb
+    msg: 入口のロードバランサーを描こう
+  db:
+    words:
+    - データベース
+    - db
+    - rds
+    - aurora
+    - postgres
+    msg: データベースを描こう
+  app:
+    words:
+    - 予約api
+    - api
+    - アプリ
+    - ec2
+    - ecs
+    - fargate
+    - サーバー
+    msg: 予約APIを描こう
+    exclude:
+    - lb
+    - db
+  nat:
+    words:
+    - nat
+    msg: 予約APIが外に出るための、NATゲートウェイを描こう
+  s3:
+    words:
+    - s3
+    - バケット
+    - komorebi-menu
+    - komorebi-reports
+    msg: メニューの写真と日報を置く、S3を描こう
+links:
+- a: user
+  b: lb
+  msg: お客さまから、入口（ロードバランサー）への道を描こう
+  avoid:
+  - app
+  - db
+- a: lb
+  b: app
+  msg: ロードバランサーから、予約APIへの矢印を描こう
+  direct: true
+- a: app
+  b: db
+  msg: 予約APIから、データベースへの矢印を描こう
+  direct: true
+- a: app
+  b: s3
+  msg: 予約APIから、S3を使う道を描こう
+  avoid:
+  - user
+never:
+- a: user
+  b: db
+  msg: お客さまとデータベースが直接つながっています。データベースは、インターネットから絶対に直接つなげない
+- a: user
+  b: app
+  msg: お客さまと予約APIが直接つながっています。入口はロードバランサーだけにしよう
+mention:
+- words:
+  - ゾーン
+  - az
+  - 1a
+  - 1c
+  - 2つ
+  msg: 2つのゾーン（AZ）に分けて置くことを、図に書こう
+- words:
+  - '10.20'
+  - /16
+  - /24
+  - サブネット
+  msg: VPCとサブネット（アドレスの範囲）を、図に書こう

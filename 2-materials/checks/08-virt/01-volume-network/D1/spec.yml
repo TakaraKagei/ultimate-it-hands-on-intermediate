@@ -1,0 +1,67 @@
+# I01-VIRT-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  browser:
+    words:
+    - ブラウザ
+    - browser
+    - curl
+    - お客さま
+    - 利用者
+    msg: 予約APIにつなぐブラウザを描こう
+  db:
+    words:
+    - データベース
+    - db
+    - postgres
+    - postgresql
+    msg: データベースのコンテナを描こう
+  cache:
+    words:
+    - キャッシュ
+    - cache
+    - redis
+    msg: キャッシュのコンテナを描こう
+  volume:
+    words:
+    - ボリューム
+    - volume
+    - cafe-data
+    msg: データを残すボリュームを描こう
+  api:
+    words:
+    - api
+    - 予約api
+    - アプリ
+    msg: 予約APIのコンテナを描こう
+    exclude:
+    - db
+    - cache
+links:
+- a: browser
+  b: api
+  msg: ブラウザから、予約APIに届く道を描こう
+  avoid:
+  - db
+  - cache
+- a: api
+  b: db
+  msg: 予約APIから、データベースへの矢印を描こう
+  direct: true
+- a: api
+  b: cache
+  msg: 予約APIから、キャッシュへの矢印を描こう
+  direct: true
+- a: db
+  b: volume
+  msg: データベースと、ボリュームを矢印でつなごう
+  direct: true
+never:
+- a: browser
+  b: db
+  msg: ブラウザとデータベースが直接つながっています。データベースのポートは外に出さず、APIからだけつなごう
+mention:
+- words:
+  - cafe-net
+  - ネットワーク
+  - network
+  msg: コンテナどうしをつなぐネットワーク（cafe-net）を、図に描こう

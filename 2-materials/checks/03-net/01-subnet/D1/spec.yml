@@ -1,0 +1,96 @@
+# I01-NET-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  pos:
+    words:
+    - レジ
+    - pos
+    msg: お店のレジを描こう
+  wifi:
+    words:
+    - wi-fi
+    - wifi
+    - ゲスト
+    - お客さま用
+    msg: お客さま用Wi-Fiを描こう
+  net:
+    words:
+    - インターネット
+    - internet
+    - wan
+    - プロバイダ
+    msg: お店の外のネットワーク（インターネット）を描こう
+  router:
+    words:
+    - ルーター
+    - router
+    - ファイアウォール
+    msg: サブネットのあいだをつなぐ、お店のルーターを描こう
+    exclude:
+    - net
+  payment:
+    words:
+    - 決済
+    - payment
+    msg: レジがつなぐ、決済のサーバーを描こう
+  dns:
+    words:
+    - dns
+    - ネームサーバー
+    - 権威
+    msg: 名前からIPアドレスを引く、DNSを描こう
+  web:
+    words:
+    - 予約サイト
+    - 予約のサーバー
+    - webサーバー
+    - reserve
+    msg: お客さまがつなぐ予約サイトを描こう
+    exclude:
+    - dns
+  phone:
+    words:
+    - スマホ
+    - お客さまの
+    - ブラウザ
+    msg: 予約サイトを開く、お客さまのスマホを描こう
+    exclude:
+    - wifi
+links:
+- a: pos
+  b: router
+  msg: レジから、お店のルーターへの矢印を描こう
+  direct: true
+- a: wifi
+  b: router
+  msg: お客さま用Wi-Fiから、お店のルーターへの矢印を描こう
+  direct: true
+- a: pos
+  b: payment
+  msg: レジから、決済のサーバーに届く道を描こう
+  avoid:
+  - wifi
+- a: phone
+  b: dns
+  msg: お客さまのスマホから、DNSに名前を聞く道を描こう
+  avoid:
+  - pos
+- a: phone
+  b: web
+  msg: お客さまのスマホから、予約サイトに届く道を描こう
+  avoid:
+  - pos
+never:
+- a: wifi
+  b: pos
+  msg: お客さま用Wi-Fiとレジが、直接つながっています。お客さまのスマホからレジに届かないように分けよう
+mention:
+- words:
+  - '443'
+  - https
+  - tls
+  msg: 予約サイトにつなぐときの約束（HTTPS・443番）を、図に書こう
+- words:
+  - /26
+  - /24
+  - '192.168'
+  msg: サブネットのアドレスの範囲（例：192.168.10.64/26）を、図に書こう

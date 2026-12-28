@@ -111,6 +111,7 @@ def main() -> int:
         for f in missing:
             print(f"  {target / f}")
         print()
+    sys.path.insert(0, str(CHECKS))                    # すべての章で使う共通部品（diagram.py）
     sys.path.insert(0, str(check_dir.parent.parent))   # 章ごとの共通部品（helpers.py）
     return 1 if run_tests(check_dir, target, workspace) else 0
 

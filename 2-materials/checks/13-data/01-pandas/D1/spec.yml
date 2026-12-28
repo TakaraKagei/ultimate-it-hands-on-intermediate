@@ -1,0 +1,83 @@
+# I01-DATA-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  register:
+    words:
+    - レジ
+    - 三条
+    - 北山
+    - 駅前
+    msg: 3店舗のレジ（CSV）を描こう
+  menu:
+    words:
+    - メニュー
+    - menu
+    msg: 商品コードを名前と値段に変える、メニューの表を描こう
+  clean:
+    words:
+    - そろえ
+    - pandas
+    - 整え
+    - クレンジング
+    - 前処理
+    - 変換
+    msg: 形をそろえるところ（pandas）を描こう
+  db:
+    words:
+    - sqlite
+    - データベース
+    - db
+    - sales
+    msg: そろえたデータを入れる、データベース（SQLite）を描こう
+  chart:
+    words:
+    - グラフ
+    - chart
+    - png
+    - 可視化
+    msg: 売上のグラフを描こう
+  sched:
+    words:
+    - 自動
+    - 毎朝
+    - cron
+    - スケジュール
+    - 6時
+    - 定期
+    msg: 毎朝自動で動かす仕組みを描こう
+links:
+- a: register
+  b: clean
+  msg: レジのCSVから、そろえるところへの道を描こう
+  avoid:
+  - db
+  - chart
+- a: menu
+  b: clean
+  msg: メニューから、そろえるところへの道を描こう
+  avoid:
+  - db
+  - chart
+- a: clean
+  b: db
+  msg: そろえたデータを、データベースに入れる道を描こう
+  avoid:
+  - register
+- a: db
+  b: chart
+  msg: データベースから、グラフまでの道を描こう
+  avoid:
+  - register
+  - clean
+never:
+- a: register
+  b: chart
+  msg: レジのCSVから、そのままグラフにしています。そろえてから集計しよう
+mention:
+- words:
+  - 冪等
+  - 二重
+  - 何回
+  - 置きかえ
+  - 置き換え
+  - done
+  msg: 何回動かしても二重にならない工夫を、図に書こう

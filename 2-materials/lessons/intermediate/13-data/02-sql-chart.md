@@ -46,6 +46,13 @@ sources:
 | `13-data/02-sql-chart/show_trend.py` | 最初からある（結果を表示し、グラフを保存する） |
 | `13-data/02-sql-chart/trend.py` | 自分で作る（`I01-DATA-002-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    13章の最初に描いた自分の構成図（`13-data/01-pandas/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のSQLite・集計・グラフのところです
+    - 図の集計に、作る数字（7日の移動平均・前週比）を書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #47　「駅前店のキャンペーン、効果はあった？」"

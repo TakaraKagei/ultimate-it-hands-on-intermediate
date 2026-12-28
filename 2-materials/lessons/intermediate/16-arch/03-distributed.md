@@ -36,6 +36,13 @@ sources:
 | `16-arch/03-distributed/run_sync.py` | 最初からある（再送と、時計のずれの2つを試す） |
 | `16-arch/03-distributed/inventory.py` | 自分で作る |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    16章の最初に描いた自分の構成図（`16-arch/01-cache/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の注文APIの「冪等性キー」と、在庫の書きかえの守りです
+    - 図に、2つの店舗とネットのお店が、同じ在庫を書きかえる矢印を描き足そう
+
 ## 案件の場面
 
 !!! case "Issue #82　「桜の豆の在庫が合わない」"

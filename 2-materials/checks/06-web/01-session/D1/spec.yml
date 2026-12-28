@@ -1,0 +1,76 @@
+# I01-WEB-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  manager:
+    words:
+    - 店長
+    - 管理者
+    - manager
+    - スタッフ
+    msg: 管理画面を使う、森店長のブラウザを描こう
+  customer:
+    words:
+    - お客さま
+    - 利用者
+    - customer
+    msg: 予約する、お客さまのブラウザを描こう
+    exclude:
+    - manager
+  session:
+    words:
+    - セッション
+    - session
+    msg: ログインした人を覚えておく、セッションの入れ物を描こう
+  data:
+    words:
+    - データ
+    - db
+    - データベース
+    - sqlite
+    - postgres
+    - 辞書
+    msg: 予約をしまう場所を描こう
+    exclude:
+    - session
+  api:
+    words:
+    - api
+    - fastapi
+    - サーバー
+    - バックエンド
+    msg: 予約を受け付ける予約APIを描こう
+    exclude:
+    - data
+    - session
+links:
+- a: customer
+  b: api
+  msg: お客さまのブラウザから、予約APIまでの道を描こう
+  avoid:
+  - data
+  - session
+- a: api
+  b: data
+  msg: 予約APIから、予約のデータへの矢印を描こう
+  direct: true
+- a: manager
+  b: session
+  msg: 店長のブラウザから、セッションで「さっきの人」と分かる仕組みまでの道を描こう
+  avoid:
+  - customer
+never:
+- a: customer
+  b: data
+  msg: お客さまのブラウザと、予約のデータが直接つながっています。APIを通して、入力を確かめてから保存しよう
+mention:
+- words:
+  - cookie
+  - session_id
+  - セッションid
+  msg: ブラウザに渡すもの（CookieのセッションID）を、図に書こう
+- words:
+  - '422'
+  - pydantic
+  - 確かめ
+  - チェック
+  - 検証
+  msg: 入力のまちがいをどこで止めるか（Pydantic・422）を、図に書こう

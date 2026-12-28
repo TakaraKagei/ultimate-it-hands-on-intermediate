@@ -1,0 +1,110 @@
+# I01-ARCH-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  user:
+    words:
+    - お客さま
+    - スマホ
+    - 利用者
+    - ユーザー
+    - ブラウザ
+    - user
+    - client
+    msg: 注文する、お客さまのスマホを描こう
+  cache:
+    words:
+    - キャッシュ
+    - cache
+    - redis
+    msg: メニューを速く返す、キャッシュを描こう
+  db:
+    words:
+    - データベース
+    - db
+    - postgres
+    - sqlite
+    msg: メニューと在庫のデータベースを描こう
+  queue:
+    words:
+    - キュー
+    - queue
+    - sqs
+    - pub/sub
+    - pubsub
+    msg: 仕事をためておく、キューを描こう
+  worker:
+    words:
+    - ワーカー
+    - worker
+    msg: キューの仕事を処理する、ワーカーを描こう
+  mail:
+    words:
+    - メール
+    - mail
+    - smtp
+    msg: レシートを送る、メールのサーバーを描こう
+    exclude:
+    - worker
+    - queue
+  api:
+    words:
+    - api
+    - 受け付け
+    - アプリ
+    - サーバー
+    msg: 注文を受け付ける、注文APIを描こう
+    exclude:
+    - cache
+    - db
+    - queue
+    - worker
+    - mail
+links:
+- a: user
+  b: api
+  msg: お客さまのスマホから、注文APIへの道を描こう
+  avoid:
+  - db
+  - cache
+- a: api
+  b: cache
+  msg: 注文APIから、キャッシュへの矢印を描こう
+  direct: true
+- a: api
+  b: db
+  msg: 注文APIから、データベースまでの道を描こう
+  avoid:
+  - user
+- a: api
+  b: queue
+  msg: 注文APIから、キューへの矢印を描こう
+  direct: true
+- a: queue
+  b: worker
+  msg: キューから、ワーカーへの矢印を描こう
+  direct: true
+- a: worker
+  b: mail
+  msg: ワーカーから、メールのサーバーへの矢印を描こう
+  direct: true
+never:
+- a: api
+  b: mail
+  msg: 注文APIが、メールのサーバーに直接送っています。メールが混むと注文までエラーになる。キューとワーカーに分けよう
+- a: user
+  b: db
+  msg: お客さまのスマホとデータベースが直接つながっています。注文APIを通そう
+mention:
+- words:
+  - 冪等
+  - idempotency
+  - キー
+  - 2回
+  - 二重
+  msg: 同じ注文が2回届いたときの守り（冪等性キー）を、図に書こう
+- words:
+  - dlq
+  - やり直
+  - リトライ
+  - retry
+  - 3回
+  msg: メールを送れなかったときにどうするか（やり直し・DLQ）を、図に書こう

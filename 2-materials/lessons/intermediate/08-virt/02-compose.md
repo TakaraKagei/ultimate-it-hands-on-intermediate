@@ -41,6 +41,13 @@ sources:
 | `08-virt/02-compose/.env.example` | 最初からある（`.env`の見本） |
 | `08-virt/02-compose/compose.yaml` | 自分で作る（`I01-VIRT-002-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    08章の最初に描いた自分の構成図（`08-virt/01-volume-network/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の3つのコンテナ（API・データベース・キャッシュ）を、compose.yamlの1つで立ち上げる仕組みです
+    - 図の各コンテナに、compose.yamlのサービス名（api・db・cache）を書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #63　開発環境をコマンド1つで立ち上げたい"

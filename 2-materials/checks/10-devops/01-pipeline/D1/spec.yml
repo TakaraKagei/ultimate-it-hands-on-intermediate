@@ -1,0 +1,74 @@
+# I01-DEVOPS-001-D1 で確かめること（2-materials/checks/diagram.py の Spec が読む）
+parts:
+  dev:
+    words:
+    - 開発者
+    - developer
+    - 北村
+    - 山田
+    - メンバー
+    msg: コードを出す開発者を描こう
+  test:
+    words:
+    - test
+    - pytest
+    - テスト
+    msg: テストを流す、test のジョブを描こう
+  build:
+    words:
+    - build
+    - ビルド
+    - イメージを作
+    msg: イメージを作る、build のジョブを描こう
+  registry:
+    words:
+    - レジストリ
+    - registry
+    - ghcr
+    - ghcr.io
+    msg: イメージを置くレジストリを描こう
+  repo:
+    words:
+    - github
+    - pr
+    - main
+    - リポジトリ
+    msg: PRとmainのあるGitHubを描こう
+    exclude:
+    - test
+    - build
+    - registry
+  secret:
+    words:
+    - secret
+    - secrets
+    - 秘密
+    - 鍵
+    msg: 鍵を置く場所（Secrets）を描こう
+links:
+- a: dev
+  b: repo
+  msg: 開発者から、GitHubへの矢印を描こう
+  direct: true
+- a: repo
+  b: test
+  msg: GitHubから、test のジョブまでの道を描こう
+  avoid:
+  - build
+  - registry
+- a: test
+  b: build
+  msg: test のジョブから、build のジョブへの矢印を描こう（合格したら動く）
+  direct: true
+- a: build
+  b: registry
+  msg: build のジョブから、レジストリへの矢印を描こう
+  direct: true
+never:
+- a: dev
+  b: registry
+  msg: 開発者から、レジストリに直接置いています。テストに合格したものだけが、自動で置かれるようにしよう
+mention:
+- words:
+  - main
+  msg: mainのときだけ build が動くことを、図に書こう

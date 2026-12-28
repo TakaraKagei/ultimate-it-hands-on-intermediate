@@ -39,6 +39,13 @@ sources:
 | `17-cap/app/Dockerfile`・`compose.yaml` | 自分で作る |
 | `17-cap/app/.github/workflows/ci.yml`・`README.md` | 自分で作る |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    17章の最初に描いた自分の構成図（`17-cap/01-design/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のCI・コンテナのイメージ・ボリュームのところです
+    - 図のイメージに、Dockerfileとcompose.yamlを書きこもう
+
 ## 案件の場面
 
 !!! case "Issue #93　「納品の準備」"

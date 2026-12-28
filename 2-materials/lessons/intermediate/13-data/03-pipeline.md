@@ -40,6 +40,13 @@ sources:
 | `13-data/03-pipeline/run_pipeline.py` | 最初からある（期間を決めて集計を動かす） |
 | `13-data/03-pipeline/pipeline.py` | 自分で作る（`I01-DATA-003-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    13章の最初に描いた自分の構成図（`13-data/01-pandas/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の「毎朝6時に自動で動かす」ところです
+    - 図に、印のファイル（.done）がないときと、もう書いてあるときの流れを描き足そう
+
 ## 案件の場面
 
 !!! case "Issue #49　「朝の売上の表が、ときどきおかしい」"

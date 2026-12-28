@@ -13,7 +13,7 @@
 
 | ID | レッスン | 必須/任意 | 目安 |
 |---|---|---|---|
-| `I01-VIRT-001` | [ボリュームとネットワーク](01-volume-network.md) | 必須 | 80分 |
+| `I01-VIRT-001` | [ボリュームとネットワーク](01-volume-network.md) | 必須 | 110分 |
 | `I01-VIRT-002` | [Docker Composeで組み立てる](02-compose.md) | 必須 | 80分 |
 | `I01-VIRT-003` | [小さく安全なイメージ](03-small-image.md) | 必須 | 80分 |
 | `I01-VIRT-004` | [Kubernetesの基本](04-k8s.md) | 任意 | 90分 |

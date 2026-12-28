@@ -42,6 +42,13 @@ sources:
 | `03-net/04-https/https_server.py` | 最初からある（予約APIの、HTTPSのサーバー） |
 | `03-net/04-https/tls_check.py` | 自分で作る（`I01-NET-004-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    03章の最初に描いた自分の構成図（`03-net/01-subnet/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図の予約サイトのHTTPS（証明書と、HTTPからの案内）です
+    - 図の予約サイトへの道に、HTTP（80番）で来たときの流れも描き足そう
+
 ## 案件の場面
 
 !!! case "Issue #39　「予約のページを、HTTPSにしてほしい」"

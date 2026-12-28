@@ -36,6 +36,13 @@ sources:
 | `12-ops/02-metrics/metrics.py` | 自分で作る（`I01-OPS-002-H1`） |
 | `12-ops/02-metrics/alerts.yml` | 自分で作る（`I01-OPS-002-H1`） |
 
+!!! mydiagram "今回作るアーキテクチャ"
+
+    12章の最初に描いた自分の構成図（`12-ops/01-logs/architecture.drawio`）を開いて、横に置こう。
+
+    - 今回作るのは、図のメトリクスと、アラートの決まりです
+    - 図のアラートの決まりに、firingとresolved（鳴る・おさまる）の条件を書きこもう
+
 ## 案件の場面
 
 !!! case "森店長の依頼　「遅くなったら、知らせてほしい」"

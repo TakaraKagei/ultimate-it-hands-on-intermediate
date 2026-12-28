@@ -20,7 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "2-materials" / "lessons"
 ANSWERS = ROOT / "2-materials" / "answers"
 ID_RE = re.compile(r"^I\d{2}-[A-Z]+-\d{3}$")
-SUB_ID_RE = re.compile(r"\b(I\d{2}-[A-Z]+-\d{3})-([QHR]\d+)\b")
+SUB_ID_RE = re.compile(r"\b(I\d{2}-[A-Z]+-\d{3})-([QHRD]\d+)\b")
 REQUIRED_KEYS = ["id", "title", "level", "area", "required", "time_min", "cost", "env", "checked"]
 
 errors: list[str] = []
