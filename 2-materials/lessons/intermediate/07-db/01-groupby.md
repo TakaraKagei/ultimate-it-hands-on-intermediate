@@ -152,6 +152,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/07-db/01-groupby
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python run.py "SELECT category, COUNT(*) AS items, MIN(price) AS cheapest, MAX(price) AS highest FROM menu_items GROUP BY category"
 ```
 

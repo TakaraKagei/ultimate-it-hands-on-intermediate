@@ -177,6 +177,7 @@ flowchart LR
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/17-cap/app
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 touch main.py
 ```
 

@@ -146,6 +146,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/06-web/01-session
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python demo_server.py
 ```
 

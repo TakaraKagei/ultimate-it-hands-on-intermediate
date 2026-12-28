@@ -157,6 +157,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 12-ops/01-logs/jsonlog.py 12-ops/01-logs/search_logs.py
 ```
 
@@ -302,6 +303,11 @@ I01-OPS-001-Q2
 ## 片付け
 
 `app.log`は、練習で作ったファイルです。消してかまいません。
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+rm 12-ops/01-logs/app.log
+```
 
 !!! next "次のレベル"
 

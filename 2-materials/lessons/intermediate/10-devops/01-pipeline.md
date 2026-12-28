@@ -136,6 +136,7 @@ Issue #74のパイプラインを書きます。まず、ワークフローが�
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/10-devops/01-pipeline
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 pip install -r requirements.txt
 pytest
 docker build -t pricing-test .
@@ -147,7 +148,7 @@ docker run --rm pricing-test
 1023
 ```
 
-これを、GitHub Actionsが自動でするように書きます。
+確かめたら、練習で作ったイメージは`docker image rm pricing-test`で消しておきます。これを、GitHub Actionsが自動でするように書きます。
 
 ```mermaid
 flowchart TD

@@ -195,6 +195,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 04-prog/02-structures
 touch 04-prog/02-structures/booking.py
 ```

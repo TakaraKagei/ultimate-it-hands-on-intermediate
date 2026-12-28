@@ -42,7 +42,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #70　「頼んだことを、毎回忘れずにやってほしい」"
+!!! case "Issue #69　「頼んだことを、毎回忘れずにやってほしい」"
 
     **北村さんより：**
     CLAUDE.mdに「変更したらテストを実行して」と書いてあるのに、Claudeが実行し忘れることがあります。テストのファイルを書きかえられたこともありました。
@@ -199,6 +199,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/15-aidev/03-hooks/project
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 mkdir -p .claude/hooks .claude/agents
 touch .claude/hooks/protect_files.py .claude/hooks/run_tests.py .claude/settings.json .claude/agents/reviewer.md .mcp.json
 ```

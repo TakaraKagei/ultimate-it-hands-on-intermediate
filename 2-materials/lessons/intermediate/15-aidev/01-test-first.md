@@ -142,6 +142,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 15-aidev/01-test-first/test_booking.py
 ```
 
@@ -237,14 +238,14 @@ sequenceDiagram
 1. `1-workspace`のフォルダで`claude`を起動し、次のように頼みます。
 
     ```text
-    15-aidev/01-test-first/spec.md の受付ルールを、booking.py に実装してください。
-    test_booking.py が全部通るようにしてください。
+    15-aidev/01-test-first/spec.md の受付ルールを、15-aidev/01-test-first/booking.py に実装してください。
+    同じフォルダの test_booking.py が全部通るようにしてください。
     test_booking.py は変更しないでください。
-    終わったら、python -m pytest -q の結果を見せてください。
+    終わったら、15-aidev/01-test-first のフォルダで実行した python -m pytest -q の結果を見せてください。
     ```
 
 2. Claudeが変更しようとするファイルを、許可する前に確かめます。`test_booking.py`を変えようとしたら、断ります。
-3. 終わったら、自分でも`python -m pytest -q`を実行し、`booking.py`を読みます。分からない行があれば、Claudeに説明してもらいます。
+3. 終わったら、自分でも`15-aidev/01-test-first`のフォルダで`python -m pytest -q`を実行し、`booking.py`を読みます。分からない行があれば、Claudeに説明してもらいます。
 <!-- /design -->
 
 テストが1つでも失敗すると、どこが違うかが具体的に表示されます。次は、重なりの判定を`<=`と書いてしまったときの例です。

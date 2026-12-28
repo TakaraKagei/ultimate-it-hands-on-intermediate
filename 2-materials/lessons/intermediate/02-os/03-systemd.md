@@ -45,7 +45,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #27　「サーバーを再起動したら、予約APIが止まった」"
+!!! case "Issue #26　「サーバーを再起動したら、予約APIが止まった」"
 
     **森店長より：**
     昨日の夜、サーバーの会社のメンテナンスで、サーバーが再起動されたそうです。今朝から、予約の画面が「接続できません」になっています。
@@ -235,6 +235,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 cp 02-os/03-systemd/draft.service 02-os/03-systemd/komorebi-api.service
 touch 02-os/03-systemd/journal_report.py
 ```

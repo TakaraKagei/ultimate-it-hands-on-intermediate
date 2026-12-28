@@ -171,6 +171,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 11-sec/04-license/license_check.py 11-sec/04-license/reviewed.json
 ```
 

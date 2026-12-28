@@ -83,6 +83,7 @@ flowchart LR
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/02-os/01-shell
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 find logs -type f -name '*.log' | sort
 ```
 

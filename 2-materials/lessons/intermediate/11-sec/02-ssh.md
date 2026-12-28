@@ -140,6 +140,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/11-sec/02-ssh
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 ssh-keygen -t ed25519 -C "yamada@komorebi" -f ./practice_key -N ""
 ssh-keygen -lf practice_key.pub
 ```
@@ -337,6 +338,11 @@ I01-SEC-002-Q2
 ## 片付け
 
 練習で作った`practice_key`・`practice_key.pub`・`prices.txt`・`prices.txt.sig`・`allowed_signers`を消します。練習用の秘密鍵は、ほかの用途に使いません。
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace/11-sec/02-ssh
+rm practice_key practice_key.pub prices.txt prices.txt.sig allowed_signers
+```
 
 !!! next "次のレベル"
 

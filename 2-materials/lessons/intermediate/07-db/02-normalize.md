@@ -150,6 +150,7 @@ erDiagram
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/07-db/02-normalize
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 grep -c "鈴木" orders_flat.csv
 grep "鈴木" orders_flat.csv | head -4
 ```

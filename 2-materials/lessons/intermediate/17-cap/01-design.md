@@ -160,6 +160,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/17-cap/app
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 mkdir -p docs db
 touch docs/requirements.md docs/api.md db/schema.sql
 ```

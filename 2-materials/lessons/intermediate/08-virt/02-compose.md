@@ -158,6 +158,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/08-virt/02-compose
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 cp .env.example .env
 touch compose.yaml
 ```

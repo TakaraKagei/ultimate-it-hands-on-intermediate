@@ -50,7 +50,7 @@ sources:
 
 !!! info "初級の復習"
 
-    IPアドレスとDNSは初級の「[IPアドレスとDNS](https://takarakagei.github.io/ultimate-it-hands-on/beginner/03-net/02-ip-dns/)」、2進数は「[0と1でデータを表す](https://takarakagei.github.io/ultimate-it-hands-on/beginner/01-comp/02-binary/)」で学びました。AWSのVPCのサブネットは、09章01で設計しました。
+    IPアドレスとDNSは初級の「[IPアドレスとDNS](https://takarakagei.github.io/ultimate-it-hands-on/beginner/03-net/02-ip-dns/)」、2進数は「[0と1でデータを表す](https://takarakagei.github.io/ultimate-it-hands-on/beginner/01-comp/02-binary/)」で学びました。AWSのVPCのサブネットは、09章01で設計します。
 
 ## まずイメージをつかもう
 
@@ -172,6 +172,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 03-net/01-subnet/netcalc.py
 ```
 

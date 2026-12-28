@@ -207,6 +207,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 04-prog/01-types
 touch 04-prog/01-types/money.py
 ```

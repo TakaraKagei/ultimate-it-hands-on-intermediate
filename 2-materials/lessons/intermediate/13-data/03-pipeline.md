@@ -177,6 +177,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 13-data/03-pipeline/pipeline.py
 ```
 
@@ -293,7 +294,8 @@ I01-DATA-003-Q2
 `out/`フォルダは、Gitには入りません。いらなければ消してかまいません。
 
 ```bash
-rm -rf out
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+rm -rf 13-data/03-pipeline/out
 ```
 
 !!! next "次のレベル"

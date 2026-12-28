@@ -165,6 +165,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 04-prog/05-sort
 touch 04-prog/05-sort/sorting.py
 ```

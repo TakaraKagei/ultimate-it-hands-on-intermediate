@@ -149,6 +149,7 @@ Q1のコードを、`04-prog/03-dataclass/try_mypy.py`として自分で打ち�
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 04-prog/03-dataclass
 touch 04-prog/03-dataclass/try_mypy.py
 cd 04-prog/03-dataclass

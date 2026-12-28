@@ -144,6 +144,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 12-ops/02-metrics/metrics.py 12-ops/02-metrics/alerts.yml
 ```
 
@@ -184,7 +185,7 @@ touch 12-ops/02-metrics/metrics.py 12-ops/02-metrics/alerts.yml
 **書き方のヒント**
 
 - `>`と`<`は、YAMLでは`">"`のように`"`で囲む
-- 01の`compose.yaml`と同じで、字下げはスペース2つずつ
+- 08章の`compose.yaml`と同じで、字下げはスペース2つずつ
 <!-- /design -->
 
 ```bash

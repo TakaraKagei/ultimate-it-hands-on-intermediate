@@ -40,7 +40,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #18　「売上のCSVをまとめると、エラーになる・文字化けする」"
+!!! case "Issue #17　「売上のCSVをまとめると、エラーになる・文字化けする」"
 
     **森店長より：**
     レジ・予約サイト・Excelで作った表など、いろいろなところから売上のCSVを出しています。1つにまとめたいのですが、山田さんのプログラムがエラーで止まりました。前に私がExcelで開いたときは、文字化けしたこともあります。
@@ -202,6 +202,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 01-comp/03-encoding/textcheck.py
 ```
 
@@ -293,6 +294,11 @@ I01-COMP-003-Q2
 ## 片付け
 
 `merge_csv.py`が作った`merged.csv`は、消してかまいません。
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+rm 01-comp/03-encoding/merged.csv
+```
 
 !!! next "次のレベル"
 

@@ -151,6 +151,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 04-prog/07-design
 touch 04-prog/07-design/DESIGN.md 04-prog/07-design/test_points.py 04-prog/07-design/points.py
 ```

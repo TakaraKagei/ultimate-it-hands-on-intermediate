@@ -166,6 +166,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 14-aiml/02-model-select/model_select.py
 ```
 

@@ -153,6 +153,7 @@ Alembicは、データベースの中の`alembic_version`という表に、ど�
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/07-db/04-orm
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python demo_n_plus_one.py
 ```
 

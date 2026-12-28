@@ -207,6 +207,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 03-net/02-dns/mini_dns.py
 ```
 

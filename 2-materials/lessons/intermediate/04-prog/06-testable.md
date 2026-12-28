@@ -186,6 +186,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 04-prog/06-testable/hours.py 04-prog/06-testable/test_hours.py
 ```
 

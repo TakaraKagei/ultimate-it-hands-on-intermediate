@@ -223,6 +223,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/03-net/04-https
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 ./make_certs.sh
 touch tls_check.py
 ```

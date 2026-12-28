@@ -150,6 +150,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 12-ops/03-postmortem/timeline.py
 cp 12-ops/03-postmortem/TEMPLATE.md 12-ops/03-postmortem/postmortem.md
 ```

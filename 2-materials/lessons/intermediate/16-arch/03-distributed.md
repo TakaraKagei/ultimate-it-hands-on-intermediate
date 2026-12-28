@@ -38,7 +38,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #81　「桜の豆の在庫が合わない」"
+!!! case "Issue #82　「桜の豆の在庫が合わない」"
 
     **北村さんより：**
     限定の桜の豆を、2つの店舗とネットで売っています。閉店後に数えると、システムの在庫が、本当の数より少ない日と多い日がありました。
@@ -172,6 +172,7 @@ flowchart LR
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/16-arch/03-distributed
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 touch inventory.py
 ```
 

@@ -43,7 +43,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #42　「引っ越しのあと、予約サイトにつながらないお客さまがいる」"
+!!! case "Issue #41　「引っ越しのあと、予約サイトにつながらないお客さまがいる」"
 
     **森店長より：**
     昨日の夜、予約サイトを新しいサーバーに引っ越したと聞きました。今日、お客さまから「開くときと開かないときがある」「安全ではありませんと出る」「ずっと読み込み中」という声が、別々に届いています。
@@ -158,6 +158,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/03-net/05-review
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 cat incident.md
 ls evidence config
 touch report.md

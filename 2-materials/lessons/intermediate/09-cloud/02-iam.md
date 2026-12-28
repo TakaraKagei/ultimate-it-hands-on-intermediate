@@ -166,6 +166,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 09-cloud/02-iam/iam_eval.py 09-cloud/02-iam/policies/app_policy_least.json
 ```
 

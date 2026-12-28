@@ -42,7 +42,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #74　「お昼になると、メニューの表示が遅い」"
+!!! case "Issue #75　「お昼になると、メニューの表示が遅い」"
 
     **森店長より：**
     11時半を過ぎると、スマホでメニューを開くのに何秒もかかります。お客さまに「固まってる？」と聞かれました。
@@ -167,6 +167,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/16-arch/01-cache
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 touch cache.py
 ```
 
@@ -208,7 +209,7 @@ python run_peak.py
 同じ`cache.py`が、本物のRedisでもそのまま動きます。Dockerで起動します。
 
 ```bash
-docker run -d --rm --name cafe-redis -p 6379:6379 redis:8
+docker run -d --rm --name cafe-redis -p 127.0.0.1:6379:6379 redis:8
 python -m pip install redis
 python run_peak.py --redis
 docker exec cafe-redis redis-cli TTL menu:v1
@@ -223,7 +224,7 @@ docker stop cafe-redis
 30
 ```
 
-本物のRedisは本当の時計で期限を数えます。そのため、TTLだけのやり方では、値段を変えた後の200回すべてが古い値段になりました。無効化がないと、期限が切れるまで古いままです。最後の`30`は、残りの期限（秒）です。`--rm`を付けたので、止めるとコンテナは消えます。
+本物のRedisは本当の時計で期限を数えます。そのため、TTLだけのやり方では、値段を変えた後の200回すべてが古い値段になりました。無効化がないと、期限が切れるまで古いままです。最後の`30`は、残りの期限（秒）です。`--rm`を付けたので、止めるとコンテナは消えます。`-p 127.0.0.1:6379:6379`は、自分のパソコンの中からだけつなげる指定です。練習のRedisにはパスワードがないので、同じネットワークのほかの機械からは見えないようにしています。
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace

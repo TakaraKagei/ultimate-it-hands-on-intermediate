@@ -162,6 +162,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/17-cap/app
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 mkdir -p .github/workflows
 touch requirements.txt requirements-dev.txt .dockerignore Dockerfile compose.yaml .github/workflows/ci.yml README.md
 ```
@@ -279,6 +280,7 @@ README.md を読んで、初めての人がこの手順だけで起動とテス�
 | 状況 | 確認すること |
 |---|---|
 | `unable to open database file` | `/data`を`app`ユーザーのものにしたか（`chown app /data`）。ボリュームを`/data`につないだか |
+| `port is already allocated`（8000番が使われている） | 02・03で起動した`uvicorn`が、別のターミナルで動いたままでないか。Ctrl+Cで止める |
 | ブラウザでつながらない | `--host 0.0.0.0`で起動したか。`ports`が`"8000:8000"`か |
 | いつまでも`(health: starting)` | `docker compose logs app`でエラーを見る。ヘルスチェックのURLが`http://localhost:8000/`か |
 | CIでテストが`ModuleNotFoundError` | `requirements-dev.txt`を入れたか。リポジトリのいちばん上で`pytest`を実行しているか |

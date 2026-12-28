@@ -154,6 +154,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/17-cap/app
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 mkdir -p static tests
 touch static/index.html static/view.js static/app.js tests/test_api.py
 ```

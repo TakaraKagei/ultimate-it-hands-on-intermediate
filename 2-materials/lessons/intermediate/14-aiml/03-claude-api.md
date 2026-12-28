@@ -48,7 +48,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #58　「お問い合わせの仕分けを手伝ってほしい」"
+!!! case "Issue #59　「お問い合わせの仕分けを手伝ってほしい」"
 
     **北村さんより：**
     Webのお問い合わせフォームに、1日30件くらい届きます。毎朝、私が読んで「予約」「商品」「苦情」「その他」に分け、担当に回しています。苦情は店長にすぐ伝えたいのに、ほかに埋もれて遅れることがあります。
@@ -221,6 +221,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 14-aiml/03-claude-api/classify.py
 ```
 

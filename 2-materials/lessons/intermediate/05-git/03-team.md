@@ -78,19 +78,21 @@ flowchart LR
 
 ### ブランチ保護
 
-GitHubのリポジトリの「Settings」→「Branches」（または「Rules」）で、`main`に**ブランチ保護**のルールを付けます。よく使う設定は次のとおりです。
+GitHubのリポジトリで、`main`に**ブランチ保護**のルールを付けます。画面は、「Settings」→ 左の「Branches」→「Add classic branch protection rule」です。「Branch name pattern」に`main`と書き、守りたい項目に印を付けて「Create」を押します。よく使う設定は次のとおりです。
 
-| 設定 | 守れること |
-|---|---|
-| PRを必須にする（直接pushを禁止） | `main`に、レビューを通らない変更が入らない |
-| 承認の数（例：1人以上） | 少なくとも1人が確かめる |
-| ステータスチェック（CI）の合格を必須にする | テストが落ちた変更が入らない |
-| 強制push・ブランチの削除を禁止 | `main`の履歴が書きかわらない |
-| コードオーナーのレビューを必須にする | 担当者が必ず見る |
+| 設定 | 画面の項目の名前 | 守れること |
+|---|---|---|
+| PRを必須にする（直接pushを禁止） | Require a pull request before merging | `main`に、レビューを通らない変更が入らない |
+| 承認の数（例：1人以上） | Require approvals | 少なくとも1人が確かめる |
+| ステータスチェック（CI）の合格を必須にする | Require status checks to pass before merging | テストが落ちた変更が入らない |
+| コードオーナーのレビューを必須にする | Require review from Code Owners | 担当者が必ず見る |
+| 強制push・ブランチの削除を禁止 | Allow force pushes・Allow deletions（印を付けない） | `main`の履歴が書きかわらない |
 
-!!! warning "未検証"
+同じことは、新しい仕組みの**ルールセット**（「Settings」→「Rules」→「Rulesets」→「New ruleset」→「New branch ruleset」）でもできます。GitHubの公式資料は、こちらを勧めています。
 
-    設定画面の名前や場所は、GitHubの更新で変わることがあります。この教材の制作時には、実際のリポジトリで設定して確かめていません。公式資料「About protected branches」で、最新の画面を確かめてください。
+!!! warning "画面の確かめ方"
+
+    上の画面の名前は、2026年12月に公式資料「Managing a branch protection rule」「Creating rulesets for a repository」で確かめたものです。実際のリポジトリでの設定は、制作時には試していません。画面の名前や場所はGitHubの更新で変わるので、公式資料で最新の画面を確かめてください。
 
 ### CODEOWNERS
 
@@ -166,6 +168,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 05-git/03-team
 touch 05-git/03-team/commit_msg.py 05-git/03-team/CODEOWNERS
 ```

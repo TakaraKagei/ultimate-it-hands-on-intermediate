@@ -147,6 +147,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/07-db/03-transaction
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python rush.py booking_naive
 ```
 

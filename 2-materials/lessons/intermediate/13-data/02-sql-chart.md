@@ -187,6 +187,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 13-data/02-sql-chart/trend.py
 ```
 

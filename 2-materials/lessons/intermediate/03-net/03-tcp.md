@@ -197,6 +197,7 @@ flowchart LR
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 03-net/03-tcp/tcp_tools.py
 ```
 
@@ -256,7 +257,7 @@ python show_captures.py
 
 ロードバランサーとサーバーの間の接続は、ロードバランサー（client側）がFINで、ていねいに閉じていました。お客さまのアプリとの間だけが、RSTで切られています。
 
-手元でも「切れる」を起こせます。ターミナルを3つ開き、それぞれで動かします。
+手元でも「切れる」を起こせます。ターミナルを3つ開き、どれも`cd ~/ultimate-it-hands-on-intermediate/1-workspace/03-net/03-tcp`で移ってから、上から順に1つずつ動かします。
 
 ```bash
 python server.py

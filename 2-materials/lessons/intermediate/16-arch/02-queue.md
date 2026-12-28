@@ -150,6 +150,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/16-arch/02-queue
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 touch worker.py
 ```
 

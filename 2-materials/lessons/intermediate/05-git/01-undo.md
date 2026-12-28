@@ -216,6 +216,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 05-git/01-undo
 touch 05-git/01-undo/undo.py
 ```

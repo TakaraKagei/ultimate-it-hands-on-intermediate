@@ -39,7 +39,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #52　「明日のお客さまの数を、知りたい」"
+!!! case "Issue #51　「明日のお客さまの数を、知りたい」"
 
     **森店長より：**
     パンやケーキの仕込みの量を、毎日なんとなく決めています。明日のお客さまが何人くらいか分かれば、作りすぎや売り切れが減らせると思います。
@@ -177,6 +177,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 14-aiml/01-knn/knn.py
 ```
 

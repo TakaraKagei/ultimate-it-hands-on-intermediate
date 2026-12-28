@@ -153,7 +153,7 @@ docker exec cafe-db psql -U postgres -c "CREATE TABLE memo (t text); INSERT INTO
 起動した直後は、`psql`が「接続できません」となることがあります。数秒待ってから、もう一度実行しましょう。予約のメモを入れたら、コンテナを消して、作り直します。
 
 ```bash
-docker rm -f cafe-db
+docker rm -fv cafe-db
 docker run -d --name cafe-db -e POSTGRES_PASSWORD=practice postgres:18
 docker exec cafe-db psql -U postgres -c "SELECT * FROM memo;"
 ```
@@ -164,12 +164,12 @@ LINE 1: SELECT * FROM memo;
                       ^
 ```
 
-山田さんと同じことが起きました。`docker volume ls`を実行すると、長い番号のボリュームが見えます。postgresのイメージは、データの場所に名前のないボリュームを自動で作りますが、作り直したコンテナは、**別の**新しいボリュームを使うので、前のデータは見えません。
+山田さんと同じことが起きました。`docker volume ls`を実行すると、長い番号のボリュームが見えます。postgresのイメージは、データの場所に名前のないボリュームを自動で作りますが、作り直したコンテナは、**別の**新しいボリュームを使うので、前のデータは見えません。`docker rm`の`-v`は、コンテナが自動で作った名前のないボリュームも一緒に消す指定です（名前付きボリュームは消えません）。練習で溜まらないように付けています。
 
 ### 2. 名前付きボリュームなら、データが残る
 
 ```bash
-docker rm -f cafe-db
+docker rm -fv cafe-db
 docker volume create cafe-data
 docker run -d --name cafe-db -e POSTGRES_PASSWORD=practice -v cafe-data:/var/lib/postgresql postgres:18
 docker exec cafe-db psql -U postgres -c "CREATE TABLE memo (t text); INSERT INTO memo VALUES ('2/14 18:30 佐藤さま 4名');"
@@ -235,6 +235,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 08-virt/01-volume-network/up.sh 08-virt/01-volume-network/down.sh
 chmod +x 08-virt/01-volume-network/up.sh 08-virt/01-volume-network/down.sh
 ```

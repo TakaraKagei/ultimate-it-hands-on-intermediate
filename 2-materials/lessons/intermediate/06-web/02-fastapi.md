@@ -171,6 +171,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 06-web/02-fastapi
 touch 06-web/02-fastapi/app.py
 ```

@@ -204,6 +204,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 05-git/02-rebase
 touch 05-git/02-rebase/branch_status.py
 ```

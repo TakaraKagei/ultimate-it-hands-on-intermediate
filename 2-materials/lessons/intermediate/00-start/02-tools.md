@@ -117,6 +117,15 @@ cd 1-workspace
 python check.py
 ```
 
+!!! info "作業を始めるたびに"
+
+    仮想環境は、ターミナルを開くたびに有効にし直します。各レッスンの最初のコマンドにも、有効にする行（`source …/.venv/bin/activate`）を入れています。
+
+    ```bash
+    cd ~/ultimate-it-hands-on-intermediate/1-workspace
+    source ../.venv/bin/activate
+    ```
+
 ### 3. Docker Composeを確かめる
 
 ```bash

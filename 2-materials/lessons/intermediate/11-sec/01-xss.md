@@ -150,6 +150,7 @@ MDNにも書かれているとおり、CSPは、エスケープの**代わりに
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/11-sec/01-xss
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python board_naive.py
 ```
 

@@ -134,6 +134,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/04-prog/04-package
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python original/cafe_app.py
 ```
 

@@ -45,7 +45,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #45　「3店舗の売上を、まとめて見たい」"
+!!! case "Issue #44　「3店舗の売上を、まとめて見たい」"
 
     **森店長より：**
     3店舗の2週間分の売上を、レジから出してもらいました。店ごとに、日ごとの売上と、よく売れている商品を比べたいです。
@@ -176,6 +176,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 13-data/01-pandas/clean_sales.py
 ```
 

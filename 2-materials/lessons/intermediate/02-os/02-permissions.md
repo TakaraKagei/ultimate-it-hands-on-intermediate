@@ -143,6 +143,16 @@ x
 
 自分は`staff`グループに入っていて、グループには`rwx`があります。それでも、所有者の自分には`r--`しか当てはまらないので、書けませんでした（最後の`x`は、`tee`が画面に出した分です）。Linuxの説明書（path_resolution(7)）にも、所有者のときは1つ目の3ビットを使う、と書かれています。
 
+!!! tip "自分でも試すとき"
+
+    上の3つは、作業用のフォルダを作ってから試します。`staff`は、macOSでふつうのユーザーが入っているグループです。Linuxでは、`id -gn`で表示される自分のグループ名に置きかえます。終わったら、権限を戻してから消します。
+
+    ```bash
+    mkdir -p ~/permtest && cd ~/permtest
+    # （ここで上のコマンドを試す）
+    cd ~ && chmod -R u+rwx ~/permtest && rm -r ~/permtest
+    ```
+
 !!! info "現場では"
 
     - 人ごとに権限を付けるのではなく、**役割ごとにグループを作り**、人をグループに入れます。人が入れ替わっても、グループの出入りだけで済みます
@@ -184,6 +194,7 @@ flowchart LR
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 02-os/02-permissions/perm.py
 cp 02-os/02-permissions/shared.json 02-os/02-permissions/shared_fixed.json
 ```

@@ -157,6 +157,7 @@ flowchart LR
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/10-devops/03-terraform-state/infra
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 terraform init
 terraform apply
 terraform state list

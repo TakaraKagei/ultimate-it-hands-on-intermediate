@@ -42,7 +42,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #91　予約システムに、ログインを付ける"
+!!! case "Issue #89　予約システムに、ログインを付ける"
 
     **佐倉さんより：**
     お客さまが自分の予約を見たり取り消したりできるように、ログインを付けます。店員さんと店長さんも、同じ仕組みでログインします。
@@ -152,6 +152,7 @@ OWASP Top 10:2025のA01（アクセス制御の不備）には、「他人のID�
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/11-sec/03-auth
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python crack_demo.py
 ```
 

@@ -142,6 +142,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/08-virt/03-small-image
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 echo "POSTGRES_PASSWORD=practice" > .env
 docker build -f Dockerfile.fat -t cafe-api:fat .
 ```

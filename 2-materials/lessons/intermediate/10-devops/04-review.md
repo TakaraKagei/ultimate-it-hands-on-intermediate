@@ -156,6 +156,7 @@ actionlintを入れている人は、直す前と後で試してみます。
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/10-devops/04-review
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 actionlint ci.yml
 ```
 

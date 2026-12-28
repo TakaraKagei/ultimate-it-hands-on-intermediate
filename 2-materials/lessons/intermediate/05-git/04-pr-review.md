@@ -130,6 +130,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/05-git/04-pr-review/pr
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python -m pytest
 ```
 

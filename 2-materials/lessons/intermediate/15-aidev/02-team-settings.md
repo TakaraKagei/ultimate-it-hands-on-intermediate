@@ -163,6 +163,7 @@ flowchart LR
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/15-aidev/02-team-settings/project
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 mkdir -p .claude/rules
 touch .claude/rules/api.md .claude/rules/tests.md .claude/settings.json
 ```

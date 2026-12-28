@@ -150,6 +150,7 @@ RDSには、データベースに公開のIPアドレスを付けるかどうか
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/09-cloud/03-webapp
+source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
 python review_arch.py yamada_arch.json
 ```
 

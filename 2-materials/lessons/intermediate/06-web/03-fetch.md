@@ -176,6 +176,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 mkdir -p 06-web/03-fetch/static
 touch 06-web/03-fetch/static/index.html 06-web/03-fetch/static/view.js 06-web/03-fetch/static/app.js
 ```

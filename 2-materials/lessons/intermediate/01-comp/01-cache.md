@@ -39,7 +39,7 @@ sources:
 
 ## 案件の場面
 
-!!! case "Issue #12　「予約の画面のメニューの一覧が遅い」"
+!!! case "Issue #11　「予約の画面のメニューの一覧が遅い」"
 
     **森店長より：**
     予約の画面で、メニューの一覧が出るまで、少し待たされます。お昼の混む時間は、もっと遅いです。
@@ -113,7 +113,7 @@ flowchart TD
 
 !!! info "現場では"
 
-    キャッシュは、いろいろな場所で使われます。ブラウザ（HTTPのキャッシュ）、CDN、アプリの中、Redisなどのキャッシュ専用のサーバー（08章でも使いました）。どこにキャッシュがあるかを知らないと、「直したのに、画面が変わらない」という問い合わせの原因が分かりません。
+    キャッシュは、いろいろな場所で使われます。ブラウザ（HTTPのキャッシュ）、CDN、アプリの中、Redisなどのキャッシュ専用のサーバー（08章・16章で使います）。どこにキャッシュがあるかを知らないと、「直したのに、画面が変わらない」という問い合わせの原因が分かりません。
 
 ### 覚えておく言葉
 
@@ -152,6 +152,7 @@ flowchart TD
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
+source ../.venv/bin/activate
 touch 01-comp/01-cache/ttl_cache.py
 ```
 
@@ -241,6 +242,11 @@ I01-COMP-001-Q2
 ## 片付け
 
 `measure.py`が作った`menu.json`と`cafe.db`は、消してかまいません。
+
+```bash
+cd ~/ultimate-it-hands-on-intermediate/1-workspace
+rm 01-comp/01-cache/menu.json 01-comp/01-cache/cafe.db
+```
 
 !!! next "次のレベル"
 
