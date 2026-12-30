@@ -12,9 +12,9 @@
 
 | ID | レッスン | 必須/任意 | 目安 |
 |---|---|---|---|
-| `I01-DATA-001` | [pandasで整える](01-pandas.md) | 必須 | 110分 |
-| `I01-DATA-002` | [SQLで集計してグラフにする](02-sql-chart.md) | 必須 | 80分 |
-| `I01-DATA-003` | [パイプラインを自動で動かす](03-pipeline.md) | 必須 | 80分 |
+| `I01-DATA-001` | [pandasで整える](01-pandas.md) | 必須 | 130分 |
+| `I01-DATA-002` | [SQLで集計してグラフにする](02-sql-chart.md) | 必須 | 90分 |
+| `I01-DATA-003` | [パイプラインを自動で動かす](03-pipeline.md) | 必須 | 95分 |
 
 ```mermaid
 flowchart LR

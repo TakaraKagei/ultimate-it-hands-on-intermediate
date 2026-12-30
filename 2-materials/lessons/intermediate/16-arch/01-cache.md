@@ -4,7 +4,7 @@ title: キャッシュで速くする
 level: 中級
 area: システム設計
 required: true
-time_min: 100
+time_min: 105
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -222,6 +222,53 @@ flowchart TD
   U1 --> U2["② store.delete"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**どんなエラーも受け止める**：`except Exception as e:`は、ほとんどすべての種類のエラーを受け止め、`e`にそのエラーを入れます。キャッシュが止まっていても、データベースから答え続けるために使います。
+
+```pycon
+>>> class CacheDown(Exception):
+...     pass
+...
+>>> def read_cache():
+...     raise CacheDown("つながりません")
+...
+>>> try:
+...     read_cache()
+... except Exception as e:
+...     print("受け止めた：", type(e).__name__, e)
+...
+受け止めた： CacheDown つながりません
+```
+
+**警告のログ**：`logging.getLogger(__name__)`の`__name__`には、そのファイル（モジュール）の名前が入ります。`log.warning("…（%s）", e)`は、`%s`のところに`e`を入れて、警告のログを出します。ここでは、試すために`logging.basicConfig`で、画面へ出しています。
+
+```pycon
+>>> import logging
+>>> logging.basicConfig(format="%(levelname)s %(message)s")
+>>> log = logging.getLogger("cache")
+>>> log.warning("キャッシュを読めません（%s）。データベースから読みます", CacheDown("つながりません"))
+WARNING キャッシュを読めません（つながりません）。データベースから読みます
+```
+
+**文字にして置き、読んで戻す**：Redisには文字しか置けないので、`json.dumps`で文字にして置き、`json.loads`で戻します。
+
+```pycon
+>>> import json
+>>> menu = [{"name": "ブレンド", "price": 480}]
+>>> text = json.dumps(menu, ensure_ascii=False)
+>>> text
+'[{"name": "ブレンド", "price": 480}]'
+>>> json.loads(text) == menu
+True
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `16-arch/01-cache/cache.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -240,6 +287,30 @@ touch cache.py
     - なければ`db.load_menu()`で読み、`store.set(MENU_KEY, json.dumps(menu), ex=TTL_SECONDS)`で置いて、返す
     - `store`の操作でエラーが起きたら、警告のログを出して、`db.load_menu()`の結果を返す
 4. 関数`update_price(store, db, item, price)`：まず`db.update_price(item, price)`でデータベースを変えます。その後で、`store.delete(MENU_KEY)`でキャッシュを消します。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="16-arch/01-cache/cache.py（ファイル全体の形）"
+"""メニューを Redis にキャッシュして、ピークの時間でも速く返す（キャッシュアサイド）。"""
+
+import json
+import logging
+
+MENU_KEY = "menu:v1"
+TTL_SECONDS = 30
+
+log = logging.getLogger(__name__)
+
+
+def get_menu(store, db):
+    """キャッシュにあればそれを返し、なければデータベースから読んで、TTL付きでキャッシュに置く。"""
+    ...  # 自分で書く
+
+
+def update_price(store, db, item, price):
+    """値段を変える。データベースを先に変えてから、キャッシュを消す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

@@ -4,7 +4,7 @@ title: 構造化ログと検索
 level: 中級
 area: 運用
 required: true
-time_min: 110
+time_min: 130
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -209,6 +209,131 @@ flowchart TD
   S --> A["失敗した注文の原因"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+このレッスンの設計には、新しいものがたくさん出てきます。1つずつ試します。
+
+**`logging`のしくみ**：ログは、次の3つが組になって書かれます。
+
+| もの | 役目 | 作り方・付け方 |
+|---|---|---|
+| ロガー（Logger） | ログを受け付ける窓口。名前で区別する | `logging.getLogger(名前)` |
+| ハンドラー（Handler） | どこに書くか（画面・ファイルなど） | `logging.StreamHandler(sys.stdout)`を作り、`ロガー.addHandler(ハンドラー)` |
+| フォーマッター（Formatter） | どんな形の文字にするか | `ハンドラー.setFormatter(フォーマッター)` |
+
+`ロガー.setLevel(logging.INFO)`で、INFOより軽いもの（DEBUG）は書かないようにします。`propagate = False`は、親のロガーにも同じログを渡さない設定です（2回書かれるのを防ぎます）。
+
+```pycon
+>>> import logging, sys
+>>> log = logging.getLogger("try")
+>>> handler = logging.StreamHandler(sys.stdout)
+>>> handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+>>> log.addHandler(handler)
+>>> log.setLevel(logging.INFO)
+>>> log.propagate = False
+>>> log.info("注文 %s を受け付けました", "A-1001")
+INFO try 注文 A-1001 を受け付けました
+>>> log.debug("これは書かれない")
+```
+
+**フォーマッターを自分で作る**：`logging.Formatter`を受けつぎ、`format(self, record)`を書きかえると、好きな形にできます。`record`（1件のログの記録）には、`levelname`（レベル）・`name`（ロガーの名前）などが入っています。`record.getMessage()`は、`%s`を埋めたメッセージです。`extra={…}`で渡した値は、`record`の属性になります。`vars(オブジェクト)`で、属性を辞書で見られます。
+
+```pycon
+>>> class Short(logging.Formatter):
+...     def format(self, record):
+...         return f"[{record.levelname}] {record.getMessage()} order={vars(record).get('order_id')}"
+...
+>>> handler.setFormatter(Short())
+>>> log.info("受付 %s", "OK", extra={"order_id": "A-1001"})
+[INFO] 受付 OK order=A-1001
+```
+
+設計の`_STANDARD`の行は、空の`logging.LogRecord(…)`を1つ作り、`vars`で、もともと持っている属性の名前を集めています。それ以外の属性が、`extra`で足したものです。
+
+**印を付けて、2回足さない**：オブジェクトには、`handler._jsonlog = True`のように、自分で属性を足せます。`getattr(オブジェクト, 名前, なかったときの値)`は、その属性を読みます（なければエラーにせず、3つめを返します）。
+
+```pycon
+>>> len(log.handlers)
+1
+>>> getattr(log.handlers[0], "_jsonlog", False)
+False
+>>> log.handlers[0]._jsonlog = True
+>>> any(getattr(h, "_jsonlog", False) for h in log.handlers)
+True
+```
+
+**辞書のキーと集合の重なり・足す**：`辞書.keys() & 集合`は、両方にあるキーです。`辞書.update(別の辞書)`は、別の辞書の中身を足します（同じキーは上書き）。
+
+```pycon
+>>> data = {"message": "ログイン", "password": "hunter2"}
+>>> data.keys() & {"password", "token"}
+{'password'}
+>>> data.update({"request_id": "abc"})
+>>> data
+{'message': 'ログイン', 'password': 'hunter2', 'request_id': 'abc'}
+```
+
+**`**fields`（名前つきの引数を、いくつでも受け取る）**：`def bind(**fields):`の`**fields`は、`名前=値`の引数を、いくつでも辞書にまとめて受け取ります。
+
+```pycon
+>>> def bind(**fields):
+...     return fields
+...
+>>> bind(request_id="abc", user="u1")
+{'request_id': 'abc', 'user': 'u1'}
+```
+
+**`with`で使える関数を作る**：`@contextmanager`を付けた関数の中で`yield`と書くと、`with`の中身は、その`yield`のところで動きます。`yield`の前が「入るとき」、`finally:`の中が「出るとき（エラーでも必ず）」です。
+
+```pycon
+>>> from contextlib import contextmanager
+>>> @contextmanager
+... def scene(name):
+...     print("入る：", name)
+...     try:
+...         yield
+...     finally:
+...         print("出る：", name)
+...
+>>> with scene("注文"):
+...     print("中身")
+...
+入る： 注文
+中身
+出る： 注文
+```
+
+**`ContextVar`（今の処理だけの値）**：`contextvars.ContextVar(名前, default=…)`は、「今の処理の流れ」だけで見える値の入れ物です。`set`は値を入れて、元に戻すための札（token）を返します。`reset(札)`で、入れる前に戻ります。
+
+```pycon
+>>> import contextvars
+>>> ctx = contextvars.ContextVar("log_context", default={})
+>>> ctx.get()
+{}
+>>> token = ctx.set({**ctx.get(), "request_id": "abc"})
+>>> ctx.get()
+{'request_id': 'abc'}
+>>> ctx.reset(token)
+>>> ctx.get()
+{}
+```
+
+`bind`は、この`set`と`reset`を、`with`の入るときと出るときに行う関数です。
+
+**時刻をISO 8601の形にする**：`datetime.fromtimestamp(秒, timezone.utc)`は、1970年からの秒を、UTCの日時にします。`isoformat(timespec="milliseconds")`で、ミリ秒までの決まった形の文字にします。
+
+```pycon
+>>> from datetime import datetime, timezone
+>>> datetime.fromtimestamp(1800000000.5, timezone.utc).isoformat(timespec="milliseconds")
+'2027-01-15T08:00:00.500+00:00'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `12-ops/01-logs/jsonlog.py`
@@ -242,6 +367,41 @@ touch 12-ops/01-logs/jsonlog.py 12-ops/01-logs/search_logs.py
     | `get_logger(name, stream=None)` | `logging.getLogger(name)`に、`JsonFormatter`を付けた`StreamHandler`（`stream`か標準出力）を足して返す。**同じ名前で何度呼んでも、ハンドラーは1つ**。レベルは`INFO`、`propagate = False` |
     | `bind(**fields)`（`@contextmanager`） | `_context`に、今の値と`fields`を合わせたものを`set`し、`with`を出るときに`reset`で元に戻す |
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="12-ops/01-logs/jsonlog.py（ファイル全体の形）"
+"""1行に1つの JSON で、ログを書く（構造化ログ）。"""
+
+import contextvars
+import json
+import logging
+import sys
+from contextlib import contextmanager
+from datetime import datetime, timezone
+
+_context: contextvars.ContextVar[dict] = contextvars.ContextVar("log_context", default={})
+
+# logging.LogRecord がもともと持っている属性（extra で足したものと見分けるため）
+_STANDARD = set(vars(logging.LogRecord("", 0, "", 0, "", None, None))) | {"message", "asctime", "taskName"}
+SECRET_KEYS = {"password", "token", "card_number", "authorization"}
+
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record: logging.LogRecord) -> str:
+        ...  # 自分で書く
+
+
+def get_logger(name: str, stream=None) -> logging.Logger:
+    """JSON で書くロガーを返す。同じ名前で何度呼んでも、ハンドラーは1つだけ。"""
+    ...  # 自分で書く
+
+
+@contextmanager
+def bind(**fields):
+    """この with の中で書くログすべてに、fields を足す。"""
+    ...  # 自分で書く
+```
+
 **書き方のヒント**
 
 - `vars(record)`で、その記録の属性を辞書で見られる。`extra={"order_id": …}`で渡した値も、ここに入る
@@ -267,6 +427,53 @@ touch 12-ops/01-logs/jsonlog.py 12-ops/01-logs/search_logs.py
     - 引数がない：レベルごとの数
     - `キー=値`：条件に合う行
     - `--trace 注文番号`：そのリクエストのログ（`traceback`があれば、その最後の1行も）
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="12-ops/01-logs/search_logs.py（ファイル全体の形）"
+"""JSON のログを読んで、検索・集計する。"""
+
+import json
+import sys
+from collections import Counter
+from pathlib import Path
+
+
+def read_logs(text: str) -> list[dict]:
+    """1行ずつ JSON として読む。読めない行は {"level": "UNPARSED", "raw": 行} にする。"""
+    ...  # 自分で書く
+
+
+def where(records: list[dict], **conditions) -> list[dict]:
+    """すべての条件（キー=値）に合うものを返す。値は文字にして比べる。"""
+    ...  # 自分で書く
+
+
+def count_by(records: list[dict], key: str) -> dict:
+    """key の値ごとの数を、多い順の辞書で返す（key がないものは数えない）。"""
+    ...  # 自分で書く
+
+
+def trace(records: list[dict], order_id: str) -> list[dict]:
+    """order_id を含むログの request_id を探し、その request_id のログを全部、書かれた順に返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    records = read_logs(Path(sys.argv[1]).read_text(encoding="utf-8"))
+    args = sys.argv[2:]
+    if not args:
+        print(count_by(records, "level"))
+    elif args[0] == "--trace":
+        for r in trace(records, args[1]):
+            print(r["level"], r["message"], {k: v for k, v in r.items() if k not in ("time", "level", "message", "traceback")})
+            if "traceback" in r:
+                print(r["traceback"].splitlines()[-1])
+    else:
+        conditions = dict(a.split("=", 1) for a in args)
+        for r in where(records, **conditions):
+            print(json.dumps(r, ensure_ascii=False))
+```
 
 **書き方のヒント**
 

@@ -4,7 +4,7 @@ title: FastAPIでAPIを作る
 level: 中級
 area: Web
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -174,6 +174,72 @@ flowchart TD
   I --> R["201 で予約を返す"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**Pydanticのモデル**：`BaseModel`を受けつぐクラスに、欄と型を書くと、受け取ったデータを、その型に変換して確かめてくれます。`Field(ge=1, le=8)`は「1以上8以下」、`Field(min_length=1, max_length=50)`は「1〜50文字」という決まりです。
+
+```pycon
+>>> from datetime import date
+>>> from pydantic import BaseModel, Field
+>>> class Order(BaseModel):
+...     name: str = Field(min_length=1, max_length=50)
+...     day: date
+...     party: int = Field(ge=1, le=8)
+...
+>>> o = Order(name="佐藤", day="2027-01-15", party="4")
+>>> o
+Order(name='佐藤', day=datetime.date(2027, 1, 15), party=4)
+>>> o.day
+datetime.date(2027, 1, 15)
+>>> o.model_dump()
+{'name': '佐藤', 'day': datetime.date(2027, 1, 15), 'party': 4}
+```
+
+文字の`"2027-01-15"`と`"4"`が、`date`と`int`に変換されました。`model_dump()`は、中身を辞書にします。決まりに合わないと、`ValidationError`が出ます（FastAPIは、これを422の答えにします）。
+
+```pycon
+>>> try:
+...     Order(name="", day="2027-01-15", party=9)
+... except Exception as e:
+...     print(type(e).__name__, e.error_count(), "件")
+...
+ValidationError 2 件
+```
+
+**クラスを受けつぐ**：`class 子(親):`と書くと、親のクラスの欄やメソッドを、そのまま受けつぎます（**継承**。初級04章08）。設計の`Reservation(ReservationIn)`は、`ReservationIn`の欄に`id`を足したものです。`**辞書`は、辞書を「キー=値」の引数に広げます（初級06章03）。
+
+```pycon
+>>> class Saved(Order):
+...     id: int
+...
+>>> Saved(id=1, **o.model_dump())
+Saved(name='佐藤', day=datetime.date(2027, 1, 15), party=4, id=1)
+```
+
+**`global`**：関数の中で、関数の外の変数に`=`で入れ直すには、先に`global 名前`と書きます。書かないと、関数の中だけの変数として扱われ、エラーになります。
+
+```pycon
+>>> next_id = 1
+>>> def take():
+...     global next_id
+...     n = next_id
+...     next_id += 1
+...     return n
+...
+>>> take()
+1
+>>> take()
+2
+>>> next_id
+3
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `06-web/02-fastapi/app.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -220,6 +286,59 @@ touch 06-web/02-fastapi/app.py
     | `create_reservation(data)` | POST `/reservations`（201） | 同じ名前・日・時刻の予約があれば409。なければ番号を付けて保存し、返す |
     | `get_reservation(reservation_id)` | GET `/reservations/{reservation_id}` | 番号の予約を返す。なければ404 |
     | `delete_reservation(reservation_id)` | DELETE `/reservations/{reservation_id}`（204） | 番号の予約を消す。なければ404 |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="06-web/02-fastapi/app.py（ファイル全体の形）"
+"""こもれび珈琲の予約API（FastAPI）。"""
+
+from datetime import date, time
+
+from fastapi import FastAPI, HTTPException, status
+from pydantic import BaseModel, Field
+
+app = FastAPI(title="こもれび珈琲 予約API")
+
+
+class ReservationIn(BaseModel):
+    """予約を作るときに受け取るデータ。"""
+
+    ...  # 自分で書く
+
+
+class Reservation(ReservationIn):
+    """保存した予約（番号付き）。"""
+
+    ...  # 自分で書く
+
+
+reservations: dict[int, Reservation] = {}
+next_id = 1
+
+
+@app.get("/reservations")
+def list_reservations() -> list[Reservation]:
+    """予約の一覧を、番号の順に返す。"""
+    ...  # 自分で書く
+
+
+@app.post("/reservations", status_code=status.HTTP_201_CREATED)
+def create_reservation(data: ReservationIn) -> Reservation:
+    """予約を作り、番号を付けて返す。同じ日・同じ時刻・同じ名前の予約があれば 409。"""
+    ...  # 自分で書く
+
+
+@app.get("/reservations/{reservation_id}")
+def get_reservation(reservation_id: int) -> Reservation:
+    """番号の予約を返す。なければ 404。"""
+    ...  # 自分で書く
+
+
+@app.delete("/reservations/{reservation_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_reservation(reservation_id: int) -> None:
+    """番号の予約を取り消す。なければ 404。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

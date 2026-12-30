@@ -21,7 +21,12 @@ def fit_scaler(xs):
     """列ごとの平均と標準偏差（母標準偏差）を求める。標準偏差が 0 の列は 1 にする。"""
     n = len(xs)
     means = [sum(col) / n for col in zip(*xs)]
-    stds = [math.sqrt(sum((v - m) ** 2 for v in col) / n) or 1.0 for col, m in zip(zip(*xs), means)]
+    stds = []
+    for col, m in zip(zip(*xs), means):
+        std = math.sqrt(sum((v - m) ** 2 for v in col) / n)
+        if std == 0:
+            std = 1.0
+        stds.append(std)
     return means, stds
 
 

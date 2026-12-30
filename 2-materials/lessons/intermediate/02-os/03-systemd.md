@@ -4,7 +4,7 @@ title: サービスとログの管理
 level: 中級
 area: OSとLinux
 required: true
-time_min: 80
+time_min: 95
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -231,6 +231,83 @@ flowchart TD
   P --> S["show_journal.py<br>何回落ちて、何回起動し直したか"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**正規表現**：「こういう形の文字」を表す書き方です。`re.compile(パターン)`で、何度も使えるように準備します。`\S+`は「空白でない文字が1つ以上」、`\d+`は「数字が1つ以上」、`.*`は「何でも0文字以上」、`^`と`$`は行の始まりと終わりです。文字列の前の`r`は、`\`をそのまま書くための印です。
+
+```pycon
+>>> import re
+>>> P = re.compile(r"^(\S+) (\d+)$")
+>>> m = P.match("cafe 42")
+>>> m
+<re.Match object; span=(0, 7), match='cafe 42'>
+>>> m.group(1)
+'cafe'
+>>> m.group(2)
+'42'
+>>> print(P.match("cafe abc"))
+None
+```
+
+`match`は、形が合えば結果のオブジェクトを、合わなければ`None`を返します。`(...)`で囲んだところを**グループ**と呼び、`group(番号)`で取り出せます。
+
+**名前つきのグループ**：`(?P<名前>...)`と書くと、グループに名前を付けられます。`groupdict()`で、名前 → 中身の辞書になります。`m["名前"]`でも取り出せます。
+
+```pycon
+>>> P = re.compile(r"^(?P<who>\S+)(?:\[(?P<pid>\d+)\])?: (?P<msg>.*)$")
+>>> P.match("systemd[1]: Started api.").groupdict()
+{'who': 'systemd[1]', 'pid': None, 'msg': 'Started api.'}
+>>> P.match("python3: ERROR db").groupdict()
+{'who': 'python3', 'pid': None, 'msg': 'ERROR db'}
+>>> m = P.match("systemd[1]: Started api.")
+>>> m["msg"]
+'Started api.'
+```
+
+`(?:...)`は、名前を付けないでまとめるだけのかっこです。後ろの`?`は「なくてもよい」という意味なので、`[1]`がない行も合います。`\[`は、`[`という文字そのものです。
+
+ところが、1つめの結果は`who`が`systemd[1]`になり、`pid`が`None`です。`\S+`は「空白でない文字」をできるだけ長く取るので、`[1]`まで食べてしまいました。`[^\[\s:]+`（`[`・空白・`:`のどれでもない文字が1つ以上）に変えると、`[`の手前で止まります。`[^...]`は「この中のどれでもない文字」という意味です。
+
+```pycon
+>>> P = re.compile(r"^(?P<who>[^\[\s:]+)(?:\[(?P<pid>\d+)\])?: (?P<msg>.*)$")
+>>> P.match("systemd[1]: Started api.").groupdict()
+{'who': 'systemd', 'pid': '1', 'msg': 'Started api.'}
+>>> P.match("python3: ERROR db").groupdict()
+{'who': 'python3', 'pid': None, 'msg': 'ERROR db'}
+```
+
+このように、正規表現は、本物の行で試して、思ったとおりに分かれるかを確かめながら作ります。
+
+**`search`**：`match`は先頭から合うかを見ますが、`search`は文字の途中でも探します。
+
+```pycon
+>>> EXITED = re.compile(r"status=(?P<status>\S+)$")
+>>> print(EXITED.match("Main process exited, code=exited, status=1/FAILURE"))
+None
+>>> EXITED.search("Main process exited, code=exited, status=1/FAILURE")["status"]
+'1/FAILURE'
+```
+
+**型ヒントの`| None`**：設計の`parse_line`は、辞書か`None`を返します。型ヒントでは、`-> dict | None`と`|`でつないで「どちらか」を表します。
+
+```pycon
+>>> def first_word(line: str) -> str | None:
+...     if not line:
+...         return None
+...     return line.split()[0]
+...
+>>> first_word("Started api")
+'Started'
+>>> print(first_word(""))
+None
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `02-os/03-systemd/komorebi-api.service`と`journal_report.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -276,6 +353,26 @@ touch 02-os/03-systemd/journal_report.py
     | `gave_up` | `Start request repeated too quickly.`があれば`True` |
     | `last_state` | 最後に起きたことで決める。起動で`"running"`、異常終了かあきらめで`"failed"`、`Stopped`と空白で始まる行で`"stopped"`、何もなければ`"unknown"` |
     | `app_errors` | `systemd`以外が出した、`ERROR`と空白で始まる行の、その後ろの文ごとの数（多い順） |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="02-os/03-systemd/journal_report.py（ファイル全体の形）"
+"""journalctl -o short-iso の出力を読んで、サービスの様子をまとめる。"""
+
+import re
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+def parse_line(line: str) -> dict | None:
+    """1行を {time, host, source, pid, message} にする。形が違う行は None。"""
+    ...  # 自分で書く
+
+
+def summarize(lines: list[str]) -> dict:
+    """起動・異常終了・自動の起動し直し・アプリのエラーを数える。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

@@ -4,7 +4,7 @@ title: pandasで整える
 level: 中級
 area: データ
 required: true
-time_min: 110
+time_min: 130
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -231,6 +231,118 @@ flowchart TD
   C --> R["item_ranking"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+pandasの表（**DataFrame**）と列（**Series**）の使い方を、小さな表で1つずつ試します。
+
+**表を作る・CSVを読む**：`pd.DataFrame({列名: 値のリスト, …})`で表を作れます。`pd.read_csv`は、ファイルの代わりに`io.StringIO(文字)`も読めます。`dtype=str`にすると、全部の列を文字のまま読みます。
+
+```pycon
+>>> import io
+>>> import pandas as pd
+>>> raw = pd.read_csv(io.StringIO("日付,商品,金額\n2027/03/01,ブレンド,\"1,100\"\n2027/03/02,ラテ,550\n"), dtype=str)
+>>> raw
+           日付    商品     金額
+0  2027/03/01  ブレンド  1,100
+1  2027/03/02    ラテ    550
+>>> raw["金額"]
+0    1,100
+1      550
+Name: 金額, dtype: str
+```
+
+**列を直す**：列の`.str.replace(",", "", regex=False)`は、どの行の文字も置きかえます。`.astype(int)`は型を変えます。`pd.to_datetime(列, format="%Y/%m/%d")`は、その形の文字を日付にします。
+
+```pycon
+>>> raw["金額"].str.replace(",", "", regex=False).astype(int)
+0    1100
+1     550
+Name: 金額, dtype: int64
+>>> pd.to_datetime(raw["日付"], format="%Y/%m/%d")
+0   2027-03-01
+1   2027-03-02
+Name: 日付, dtype: datetime64[us]
+>>> " ラテ ".strip()
+'ラテ'
+>>> pd.Series([" ラテ ", "ブレンド"]).str.strip()
+0      ラテ
+1    ブレンド
+dtype: str
+```
+
+**新しい表に組み立てる・列を足す**：`pd.DataFrame({列名: Series, …})`で、直した列から新しい表を作れます。`assign(列名=値)`は、列を足した表を返します。`表[列名のリスト]`で、列を選んで並べかえます。
+
+```pycon
+>>> df = pd.DataFrame({"date": pd.to_datetime(raw["日付"], format="%Y/%m/%d"), "item": raw["商品"], "amount": raw["金額"].str.replace(",", "", regex=False).astype(int)})
+>>> df.assign(store="三条")[["store", "date", "item", "amount"]]
+  store       date  item  amount
+0    三条 2027-03-01  ブレンド    1100
+1    三条 2027-03-02    ラテ     550
+```
+
+**重なりを消す・結合する・空を見つける**：`drop_duplicates(subset=列)`は、その列が同じ行の2つめ以降を消します。`merge(別の表, on=列, how="left")`は、その列で別の表とつなぎます（SQLの`LEFT JOIN`と同じ）。つなぐ相手がない行は、空（`NaN`や`<NA>`）になります。`isna()`で空かどうか、`.any()`で1つでもあるかが分かります。
+
+```pycon
+>>> sales = pd.DataFrame({"receipt_no": ["r1", "r1", "r2"], "item_code": ["A", "A", "Z"], "qty": [2, 2, 1]})
+>>> menu = pd.DataFrame({"item_code": ["A", "B"], "name": ["ブレンド", "ラテ"], "price": [480, 550]})
+>>> sales = sales.drop_duplicates(subset="receipt_no")
+>>> merged = sales.merge(menu, on="item_code", how="left", validate="many_to_one")
+>>> merged
+  receipt_no item_code  qty  name  price
+0         r1         A    2  ブレンド  480.0
+1         r2         Z    1   NaN    NaN
+>>> merged["name"].isna().any()
+np.True_
+>>> sorted(merged.loc[merged["name"].isna(), "item_code"].unique())
+['Z']
+```
+
+`np.True_`は、numpy（pandasの中で使われているライブラリ）の`True`で、ふつうの`True`と同じように使えます。`validate="many_to_one"`は、「メニューの側に同じコードが2つない」ことを確かめます。`表.loc[行の条件, 列名]`は、条件に合う行の、その列だけを取り出します。`unique()`は、重ならない値です。
+
+**辞書で置きかえる・空を埋める**：`列.map(辞書)`は、値を辞書で置きかえます（ない値は空）。`列.fillna(別の列)`は、空のところだけを、別の列の同じ行の値で埋めます。
+
+```pycon
+>>> price = pd.Series(["ブレンド", "ラテ"]).map({"ブレンド": 480, "ラテ": 550})
+>>> price
+0    480
+1    550
+dtype: int64
+>>> qty = pd.Series([2, None])
+>>> qty.fillna(pd.Series([960, 1100]) // price)
+0    2.0
+1    2.0
+dtype: float64
+```
+
+**まとめる・並べる・集計する**：`pd.concat([表, 表], ignore_index=True)`は、表を縦につなぎます。`sort_values([列, …])`で並べ、`reset_index(drop=True)`で行の番号を0から振り直します。`pivot_table`は、行と列を決めた集計の表、`groupby(列).agg(新しい列名=(列, "sum"))`は、グループごとの集計です。
+
+```pycon
+>>> a = pd.DataFrame({"store": ["北山"], "date": ["03-02"], "item": ["ラテ"], "amount": [550]})
+>>> b = pd.DataFrame({"store": ["三条", "三条"], "date": ["03-01", "03-02"], "item": ["ブレンド", "ラテ"], "amount": [480, 1100]})
+>>> both = pd.concat([a, b], ignore_index=True).sort_values(["date", "store"], kind="stable").reset_index(drop=True)
+>>> both
+  store   date  item  amount
+0    三条  03-01  ブレンド     480
+1    三条  03-02    ラテ    1100
+2    北山  03-02    ラテ     550
+>>> both.pivot_table(index="date", columns="store", values="amount", aggfunc="sum", fill_value=0)
+store    三条   北山
+date
+03-01   480    0
+03-02  1100  550
+>>> both.groupby("item").agg(amount=("amount", "sum")).sort_values("amount", ascending=False)
+      amount
+item
+ラテ      1650
+ブレンド     480
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `13-data/01-pandas/clean_sales.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -264,6 +376,51 @@ touch 13-data/01-pandas/clean_sales.py
     | `combine(frames)` | 表のリストを1つにまとめ、日付・店の順に並べ、行の番号を0から振り直す |
     | `daily_sales(df)` | 行が日付・列が店の、売上の合計の表 |
     | `item_ranking(df)` | 商品ごとの`qty`と`amount`の合計（列はこの順）を、金額の多い順に |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="13-data/01-pandas/clean_sales.py（ファイル全体の形）"
+"""3店舗の売上CSVを、同じ形にそろえてまとめる。"""
+
+import pandas as pd
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+def load_menu(path):
+    """メニュー（item_code, name, price）を読む。"""
+    ...  # 自分で書く
+
+
+def load_sanjo(path):
+    """三条店：cp932、日付は 2027/03/01、金額は "1,100" のようにカンマ付き。"""
+    ...  # 自分で書く
+
+
+def load_kitayama(path, menu):
+    """北山店：商品はコードで、単価と個数から金額を出す。同じレシートが2回送られた日がある。"""
+    ...  # 自分で書く
+
+
+def load_ekimae(path, menu):
+    """駅前店：BOM付き、日付は 2027-3-1、商品名の前後に空白、個数が空欄の行がある（売上÷単価で埋める）。"""
+    ...  # 自分で書く
+
+
+def combine(frames):
+    """そろえた表を1つにまとめ、日付・店の順に並べる。"""
+    ...  # 自分で書く
+
+
+def daily_sales(df):
+    """日ごと・店ごとの売上の合計（行：日付、列：店）。"""
+    ...  # 自分で書く
+
+
+def item_ranking(df):
+    """商品ごとの個数と金額の合計を、金額の多い順に。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

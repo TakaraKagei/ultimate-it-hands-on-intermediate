@@ -30,15 +30,17 @@ def summarize(lines: list[str]) -> dict:
             continue
         msg = d["message"]
         if d["source"] == "systemd":
+            exited = EXITED.search(msg)
+            counter = COUNTER.search(msg)
             if msg.startswith("Started "):
                 starts += 1
                 last_state = "running"
-            elif m := EXITED.search(msg):
+            elif exited:
                 failures += 1
-                exit_codes[m["status"]] = exit_codes.get(m["status"], 0) + 1
+                exit_codes[exited["status"]] = exit_codes.get(exited["status"], 0) + 1
                 last_state = "failed"
-            elif m := COUNTER.search(msg):
-                max_counter = max(max_counter, int(m["n"]))
+            elif counter:
+                max_counter = max(max_counter, int(counter["n"]))
             elif msg.endswith("Start request repeated too quickly."):
                 gave_up = True
                 last_state = "failed"

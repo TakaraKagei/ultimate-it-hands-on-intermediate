@@ -4,7 +4,7 @@ title: OWASP Top 10とXSS
 level: 中級
 area: セキュリティ
 required: true
-time_min: 80
+time_min: 85
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -175,6 +175,47 @@ flowchart LR
   RB --> H["board.html"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**エスケープ**：`html.escape(文字, quote=True)`は、HTMLで特別な意味を持つ`&`・`<`・`>`・`"`・`'`を、ただの文字として表示される形（`&lt;`など）に置きかえます。
+
+```pycon
+>>> import html
+>>> html.escape('<script>alert("x")</script>', quote=True)
+'&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;'
+>>> html.escape("It's", quote=True)
+'It&#x27;s'
+```
+
+**URLの種類を調べる**：`urllib.parse.urlsplit(URL).scheme`は、URLの最初の`:`の前（`https`や`javascript`）を返します。
+
+```pycon
+>>> from urllib.parse import urlsplit
+>>> urlsplit("https://komorebi.example/menu").scheme
+'https'
+>>> urlsplit(" JavaScript:alert(1)".strip()).scheme.lower()
+'javascript'
+>>> urlsplit("/menu").scheme
+''
+```
+
+**くり返しとつなぎ**：`文字 * 数`は、その文字を数の回数つなげます。`"\n".join(…)`は、改行でつなぎます。
+
+```pycon
+>>> "★" * 4
+'★★★★'
+>>> "\n".join(f"<li>{n}</li>" for n in ["a", "b"])
+'<li>a</li>\n<li>b</li>'
+>>> int("4")
+4
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `11-sec/01-xss/board.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -206,6 +247,49 @@ cp 11-sec/01-xss/board_naive.py 11-sec/01-xss/board.py
     | `render_board(reviews)` | `<meta charset="utf-8">`の次に、`<meta http-equiv="Content-Security-Policy" content="…">`を入れる（`content`の値も`esc`を通す） |
 
 4. `if __name__ == "__main__":`の中は、作るファイルの名前を`board.html`にします。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/01-xss/board.py（ファイル全体の形）"
+"""口コミの掲示板（XSSを直した版）。"""
+
+import html
+import json
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ALLOWED_SCHEMES = ("http", "https")
+CSP = "default-src 'self'; script-src 'self'; object-src 'none'; base-uri 'none'"
+
+
+def esc(text) -> str:
+    """HTMLの本文にも属性の値にも使えるように、& < > " ' をエスケープする。"""
+    ...  # 自分で書く
+
+
+def safe_url(url: str) -> str:
+    """http・https のURLならエスケープして返す。それ以外（javascript: など）は "#" を返す。"""
+    ...  # 自分で書く
+
+
+def stars(rating) -> str:
+    """評価を、1〜5の★にする。数でない・範囲の外なら ValueError。"""
+    ...  # 自分で書く
+
+
+def render_review(review: dict) -> str:
+    ...  # 自分で書く
+
+
+def render_board(reviews: list[dict]) -> str:
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    reviews = json.loads(Path("reviews.json").read_text(encoding="utf-8"))
+    Path("board.html").write_text(render_board(reviews), encoding="utf-8")
+    print("board.html を作りました")
+```
 
 **書き方のヒント**
 

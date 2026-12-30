@@ -4,7 +4,7 @@ title: Secretsと環境の分け方
 level: 中級
 area: DevOps
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -163,6 +163,86 @@ flowchart TD
   FS --> OUT["ファイル:行  種類"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**自分の例外を作る**：`class 名前(Exception):`と書くと、自分の例外（エラーの種類）を作れます。中身はdocstringだけでかまいません。`raise`で起こし、`except 名前`で受け止めます。
+
+```pycon
+>>> class ConfigError(Exception):
+...     """設定が正しくないときの例外。"""
+...
+>>> try:
+...     raise ConfigError("prod では DEBUG=true にできません")
+... except ConfigError as e:
+...     print("設定の誤り：", e)
+...
+設定の誤り： prod では DEBUG=true にできません
+```
+
+**インスタンスの欄を辞書で見る**：`インスタンス.__dict__`には、欄の名前 → 値の辞書が入っています。データクラスでも使えます。`__repr__`を自分で書くと、データクラスは自動で作らず、自分で書いたほうを使います。
+
+```pycon
+>>> from dataclasses import dataclass
+>>> @dataclass(frozen=True)
+... class Conf:
+...     env: str
+...     key: str
+...     def __repr__(self) -> str:
+...         return f"Conf(env={self.env}, key={self.key[:4]}****)"
+...
+>>> c = Conf("prod", "kpay_live_abcdefg")
+>>> c.__dict__
+{'env': 'prod', 'key': 'kpay_live_abcdefg'}
+>>> c
+Conf(env=prod, key=kpay****)
+>>> print(c)
+Conf(env=prod, key=kpay****)
+```
+
+`print`や、対話モードでの表示には`__repr__`が使われるので、ログに秘密がそのまま出なくなります。
+
+**環境変数の辞書から読む**：`env.get("DEBUG", "false").lower()`は、なければ`"false"`にしてから小文字にします。`"True"`も`"TRUE"`も`"true"`になります。
+
+```pycon
+>>> env = {"APP_ENV": "prod", "DEBUG": "True"}
+>>> env.get("DEBUG", "false").lower() == "true"
+True
+>>> [name for name in ("DATABASE_URL", "PAYMENT_API_KEY") if not env.get(name)]
+['DATABASE_URL', 'PAYMENT_API_KEY']
+>>> ", ".join(["DATABASE_URL", "PAYMENT_API_KEY"])
+'DATABASE_URL, PAYMENT_API_KEY'
+```
+
+**正規表現の`(?i)`・`{20,}`・`lastindex`**：パターンの先頭の`(?i)`は「大文字・小文字を区別しない」、`{20,}`は「20回以上」です。結果の`lastindex`には、最後に合ったグループの番号が入ります。
+
+```pycon
+>>> import re
+>>> P = re.compile(r"(?i)(password|token)\s*[:=]\s*(\S+)")
+>>> m = P.search("PASSWORD = hunter2")
+>>> m.lastindex
+2
+>>> m.group(m.lastindex)
+'hunter2'
+>>> bool(re.search(r"kpay_live_[A-Za-z0-9]{20,}", "kpay_live_abc"))
+False
+```
+
+**飛ばすフォルダを調べる**：`パス.parts`は、パスをフォルダごとに分けたタプルです。`any`で、その中に飛ばしたいフォルダがあるかを調べます。
+
+```pycon
+>>> from pathlib import Path
+>>> Path("app/.venv/lib/x.py").parts
+('app', '.venv', 'lib', 'x.py')
+>>> any(part in {".git", ".venv"} for part in Path("app/.venv/lib/x.py").parts)
+True
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `10-devops/02-secrets/settings.py`
@@ -205,6 +285,41 @@ touch 10-devops/02-secrets/settings.py 10-devops/02-secrets/find_secrets.py
     | devでは、`DATABASE_URL`がなければ`sqlite:///dev.db`、`PAYMENT_API_KEY`がなければ空の文字列 | |
     | stg・prodでは、`DATABASE_URL`と`PAYMENT_API_KEY`が必須（空も不可）。足りないものを**全部**エラーの文に入れる | `prod では次の環境変数が必要です：DATABASE_URL, PAYMENT_API_KEY` |
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="10-devops/02-secrets/settings.py（ファイル全体の形）"
+"""予約APIの設定を、環境変数から読む。環境（dev・stg・prod）ごとの決まりを確かめる。"""
+
+from dataclasses import dataclass
+
+ENVIRONMENTS = ("dev", "stg", "prod")
+SECRET_FIELDS = ("database_url", "payment_api_key")
+
+
+class ConfigError(Exception):
+    """設定が足りない、または正しくないときの例外。"""
+
+
+@dataclass(frozen=True)
+class Settings:
+    app_env: str
+    debug: bool
+    database_url: str
+    payment_api_key: str
+
+    def safe_dict(self) -> dict:
+        """ログに出してよい形の辞書を返す。秘密は先頭4文字だけを残して伏せる。"""
+        ...  # 自分で書く
+
+    def __repr__(self) -> str:
+        ...  # 自分で書く
+
+
+def load_settings(env: dict) -> Settings:
+    """環境変数（の辞書）から設定を作る。"""
+    ...  # 自分で書く
+```
+
 **書き方のヒント**
 
 - 本物のアプリでは`load_settings(os.environ)`と呼ぶ。テストでは辞書を渡せるので、環境変数を書きかえずに確かめられる
@@ -238,6 +353,42 @@ touch 10-devops/02-secrets/settings.py 10-devops/02-secrets/find_secrets.py
     | `scan_dir(folder)` | フォルダの中のファイルを全部調べ、`(相対パス, 行番号, 種類)`のリストを、パスの順に返す。パスは`/`区切り。`SKIP_DIRS`の中は調べない。テキストとして読めないファイルは飛ばす |
 
 4. `if __name__ == "__main__":`の中で、引数のフォルダを調べて`ファイル:行  種類`の形で表示し、最後に`見つかった数：N`を表示します。1つでも見つかったら`sys.exit(1)`で終わります（CIで止められるように）。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="10-devops/02-secrets/find_secrets.py（ファイル全体の形）"
+"""コードや設定ファイルに書かれてしまった秘密を探す。"""
+
+import re
+import sys
+from pathlib import Path
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+def looks_like_placeholder(value: str) -> bool:
+    """値が、本物の秘密ではなさそう（環境変数の参照・空・見本の値）なら True。"""
+    ...  # 自分で書く
+
+
+def scan_text(text: str) -> list[tuple[int, str]]:
+    """文字列の中の秘密らしいものを、(行番号, 種類) のリストで返す。1行に1つまで。"""
+    ...  # 自分で書く
+
+
+def scan_dir(folder: Path) -> list[tuple[str, int, str]]:
+    """フォルダの中のテキストファイルを調べ、(相対パス, 行番号, 種類) のリストを、パスの順に返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    folder = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
+    results = scan_dir(folder)
+    for rel, n, kind in results:
+        print(f"{rel}:{n}  {kind}")
+    print(f"見つかった数：{len(results)}")
+    sys.exit(1 if results else 0)
+```
 
 **書き方のヒント**
 

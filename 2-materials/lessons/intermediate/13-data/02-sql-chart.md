@@ -4,7 +4,7 @@ title: SQLで集計してグラフにする
 level: 中級
 area: データ
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -190,6 +190,73 @@ flowchart TD
   M --> P["plot_moving_average<br>PNG に保存"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**SQLの結果を表で受け取る**：`pd.read_sql_query(SQL, 接続)`は、SQLの結果を、pandasの表にします。
+
+```pycon
+>>> import sqlite3
+>>> import pandas as pd
+>>> conn = sqlite3.connect(":memory:")
+>>> conn.execute("CREATE TABLE sales (date TEXT, store TEXT, amount INTEGER)")
+<sqlite3.Cursor object at 0x109e4aac0>
+>>> conn.executemany("INSERT INTO sales VALUES (?, ?, ?)", [("2027-03-01", "三条", 480), ("2027-03-02", "三条", 960), ("2027-03-01", "北山", 550)])
+<sqlite3.Cursor object at 0x109e4ab40>
+>>> df = pd.read_sql_query("SELECT date, store, SUM(amount) AS amount FROM sales GROUP BY date, store ORDER BY date, store", conn)
+>>> df
+         date store  amount
+0  2027-03-01    三条     480
+1  2027-03-01    北山     550
+2  2027-03-02    三条     960
+```
+
+`conn.execute(…)`の行に出る`<sqlite3.Cursor …>`は、気にしなくてかまいません（07章02）。
+
+**グラフを描いてファイルにする**：matplotlibでは、`fig, ax = plt.subplots()`で、図（fig）と、グラフを描く場所（ax）を作ります。`ax.plot(横, 縦)`で折れ線を描き、描いた線のリストを返します。線の`get_color()`で、その線の色が分かります。同じ店の2本の線を、同じ色でそろえるのに使います。
+
+```pycon
+>>> import matplotlib
+>>> matplotlib.use("Agg")
+>>> import matplotlib.pyplot as plt
+>>> LABELS = {"三条": "Sanjo", "北山": "Kitayama"}
+>>> fig, ax = plt.subplots(figsize=(6, 3))
+>>> for store, part in df.groupby("store"):
+...     line = ax.plot(pd.to_datetime(part["date"]), part["amount"], label=LABELS.get(store, store))[0]
+...     print(store, line.get_color())
+...
+三条 (0.12156862745098039, 0.4666666666666667, 0.7058823529411765)
+北山 (1.0, 0.4980392156862745, 0.054901960784313725)
+>>> ax.set_xlabel("date")
+Text(0.5, 0, 'date')
+>>> ax.set_ylabel("sales (JPY)")
+Text(0, 0.5, 'sales (JPY)')
+>>> ax.legend()
+<matplotlib.legend.Legend object at 0x10b763b60>
+>>> ax.grid(alpha=0.3)
+>>> fig.tight_layout()
+>>> fig.savefig("try_plot.png", dpi=100)
+>>> plt.close(fig)
+```
+
+色は、赤・緑・青の割合（0〜1）のタプルで表されます。`Text(…)`や`<matplotlib.legend.Legend …>`は、作ったものの表示なので、気にしなくてかまいません。線の名前は、上の「グラフの文字」のとおり、英語にしています（日本語の文字がないフォントだと、表示できないため）。
+
+`matplotlib.use("Agg")`は、画面へ出さず、ファイルへ描くための設定です（`import matplotlib.pyplot`より前に書きます）。ファイル全体の形にある`# noqa: E402`は、書き方を調べる道具に「`import`が途中にあるのは、わざとです」と伝える印です。`df.groupby("store")`を`for`で回すと、店の名前と、その店の行だけの表が、順に取り出せます。ほかのメソッドは、次のとおりです。
+
+- `set_xlabel`・`set_ylabel`：軸の名前
+- `legend()`：線の名前の一覧
+- `grid`：目盛りの線
+- `tight_layout()`：文字がはみ出さないように並べる
+- `savefig`：ファイルに保存する
+- `plt.close(fig)`：図を閉じて、メモリを空ける
+
+作業フォルダにできた`try_plot.png`を開いて見てから、消してかまいません。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `13-data/02-sql-chart/trend.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -213,6 +280,48 @@ touch 13-data/02-sql-chart/trend.py
     | `plot_moving_average(df, path)` | `moving_average`の結果を、店ごとの折れ線グラフにして、PNGで`path`に保存する |
 
     SQLの結果は、`pd.read_sql_query(sql, conn)`で、pandasの表にして返します。どの表も、日付（週）・店の順に並べます。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="13-data/02-sql-chart/trend.py（ファイル全体の形）"
+"""売上をSQLiteに入れ、SQLで日ごと・7日の移動平均・前週比を出して、グラフにする。"""
+
+import csv
+import sqlite3
+
+import matplotlib
+
+matplotlib.use("Agg")  # 画面のない環境でも、ファイルに描けるようにする
+import matplotlib.pyplot as plt  # noqa: E402
+import pandas as pd  # noqa: E402
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+def load(csv_path):
+    """CSV を、メモリの中の SQLite の sales 表に入れて、接続を返す。"""
+    ...  # 自分で書く
+
+
+def daily(conn):
+    """すべての日・すべての店の売上（売れなかった日は 0）。列は date, store, amount。"""
+    ...  # 自分で書く
+
+
+def moving_average(conn, days=7):
+    """日ごとの売上に、直前 days 日（その日を含む）の平均 ma を足す。そろわない最初の日は NULL。"""
+    ...  # 自分で書く
+
+
+def week_over_week(conn):
+    """週（月曜はじまり）ごと・店ごとの売上と、前の週との比（%、小数1けた）。最初の週は NULL。"""
+    ...  # 自分で書く
+
+
+def plot_moving_average(df, path):
+    """moving_average の結果を、店ごとの折れ線グラフにして PNG に保存する。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

@@ -4,7 +4,7 @@ title: トランザクションと同時実行
 level: 中級
 area: データベース
 required: true
-time_min: 90
+time_min: 100
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -229,6 +229,58 @@ flowchart TD
   U --> T["COMMIT → True"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**書きかえた行の数**：`execute`が返すもの（カーソル）の`rowcount`には、`UPDATE`や`DELETE`で変えた行の数が入ります。`WHERE`の条件に合わなければ0です。
+
+```pycon
+>>> import sqlite3
+>>> con = sqlite3.connect(":memory:")
+>>> con.executescript("CREATE TABLE seats (slot TEXT, left_count INTEGER); INSERT INTO seats VALUES ('18:00', 1);")
+<sqlite3.Cursor object at 0x102976d40>
+>>> cur = con.execute("UPDATE seats SET left_count = left_count - 1 WHERE slot = ? AND left_count >= 1", ("18:00",))
+>>> cur.rowcount
+1
+>>> cur = con.execute("UPDATE seats SET left_count = left_count - 1 WHERE slot = ? AND left_count >= 1", ("18:00",))
+>>> cur.rowcount
+0
+```
+
+残りが1のときは1行が変わり、0になったあとは、条件に合わないので0行です。「読んでから書く」のではなく、1つのSQLで「確かめて減らす」ので、割り込まれません。
+
+**消した行を受け取る**：`DELETE … RETURNING 列`は、消した行の、その列を返します。消す行がなければ、`fetchone()`は`None`です。
+
+```pycon
+>>> con.executescript("CREATE TABLE reservations (id INTEGER PRIMARY KEY, slot TEXT); INSERT INTO reservations (slot) VALUES ('18:00');")
+<sqlite3.Cursor object at 0x102976dc0>
+>>> con.execute("DELETE FROM reservations WHERE id = ? RETURNING slot", (1,)).fetchone()
+('18:00',)
+>>> print(con.execute("DELETE FROM reservations WHERE id = ? RETURNING slot", (1,)).fetchone())
+None
+```
+
+**`with con:`と`try`・`finally`**：初級07章03で試したとおり、`with con:`の中で例外が起きると、その中の変更は全部取り消されます。ただし、接続は閉じないので、`try:`のあとの`finally:`で`con.close()`します。`with`の中で`return`しても、`finally`は必ず実行されます。
+
+```pycon
+>>> def demo():
+...     try:
+...         return "返した"
+...     finally:
+...         print("finally も動いた")
+...
+>>> demo()
+finally も動いた
+'返した'
+```
+
+`sqlite3.connect(パス, timeout=10)`の`timeout`は、ほかの人が書きこみ中のとき、何秒まで待つかです。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `07-db/03-transaction/booking_db.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -246,6 +298,24 @@ touch 07-db/03-transaction/booking_db.py
     |---|---|
     | `reserve(path, slot, name)` | 席を1つ減らし、予約を記録する。2つを1つのトランザクションで行う。予約できたら`True`、満席なら`False`。記録に失敗したら（名前が空など）、席の数も元に戻す |
     | `cancel(path, reservation_id)` | 予約を消し、その枠の席を1つ戻す。2つを1つのトランザクションで行う。取り消せたら`True`、その予約がなければ`False`。同じ予約を同時に何回取り消しても、席は1つだけ戻る |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/03-transaction/booking_db.py（ファイル全体の形）"
+"""席の予約と取り消し（同時に予約されても、席の数を超えない）。"""
+
+import sqlite3
+
+
+def reserve(path, slot, name):
+    """slot の席を1つ予約する。予約できたら True、満席なら False。"""
+    ...  # 自分で書く
+
+
+def cancel(path, reservation_id):
+    """予約を取り消して、席を1つ戻す。取り消せたら True、その予約がなければ False。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

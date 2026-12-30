@@ -4,7 +4,7 @@ title: 改行コードと文字コードの調査
 level: 中級
 area: コンピュータ
 required: true
-time_min: 70
+time_min: 80
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -198,6 +198,69 @@ flowchart TD
   BL --> IN
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**バイトを数える・読む**：`b"..."`はバイトの並びです。`count(探すもの)`は、いくつあるかを数えます。文字列にも、バイトにも使えます。`decode(文字コード)`は、バイトを文字にします。読めないバイトがあると`UnicodeDecodeError`が出ます。
+
+```pycon
+>>> data = b"a\r\nb\nc\r"
+>>> data.count(b"\r\n")
+1
+>>> data.count(b"\n")
+2
+>>> data.count(b"\r")
+2
+>>> "あいう".encode("utf-8")
+b'\xe3\x81\x82\xe3\x81\x84\xe3\x81\x86'
+>>> "あいう".encode("utf-8").decode("utf-8")
+'あいう'
+>>> "あいう".encode("cp932").decode("utf-8")
+Traceback (most recent call last):
+  ...
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0x82 in position 0: invalid start byte
+```
+
+`b"\r\n"`の中にも`b"\n"`と`b"\r"`が1つずつ入っているので、`\n`だけの数は「`\n`の数 − `\r\n`の数」です。
+
+**`try`で読めるかを確かめる**：エラーが出たら`except`の中へ進みます。
+
+```pycon
+>>> try:
+...     "あ".encode("cp932").decode("utf-8")
+...     print("読めた")
+... except UnicodeDecodeError:
+...     print("読めなかった")
+...
+読めなかった
+```
+
+**BOMと改行**：`"utf-8-sig"`で読むと、先頭のBOM（`b"\xef\xbb\xbf"`）を取り除きます。`startswith`は、バイトにも使えます。`splitlines()`は、どの改行でも行に分けます。
+
+```pycon
+>>> bom = b"\xef\xbb\xbf"
+>>> with_bom = bom + "あ".encode("utf-8")
+>>> with_bom.startswith(bom)
+True
+>>> with_bom.decode("utf-8")
+'\ufeffあ'
+>>> with_bom.decode("utf-8-sig")
+'あ'
+>>> "a\r\nb\rc".replace("\r\n", "\n").replace("\r", "\n")
+'a\nb\nc'
+>>> "a\r\nb\rc".replace("\r", "\n").replace("\r\n", "\n")
+'a\n\nb\nc'
+>>> b"a\r\nb\nc".splitlines()
+[b'a', b'b', b'c']
+```
+
+改行をそろえる順番を逆にすると、`\r\n`が`\n\n`になり、空の行が1つ増えてしまいます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `01-comp/03-encoding/textcheck.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -220,6 +283,46 @@ touch 01-comp/03-encoding/textcheck.py
     | `bad_lines(data, encoding)` | `b"\n"`で行に分け、その文字コードで読めない行の番号（1から）のリストを返す |
     | `to_text(data)` | 推測した文字コードで読み、BOMを除き、改行を`\n`にそろえた文字を返す。`"unknown"`なら`ValueError` |
     | `inspect(path)` | `{"file": ファイル名, "encoding", "newline", "lines": 行数, "bad_utf8_lines": UTF-8で読めない行}`を返す |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="01-comp/03-encoding/textcheck.py（ファイル全体の形）"
+"""ファイルの文字コードと改行コードを調べる道具。"""
+
+from pathlib import Path
+
+BOM = b"\xef\xbb\xbf"
+
+
+def count_newlines(data: bytes) -> dict:
+    """CRLF・LF だけ・CR だけ、の数を数える。"""
+    ...  # 自分で書く
+
+
+def newline_kind(data: bytes) -> str:
+    """"CRLF"・"LF"・"CR"・"mixed"（まざっている）・"none"（改行がない）のどれか。"""
+    ...  # 自分で書く
+
+
+def guess_encoding(data: bytes) -> str:
+    """"utf-8-sig"（BOMつき）・"utf-8"・"cp932"・"unknown" のどれか。"""
+    ...  # 自分で書く
+
+
+def bad_lines(data: bytes, encoding: str) -> list[int]:
+    """その文字コードで読めない行の番号（1から）を返す。"""
+    ...  # 自分で書く
+
+
+def to_text(data: bytes) -> str:
+    """推測した文字コードで読み、BOMを除き、改行を LF にそろえる。分からなければ ValueError。"""
+    ...  # 自分で書く
+
+
+def inspect(path) -> dict:
+    """1つのファイルを調べた結果をまとめる。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

@@ -13,10 +13,10 @@
 
 | ID | レッスン | 必須/任意 | 目安 |
 |---|---|---|---|
-| `I01-AIML-001` | [前処理と標準化・k近傍法](01-knn.md) | 必須 | 110分 |
-| `I01-AIML-002` | [モデルの比べ方](02-model-select.md) | 必須 | 80分 |
-| `I01-AIML-003` | [Claude APIを呼ぶ](03-claude-api.md) | 任意 | 80分 |
-| `I01-AIML-004` | [検索してから答えるRAG](04-rag.md) | 必須 | 80分 |
+| `I01-AIML-001` | [前処理と標準化・k近傍法](01-knn.md) | 必須 | 120分 |
+| `I01-AIML-002` | [モデルの比べ方](02-model-select.md) | 必須 | 85分 |
+| `I01-AIML-003` | [Claude APIを呼ぶ](03-claude-api.md) | 任意 | 90分 |
+| `I01-AIML-004` | [検索してから答えるRAG](04-rag.md) | 必須 | 90分 |
 
 ```mermaid
 flowchart LR

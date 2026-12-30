@@ -4,7 +4,7 @@ title: 型ヒントとデータクラス
 level: 中級
 area: プログラミング
 required: true
-time_min: 70
+time_min: 80
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -68,7 +68,7 @@ flowchart LR
 
 ### データクラス
 
-`@dataclass`をクラスの上に付けると、欄（フィールド）と型を書くだけで、作るための`__init__`、表示用の`__repr__`、比べる`__eq__`を、Pythonが自動で作ってくれます。
+`@dataclass`は、`from dataclasses import dataclass`で読み込むデコレーターです。クラスの上に付けると、欄（フィールド）と型を書くだけで、作るための`__init__`、表示用の`__repr__`、比べる`__eq__`を、Pythonが自動で作ってくれます。
 
 ```python
 from dataclasses import dataclass
@@ -196,6 +196,63 @@ flowchart TD
   PI -->|"はい"| OK["予約票ができる<br>end() で終わる時刻<br>overlaps() で重なりを判定"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**データクラス**：上の「仕組みを知ろう」で読んだデータクラスを、短く動かします。`frozen=True`のものは、作ったあとで欄を変えられません。
+
+```pycon
+>>> from dataclasses import dataclass
+>>> @dataclass(frozen=True)
+... class Item:
+...     name: str
+...     price: int
+...     def __post_init__(self) -> None:
+...         if self.price < 0:
+...             raise ValueError("値段がマイナスです")
+...
+>>> a = Item("ブレンド", 480)
+>>> a
+Item(name='ブレンド', price=480)
+>>> a == Item("ブレンド", 480)
+True
+>>> a.price = 500
+Traceback (most recent call last):
+  ...
+dataclasses.FrozenInstanceError: cannot assign to field 'price'
+>>> Item("ラテ", -1)
+Traceback (most recent call last):
+  ...
+ValueError: 値段がマイナスです
+```
+
+`__repr__`（表示）と`__eq__`（`==`）が自動で作られています。`__post_init__`は、作った直後に呼ばれ、ここで`ValueError`を起こすと、作るのを断れます。
+
+**日付と時刻**：`datetime`モジュールの`date`は日付、`time`は時刻、`datetime`は日時、`timedelta`は時間の長さです。`fromisoformat`は、`"2027-01-15"`や`"18:30"`の形の文字から作ります。
+
+```pycon
+>>> from datetime import date, datetime, time, timedelta
+>>> day = date.fromisoformat("2027-01-15")
+>>> start = time.fromisoformat("18:30")
+>>> start + timedelta(minutes=90)
+Traceback (most recent call last):
+  ...
+TypeError: unsupported operand type(s) for +: 'datetime.time' and 'datetime.timedelta'
+>>> datetime.combine(day, start)
+datetime.datetime(2027, 1, 15, 18, 30)
+>>> (datetime.combine(day, start) + timedelta(minutes=90)).time()
+datetime.time(20, 0)
+>>> time(18, 30) < time(20, 0)
+True
+```
+
+`time`には`timedelta`を足せないので、`datetime.combine(日付, 時刻)`で日時にしてから足し、`.time()`で時刻に戻します。時刻どうしは`<`で比べられます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `04-prog/03-dataclass/models.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -234,6 +291,46 @@ touch 04-prog/03-dataclass/models.py
     |---|---|
     | `from_dict(data: dict[str, str]) -> Reservation` | フォームから届いた、値がすべて文字列の辞書（例：`{"name": "佐藤", "day": "2027-01-15", "start": "18:30", "party": "4"}`）を`Reservation`にして返す |
     | `overlaps(a: Reservation, b: Reservation, minutes: int = STAY_MINUTES) -> bool` | 2つの予約が、同じ日に、席を使う時間が重なっていれば`True`。`a`が終わる時刻ちょうどに`b`が始まるときは重ならない |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="04-prog/03-dataclass/models.py（ファイル全体の形）"
+"""予約のデータの形を、データクラスと型ヒントで決める。"""
+
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+
+MAX_PARTY = 8
+STAY_MINUTES = 90
+
+
+@dataclass(frozen=True)
+class Reservation:
+    """1件の予約。作ったあとは変更できない（frozen=True）。"""
+
+    name: str
+    day: date
+    start: time
+    party: int
+
+    def __post_init__(self) -> None:
+        """作った直後に、値が正しいか確かめる。正しくなければ ValueError を起こす。"""
+        ...  # 自分で書く
+
+    def end(self, minutes: int = STAY_MINUTES) -> time:
+        """席を使い終わる時刻を返す（start の minutes 分後）。"""
+        ...  # 自分で書く
+
+
+def from_dict(data: dict[str, str]) -> Reservation:
+    """フォームから届いた文字列だけの辞書を、Reservation にして返す。"""
+    ...  # 自分で書く
+
+
+def overlaps(a: Reservation, b: Reservation, minutes: int = STAY_MINUTES) -> bool:
+    """2つの予約が、同じ日に、席を使う時間が重なっていれば True を返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

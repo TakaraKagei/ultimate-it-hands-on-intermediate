@@ -4,7 +4,7 @@ title: クラウドでWebアプリを組み立てる
 level: 中級
 area: クラウド
 required: false
-time_min: 80
+time_min: 85
 cost: 無料（本物のクラウドで作るときだけ有料）
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -192,6 +192,33 @@ flowchart TD
   A["arch.json"] --> OK["必要な3本だけ届く<br>危ないところ 0件"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**ルールを確かめる書き方**：`A or (B and C)`は、Aが成り立つか、BとCの両方が成り立つときに`True`です。`辞書.get(キー, なかったときの値)`は、キーがなくてもエラーになりません。`sorted(辞書)`は、キーを並べたリストです。
+
+```pycon
+>>> rule = {"port": 8000, "from": "sg-alb"}
+>>> source_group = None
+>>> rule["from"] == "0.0.0.0/0" or (source_group is not None and rule["from"] == source_group)
+False
+>>> source_group = "sg-alb"
+>>> rule["from"] == "0.0.0.0/0" or (source_group is not None and rule["from"] == source_group)
+True
+>>> res = {"tier": "db", "port": 5432}
+>>> res.get("entry", False)
+False
+>>> sorted({"web": 1, "app": 2, "db": 3})
+['app', 'db', 'web']
+>>> 22 in {22, 3389}
+True
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `09-cloud/03-webapp/`の中の2つ（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -217,6 +244,30 @@ touch sg_check.py arch.json
     - `sg-alb`は、`0.0.0.0/0`の443番だけ
     - `sg-app`は、`sg-alb`からの8000番だけ（22番は消す）
     - `sg-db`は、`sg-app`からの5432番だけ
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/03-webapp/sg_check.py（ファイル全体の形）"
+"""セキュリティグループと置き場所（サブネットの層）から、だれがだれに届くかを判定し、危ないところを見つける。"""
+
+ANYONE = "0.0.0.0/0"
+ADMIN_PORTS = {22, 3389}  # SSH と リモートデスクトップ
+
+
+def rule_allows(rule, port, source_group):
+    """1つの受け入れのルールが、source_group（インターネットなら None）からの port を通すか。"""
+    ...  # 自分で書く
+
+
+def can_reach(arch, src, dst, port):
+    """src（"internet" か リソースの名前）から、dst の port に届くかを返す。"""
+    ...  # 自分で書く
+
+
+def find_risks(arch):
+    """危ないところを (リソースの名前, 種類) のリストで返す。名前の順、その中で見つけた順。"""
+    ...  # 自分で書く
+```
+
 <!-- /design -->
 
 できたら、点検します。

@@ -4,7 +4,7 @@ title: TCPの接続と切断
 level: 中級
 area: ネットワーク
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -200,6 +200,60 @@ flowchart LR
   X["probe<br>つながるか試す"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**正規表現の`[\d.]+`と`.*?`**：02章03で、正規表現を試しました。`[\d.]+`は「数字か`.`が1つ以上」です。`.*`はできるだけ長く取りますが、`.*?`は**できるだけ短く**取ります。`\s*`は「空白が0個以上」です。
+
+```pycon
+>>> import re
+>>> re.match(r"([\d.]+)\.(\d+)", "127.0.0.1.33718").groups()
+('127.0.0.1', '33718')
+>>> re.search(r"\[(.*)\]", "[S] x [.]").group(1)
+'S] x [.'
+>>> re.search(r"\[(.*?)\]", "[S] x [.]").group(1)
+'S'
+```
+
+`[\d.]+`は、できるだけ長く取ろうとします。でも、そのあとに`\.(\d+)`も合わせる必要があるので、最後の`.`の手前で止まります。`groups()`は、全部のグループをタプルで返します。
+
+**`frozenset`**：`frozenset(…)`は、中身を変えられない集合です。集合なので順番を気にせず、同じ中身なら等しくなります。変えられないので、辞書のキーにも使えます。
+
+```pycon
+>>> a = frozenset(("127.0.0.1:33718", "127.0.0.1:8080"))
+>>> b = frozenset(("127.0.0.1:8080", "127.0.0.1:33718"))
+>>> a == b
+True
+>>> groups = {}
+>>> groups.setdefault(a, []).append("SYN")
+>>> groups.setdefault(b, []).append("SYN-ACK")
+>>> len(groups)
+1
+```
+
+行きのパケットと帰りのパケットが、同じキーの同じリストに入りました。`setdefault(キー, [])`は、キーがなければ空のリストを入れてから、そのリストを返します（初級14章03）。
+
+**つながるか試す**：`socket.create_connection((ホスト, ポート), timeout=秒)`は、TCPでつなぎます。だれも待っていないポートにつなぐと、`ConnectionRefusedError`が出ます。
+
+```pycon
+>>> import socket
+>>> try:
+...     socket.create_connection(("127.0.0.1", 9), timeout=1)
+... except ConnectionRefusedError:
+...     print("refused")
+...
+refused
+>>> round(0.123456, 3)
+0.123
+```
+
+`round(数, けた)`は、小数をそのけたに丸めます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `03-net/03-tcp/tcp_tools.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -231,6 +285,37 @@ touch 03-net/03-tcp/tcp_tools.py
     | `syn_retries` | clientの`S`の数 − 1 |
     | `bytes` | `{"client": …, "server": …}`。それぞれが送った`length`の合計 |
     | `longest_idle` | となり合うパケットの時刻の差のうち、いちばん大きいもの（小数3けたに丸める） |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="03-net/03-tcp/tcp_tools.py（ファイル全体の形）"
+"""TCPの接続を調べる道具：tcpdump の記録を読み、接続ごとに何が起きたかをまとめる。"""
+
+import re
+import socket
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+def parse_line(line: str) -> dict | None:
+    """tcpdump -nn -ttttt の1行を {time, src, dst, flags, length} にする。形が違えば None。"""
+    ...  # 自分で書く
+
+
+def connections(lines: list[str]) -> list[list[dict]]:
+    """パケットを、接続（2つの端の組）ごとに分ける。最初に出てきた順。"""
+    ...  # 自分で書く
+
+
+def describe(packets: list[dict]) -> dict:
+    """1つの接続で起きたことをまとめる。最初に SYN を送った側を client とする。"""
+    ...  # 自分で書く
+
+
+def probe(host: str, port: int, timeout: float = 1.0) -> str:
+    """つながるか試す。"open"・"refused"・"timeout" のどれか。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

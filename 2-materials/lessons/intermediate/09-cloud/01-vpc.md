@@ -4,7 +4,7 @@ title: VPCの設計
 level: 中級
 area: クラウド
 required: true
-time_min: 110
+time_min: 120
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -214,6 +214,63 @@ flowchart TD
   C --> Y["review_plan.py で<br>山田さんの案を点検"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**`ipaddress`でネットワークを扱う**：03章01では、ビットの計算を自分で書きました。Pythonには、同じことをしてくれる`ipaddress`モジュールがあります。`ipaddress.ip_network("10.20.0.0/24")`で、ネットワークを表すものができます。
+
+```pycon
+>>> import ipaddress
+>>> net = ipaddress.ip_network("10.20.0.0/24")
+>>> net.num_addresses
+256
+>>> net.prefixlen
+24
+>>> vpc = ipaddress.ip_network("10.20.0.0/16")
+>>> blocks = list(vpc.subnets(new_prefix=24))
+>>> len(blocks)
+256
+>>> blocks[:2]
+[IPv4Network('10.20.0.0/24'), IPv4Network('10.20.1.0/24')]
+>>> str(blocks[0])
+'10.20.0.0/24'
+```
+
+`subnets(new_prefix=24)`は、`/24`のサブネットを小さい順に作ります。`list()`でリストにすると、番号で取り出せます。`str()`で`"10.20.0.0/24"`の形の文字に戻せます。
+
+**入っているか・重なっているか**：`a.subnet_of(b)`は「`a`が`b`の中に入っているか」、`a.overlaps(b)`は「少しでも重なっているか」です。
+
+```pycon
+>>> ipaddress.ip_network("10.20.1.0/24").subnet_of(vpc)
+True
+>>> ipaddress.ip_network("10.21.0.0/24").subnet_of(vpc)
+False
+>>> vpc.overlaps(ipaddress.ip_network("10.0.0.0/8"))
+True
+>>> vpc.overlaps(ipaddress.ip_network("192.168.1.0/24"))
+False
+```
+
+**2重の内包表記と、組を全部調べる**：内包表記に`for`を2つ書くと、前の`for`の1つごとに、後ろの`for`を全部回します。`names[i + 1:]`と組み合わせると、同じ組を2回調べずに済みます。
+
+```pycon
+>>> [f"{tier}-{zone}" for tier in ["public", "app"] for zone in ["a", "c"]]
+['public-a', 'public-c', 'app-a', 'app-c']
+>>> names = ["x", "y", "z"]
+>>> for i, a in enumerate(names):
+...     for b in names[i + 1:]:
+...         print(a, b)
+...
+x y
+x z
+y z
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `09-cloud/01-vpc/vpc_plan.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -244,10 +301,56 @@ touch 09-cloud/01-vpc/vpc_plan.py
     | `default_route(tier)` | `"public"`なら`"igw"`、`"app"`なら`"nat"`、`"db"`なら`None`を返す |
     | `conflicts_with(vpc_cidr, other_cidrs)` | `other_cidrs`のうち、VPCと重なるものを、渡された順にリストで返す |
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/01-vpc/vpc_plan.py（ファイル全体の形）"
+"""こもれび珈琲のクラウドのネットワーク（VPC）を設計し、点検する。"""
+
+import ipaddress
+
+RESERVED = 5           # AWSは、サブネットごとに5つのアドレスを予約する（最初の4つと最後の1つ）
+SMALLEST_PREFIX = 28   # サブネットは /16 〜 /28
+LARGEST_PREFIX = 16
+
+
+def usable_hosts(cidr: str) -> int:
+    """サブネットで、サーバーなどに使えるアドレスの数を返す（AWSの決まり）。"""
+    ...  # 自分で書く
+
+
+def make_plan(vpc_cidr: str, zones: list[str], tiers: list[str], prefix: int = 24) -> dict[str, str]:
+    """VPCを prefix の大きさのサブネットに分け、「層-ゾーン」の名前を付けて返す。"""
+    ...  # 自分で書く
+
+
+def find_problems(vpc_cidr: str, subnets: dict[str, str]) -> list[str]:
+    """サブネットの設計の問題を、見つけた順に文で返す。問題がなければ空のリスト。"""
+    ...  # 自分で書く
+
+
+def default_route(tier: str) -> str | None:
+    """層ごとの、インターネット向け（0.0.0.0/0）の行き先を返す。"""
+    ...  # 自分で書く
+
+
+def conflicts_with(vpc_cidr: str, other_cidrs: list[str]) -> list[str]:
+    """つなぐ予定のほかのネットワーク（お店の社内LANなど）のうち、VPCと重なるものを返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    plan = make_plan("10.20.0.0/16", ["a", "c"], ["public", "app", "db"])
+    for name, cidr in plan.items():
+        tier = name.split("-")[0]
+        print(f"{name:10} {cidr:16} 使える数 {usable_hosts(cidr):4}  0.0.0.0/0 → {default_route(tier)}")
+    print("問題：", find_problems("10.20.0.0/16", plan) or "なし")
+    print("社内LANと重なる：", conflicts_with("10.20.0.0/16", ["192.168.1.0/24", "10.0.0.0/8"]))
+```
+
 **書き方のヒント**
 
 - `net = ipaddress.ip_network("10.20.0.0/24")`で、ネットワークを表すものができる。`net.num_addresses`がアドレスの数、`net.prefixlen`が`/`のあとの数
-- `vpc.subnets(new_prefix=24)`で、`/24`のサブネットを小さい順に1つずつ取り出せる（`next()`で次を取る）
+- `list(vpc.subnets(new_prefix=24))`で、`/24`のサブネットを小さい順で並べたリストにできる
 - `a.subnet_of(b)`で「`a`は`b`の中に入っているか」、`a.overlaps(b)`で「重なっているか」が分かる
 - 2つずつの組を全部調べるには、`for i, a in enumerate(names): for b in names[i + 1:]:`
 <!-- /design -->
@@ -314,7 +417,7 @@ I01-CLOUD-001-Q2
 | `ValueError: 10.20.0.1/16 has host bits set` | VPCの範囲は、ネットワークの最初のアドレスで書く（`10.20.0.0/16`） |
 | `ModuleNotFoundError: No module named 'vpc_plan'` | `review_plan.py`を、`09-cloud/01-vpc`フォルダの中で実行しているか |
 | 「設計の問題を見つける」で、重なりの数が多すぎる | 同じ組（`a`と`b`、`b`と`a`）を2回数えていないか |
-| `StopIteration`で止まる | サブネットが足りないときは、`ValueError`にして、分かりやすい文で知らせる |
+| サブネットが足りないときに、`IndexError`などで止まる | サブネットが足りないときは、`ValueError`にして、分かりやすい文で知らせる |
 
 !!! next "次のレベル"
 

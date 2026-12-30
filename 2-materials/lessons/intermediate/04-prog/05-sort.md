@@ -4,7 +4,7 @@ title: 計算量とソート
 level: 中級
 area: プログラミング
 required: true
-time_min: 75
+time_min: 85
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -161,6 +161,69 @@ flowchart TD
   M --> OUT["並んだリストを返す"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**`while`で後ろにずらす**：挿入ソートでは、`j`を1つずつ減らしながら、要素を後ろにずらします。`and`の左が`False`なら、右は調べません。だから`j >= 0`を先に書くと、`result[-1]`を見てしまうことを防げます。
+
+```pycon
+>>> result = [3, 5, 8, 4]
+>>> current = result[3]
+>>> j = 2
+>>> while j >= 0 and result[j] > current:
+...     result[j + 1] = result[j]
+...     j -= 1
+...
+>>> result[j + 1] = current
+>>> result
+[3, 4, 5, 8]
+```
+
+**`extend`**：`リスト.extend(別のリスト)`は、別のリストの要素を、全部後ろに足します。`append`は1つだけ足すので、違いに気をつけます。
+
+```pycon
+>>> a = [1, 2]
+>>> a.extend([3, 4])
+>>> a
+[1, 2, 3, 4]
+>>> a.append([5, 6])
+>>> a
+[1, 2, 3, 4, [5, 6]]
+```
+
+**`key`に関数を渡す**：`key=lambda r: r[0]`は、「要素から、並べる基準を取り出す関数」です。受け取った側は`key(要素)`と呼びます。
+
+```pycon
+>>> key = lambda r: r[0]
+>>> key(("18:30", "佐藤"))
+'18:30'
+>>> def identity(x):
+...     return x
+...
+>>> identity(5)
+5
+```
+
+**再帰**：関数の中で、同じ関数を呼ぶことです。必ず「これ以上分けない」ときの答え（ここでは要素が1つ以下）を先に書きます。書かないと、いつまでも呼び続けてエラーになります。
+
+```pycon
+>>> def total(items):
+...     if len(items) <= 1:
+...         return sum(items)
+...     middle = len(items) // 2
+...     return total(items[:middle]) + total(items[middle:])
+...
+>>> total([3, 1, 4, 1, 5])
+14
+```
+
+`total`は、リストを半分に分けて、それぞれの合計を`total`自身に計算させています。マージソートも、同じ形です。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `04-prog/05-sort/sorting.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -189,6 +252,32 @@ touch 04-prog/05-sort/sorting.py
     | `insertion_sort(items, key=identity)` | 挿入ソートで並べかえた新しいリストを返す（`items`は変えない）。`key(要素)`の小さい順。`key`が同じ要素は元の順番のまま |
     | `merge(left, right, key=identity)` | 並べ終わった2つのリストを、1つの並んだリストにまとめて返す。`key`が同じなら`left`の要素を先にする |
     | `merge_sort(items, key=identity)` | マージソートで並べかえた新しいリストを返す（`items`は変えない） |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="04-prog/05-sort/sorting.py（ファイル全体の形）"
+"""予約の一覧を並べかえる、2つのソート。"""
+
+
+def identity(x):
+    """受け取った値をそのまま返す（key を指定しないときに使う）。"""
+    return x
+
+
+def insertion_sort(items, key=identity):
+    """挿入ソートで並べかえた、新しいリストを返す（items は変更しない）。"""
+    ...  # 自分で書く
+
+
+def merge(left, right, key=identity):
+    """並べ終わった2つのリストを、1つの並んだリストにまとめて返す。"""
+    ...  # 自分で書く
+
+
+def merge_sort(items, key=identity):
+    """マージソートで並べかえた、新しいリストを返す（items は変更しない）。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 
@@ -236,6 +325,8 @@ for n in [1000, 2000, 4000, 8000]:
         elapsed = time.perf_counter() - start
         print(f"{n:>5}件 {sort.__name__:<15} {elapsed:.3f}秒")
 ```
+
+`from sorting import insertion_sort, merge_sort`は、2つの関数を読み込む行です。読み込む元は、同じフォルダの`sorting.py`（H1で作ったファイル）です（04章04）。`time.perf_counter()`は、時間を細かく測るための時計で、2回の差が、かかった秒になります。`for sort in [insertion_sort, merge_sort]:`のように、関数もリストに入れて順に呼べます。`sort.__name__`には、関数の名前が入っています。
 
 ```bash
 cd 04-prog/05-sort

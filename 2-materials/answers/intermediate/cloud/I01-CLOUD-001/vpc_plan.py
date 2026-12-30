@@ -20,13 +20,12 @@ def make_plan(vpc_cidr: str, zones: list[str], tiers: list[str], prefix: int = 2
     """
     vpc = ipaddress.ip_network(vpc_cidr)
     names = [f"{tier}-{zone}" for tier in tiers for zone in zones]
-    blocks = vpc.subnets(new_prefix=prefix)
+    blocks = list(vpc.subnets(new_prefix=prefix))
+    if len(names) > len(blocks):
+        raise ValueError(f"{vpc_cidr} に /{prefix} のサブネットを {len(names)} 個は作れません")
     plan = {}
-    for name in names:
-        try:
-            plan[name] = str(next(blocks))
-        except StopIteration:
-            raise ValueError(f"{vpc_cidr} に /{prefix} のサブネットを {len(names)} 個は作れません") from None
+    for name, block in zip(names, blocks):
+        plan[name] = str(block)
     return plan
 
 

@@ -4,7 +4,7 @@ title: モデルの比べ方
 level: 中級
 area: AI・機械学習
 required: true
-time_min: 80
+time_min: 85
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -169,6 +169,41 @@ flowchart TD
   CV --> CP["compare<br>平均の小さい順に並べる"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**番号のかたまりを作る**：`list(range(a, b))`は、`a`から`b - 1`までの番号のリストです。リストどうしは`+`でつなげます。`n % k`は余りなので、前の余りの数のかたまりだけ、1つ大きくします。
+
+```pycon
+>>> n, k = 10, 3
+>>> [n // k + (1 if i < n % k else 0) for i in range(k)]
+[4, 3, 3]
+>>> list(range(4, 7))
+[4, 5, 6]
+>>> list(range(0, 4)) + list(range(7, 10))
+[0, 1, 2, 3, 7, 8, 9]
+>>> x = ["a", "b", "c", "d"]
+>>> [x[i] for i in [0, 2]]
+['a', 'c']
+```
+
+**関数を受け取って呼ぶ**：設計の`model`と`score`は、関数です。関数を引数で受け取り、中で呼べます（01章01の時計と同じ考え方）。辞書の値にも、関数を入れられます。
+
+```pycon
+>>> def mean_model(train_x, train_y, valid_x):
+...     m = sum(train_y) / len(train_y)
+...     return [m for _ in valid_x]
+...
+>>> models = {"平均": mean_model}
+>>> models["平均"]([1, 2], [10, 20], ["p", "q"])
+[15.0, 15.0]
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `14-aiml/02-model-select/model_select.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -196,6 +231,32 @@ touch 14-aiml/02-model-select/model_select.py
     | `rolling_origin(n, initial, horizon)` | 最初の`initial`個で学習し、次の`horizon`個で確かめる。学習の期間を`horizon`ずつ延ばして繰り返す。確かめが`n`までに入りきらない回は作らない |
     | `cross_validate(model, x, y, folds, score)` | 分け方ごとに、学習の番号の`x`・`y`と確かめの番号の`x`をモデルに渡し、`score(確かめのy, 予測)`を計算して、リストで返す |
     | `compare(models, x, y, folds, score)` | `{名前: モデル}`の全部を交差検証し、平均の小さい順に`[(名前, 平均, 各回のリスト), …]`を返す |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="14-aiml/02-model-select/model_select.py（ファイル全体の形）"
+"""交差検証で、モデルとハイパーパラメータを選ぶ。"""
+
+
+def kfold(n, k):
+    """0..n-1 を、順番のまま k 個のかたまりに分け、[(学習の番号, 確かめの番号), …] を返す。"""
+    ...  # 自分で書く
+
+
+def rolling_origin(n, initial, horizon):
+    """時間の順を守る分け方。最初の initial 個で学習し、次の horizon 個で確かめる。これを horizon ずつ進める。"""
+    ...  # 自分で書く
+
+
+def cross_validate(model, x, y, folds, score):
+    """分け方ごとに、学習の番号で学習し、確かめの番号で score を計算して、リストで返す。"""
+    ...  # 自分で書く
+
+
+def compare(models, x, y, folds, score):
+    """{名前: モデル} を交差検証し、平均の小さい順に [(名前, 平均, 各回のリスト), …] を返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

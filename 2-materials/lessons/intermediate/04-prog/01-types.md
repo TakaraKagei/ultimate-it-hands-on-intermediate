@@ -4,7 +4,7 @@ title: 型と値のしくみ
 level: 中級
 area: プログラミング
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -201,6 +201,42 @@ flowchart TD
   T["合計 1000円・3人"] --> B["split_bill<br>→ [334, 333, 333]<br>合計は必ず1000"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**`Decimal`の計算と切り捨て**：01章02で試した`Decimal`は、`int`と掛け算・引き算ができます。`quantize(Decimal("1"), rounding=ROUND_DOWN)`は、「1の位まで、切り捨てで」そろえます。
+
+```pycon
+>>> from decimal import ROUND_DOWN, Decimal
+>>> total = Decimal("0")
+>>> total += Decimal("480") * 2
+>>> total
+Decimal('960')
+>>> Decimal(90) * (1 - Decimal("0.3"))
+Decimal('63.0')
+>>> (Decimal(90) * (1 - Decimal("0.3"))).quantize(Decimal("1"), rounding=ROUND_DOWN)
+Decimal('63')
+>>> int(Decimal("62.9").quantize(Decimal("1"), rounding=ROUND_DOWN))
+62
+```
+
+**`divmod`**：`divmod(a, b)`は、`a // b`（商）と`a % b`（余り）を、タプルでまとめて返します。
+
+```pycon
+>>> divmod(1000, 3)
+(333, 1)
+>>> base, rest = divmod(1000, 3)
+>>> [base + 1 if i < rest else base for i in range(3)]
+[334, 333, 333]
+```
+
+`base + 1 if i < rest else base`は、初級で試した条件式です。前の`rest`人だけ、1円多くなります。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `04-prog/01-types/money.py`（作業フォルダ`1-workspace`の中）
 
 まず、フォルダと空のファイルを作ります。
@@ -231,6 +267,29 @@ VS Codeで作ったファイルを開き、次の設計を見ながら、コー�
     | `subtotal(items)` | `items`（`[(価格の文字列, 個数), ...]`）の小計を`Decimal`で返す。注文がなければ0 |
     | `apply_discount(amount, rate)` | `amount`円を`rate`（`"0.3"`のような文字列）だけ割り引き、1円未満を切り捨てた`int`を返す |
     | `split_bill(total, people)` | `total`円を`people`人で割り勘した金額のリストを返す。合計は必ず`total`と同じにする。割り切れない分は、前の人から1円ずつ多く払う。`people`が1未満なら`ValueError`を起こす |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="04-prog/01-types/money.py（ファイル全体の形）"
+"""お会計の金額を、1円もずれずに計算する関数。"""
+
+from decimal import ROUND_DOWN, Decimal
+
+
+def subtotal(items):
+    """items（[(価格の文字列, 個数), ...]）の小計を Decimal で返す。"""
+    ...  # 自分で書く
+
+
+def apply_discount(amount, rate):
+    """amount 円を rate（"0.3" のような文字列）だけ割り引き、1円未満を切り捨てた int を返す。"""
+    ...  # 自分で書く
+
+
+def split_bill(total, people):
+    """total 円を people 人で割り勘した金額のリストを返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

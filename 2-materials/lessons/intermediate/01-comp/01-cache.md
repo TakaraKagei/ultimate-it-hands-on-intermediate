@@ -4,7 +4,7 @@ title: キャッシュとメモリの階層
 level: 中級
 area: コンピュータ
 required: true
-time_min: 70
+time_min: 80
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -148,6 +148,64 @@ flowchart TD
   GL --> S
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**型ヒント**：設計の`max_items: int`や`-> int`のように、引数の後ろの`: 型`や、`)`の後ろの`-> 型`を**型ヒント**と呼びます。「ここには、この型の値を入れる・返す」という、読む人への説明です。Pythonは、実行するときには確かめません（違う型を入れても動きます）。くわしくは04章03で学び、型の誤りを見つける道具（mypy）も使います。
+
+```pycon
+>>> def twice(n: int) -> int:
+...     return n * 2
+...
+>>> twice(3)
+6
+>>> twice("ab")
+'abab'
+```
+
+**関数を引数にする**：`clock=time.monotonic`のように、`()`を付けずに関数の名前を書くと、関数そのものを渡せます。受け取った側は、`clock()`と`()`を付けて呼びます。`time.monotonic()`は、ある時点からの経過秒を返す時計です。テストでは、決まった数を返す自分の関数を渡せば、「時間がたった」ことにできます。
+
+```pycon
+>>> import time
+>>> clock = time.monotonic
+>>> clock() > 0
+True
+>>> now = 100.0
+>>> def fake_clock():
+...     return now
+...
+>>> fake_clock()
+100.0
+>>> now = 110.0
+>>> fake_clock()
+110.0
+```
+
+`fake_clock`は、外の変数`now`を、呼ばれたときに読みます。だから`now`を変えると、返す時刻も変わります。
+
+**`OrderedDict`**：初級の16章01で試した、入れた順番を覚える辞書です。もう一度だけ、設計で使う3つの動きを確かめます。
+
+```pycon
+>>> from collections import OrderedDict
+>>> d = OrderedDict()
+>>> d["a"] = 1
+>>> d["b"] = 2
+>>> d["c"] = 3
+>>> d.move_to_end("a")
+>>> list(d)
+['b', 'c', 'a']
+>>> d.popitem(last=False)
+('b', 2)
+>>> d.pop("zzz", None)
+```
+
+`d.pop(キー, None)`は、キーがあれば消して値を返し、なければ`None`を返します（エラーになりません）。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `01-comp/01-cache/ttl_cache.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -171,6 +229,42 @@ touch 01-comp/01-cache/ttl_cache.py
     | `invalidate(self, key)` | その`key`を消す。なくてもエラーにしない |
     | `stats(self)` | `{"hits": …, "misses": …, "hit_rate": …}`を返す。まだ1回も使っていなければ`hit_rate`は`0.0` |
     | `__len__(self)` | 入っている数を返す |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="01-comp/01-cache/ttl_cache.py（ファイル全体の形）"
+"""期限（TTL）と、入れられる数の上限があるキャッシュ。"""
+
+import time
+from collections import OrderedDict
+
+
+class TTLCache:
+    def __init__(self, max_items: int, ttl_seconds: float, clock=time.monotonic):
+        ...  # 自分で書く
+
+    def get(self, key):
+        """あって期限内なら値を返し、使った印として最後に動かす。なければ None。"""
+        ...  # 自分で書く
+
+    def set(self, key, value) -> None:
+        """値を入れる。多すぎたら、いちばん長く使われていないものを追い出す。"""
+        ...  # 自分で書く
+
+    def get_or_load(self, key, loader):
+        """キャッシュになければ loader(key) で読み、入れてから返す。"""
+        ...  # 自分で書く
+
+    def invalidate(self, key) -> None:
+        """その key を消す（元のデータが変わったとき）。なくてもエラーにしない。"""
+        ...  # 自分で書く
+
+    def stats(self) -> dict:
+        ...  # 自分で書く
+
+    def __len__(self) -> int:
+        ...  # 自分で書く
+```
 
 **書き方のヒント**
 

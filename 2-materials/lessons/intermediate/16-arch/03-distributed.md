@@ -4,7 +4,7 @@ title: 分散システムの難しさ
 level: 中級
 area: システム設計
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -175,6 +175,54 @@ flowchart LR
   AD --> WR
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**写しを持つ・同じ値で始める**：`dict(辞書)`は、辞書の写しを作ります。外の辞書が後で変わっても、写しは変わりません。`{item: 1 for item in 辞書}`は、どのキーも1で始まる辞書です。
+
+```pycon
+>>> stock = {"beans": 10, "milk": 5}
+>>> mine = dict(stock)
+>>> stock["beans"] = 0
+>>> mine
+{'beans': 10, 'milk': 5}
+>>> {item: 1 for item in mine}
+{'beans': 1, 'milk': 1}
+```
+
+**タプルで比べる・やり直す**：タプルどうしは`==`や`!=`で、中身をまとめて比べられます。`for _ in range(回数):`は、番号を使わずに、決まった回数だけくり返す書き方です（`_`は「使わない変数」の印）。
+
+```pycon
+>>> ("beans", 2) != ("beans", 2)
+False
+>>> ("beans", 2) != ("beans", 3)
+True
+>>> tries = 0
+>>> for _ in range(5):
+...     tries += 1
+...     if tries == 3:
+...         break
+...
+>>> tries
+3
+```
+
+**`RuntimeError`**：`RuntimeError`は、「動かしている途中で、どうにもならなくなった」ことを表す例外です。決まった回数やってもだめなときに使います。
+
+```pycon
+>>> try:
+...     raise RuntimeError("beans の在庫を、5 回やってもうまく書きかえられませんでした")
+... except RuntimeError as e:
+...     print(e)
+...
+beans の在庫を、5 回やってもうまく書きかえられませんでした
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `16-arch/03-distributed/inventory.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -196,6 +244,34 @@ touch inventory.py
     - `read(self, item)`：`(在庫, 版番号)`を返します
     - `write(self, item, value, expected_version)`：版番号が`expected_version`と同じなら、在庫を`value`にし、版番号を進めて`True`。ちがえば何もせず`False`
 3. 関数`adjust(inventory, item, delta, max_tries=5)`：`read`して`write(item, 在庫 + delta, 版)`を試します。`False`なら、読み直してやり直します。`max_tries`回だめなら`RuntimeError`にします。成功したら、新しい在庫を返します。
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="16-arch/03-distributed/inventory.py（ファイル全体の形）"
+"""いくつもの店舗から使われる在庫。再送と、同時の書きかえに強くする。"""
+
+
+class Inventory:
+    def __init__(self, stock):
+        ...  # 自分で書く
+
+    def reserve(self, key, item, qty):
+        """在庫を qty 減らす。同じ key なら、2回目からは前と同じ結果を返すだけ。"""
+        ...  # 自分で書く
+
+    def read(self, item):
+        """(在庫, 版番号) を返す。"""
+        ...  # 自分で書く
+
+    def write(self, item, value, expected_version):
+        """版番号が expected_version のままなら書きかえて True。変わっていたら何もせず False。"""
+        ...  # 自分で書く
+
+
+def adjust(inventory, item, delta, max_tries=5):
+    """在庫を delta だけ増減する。ほかの店舗とぶつかったら、読み直してやり直す。"""
+    ...  # 自分で書く
+```
+
 <!-- /design -->
 
 できたら、2つの問題を試します。

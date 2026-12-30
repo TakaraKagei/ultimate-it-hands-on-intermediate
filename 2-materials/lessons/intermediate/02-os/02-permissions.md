@@ -4,7 +4,7 @@ title: ユーザーと権限の設計
 level: 中級
 area: OSとLinux
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -190,6 +190,76 @@ flowchart LR
   CMD --> REV["レビューしてから<br>本番で動かす"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**8進数**：権限の`750`は、8進数の数です。`int(文字, 8)`で数にでき、Pythonの中では`0o750`と書けます。`oct(数)`で、8進数の文字に戻せます。
+
+```pycon
+>>> int("750", 8)
+488
+>>> 0o750
+488
+>>> oct(488)
+'0o750'
+```
+
+**3ビットずつ取り出す**：`>>`で右にずらし、`& 7`（2進数の`111`）で下の3ビットだけを残します。`&`は`>>`より後に計算されます。
+
+```pycon
+>>> mode = 0o750
+>>> mode >> 6 & 7
+7
+>>> mode >> 3 & 7
+5
+>>> mode & 7
+0
+```
+
+**ビットを立てる・確かめる**：`|`は「どちらかが1なら1」です。`mode |= 1 << 2`は、`mode = mode | (1 << 2)`と同じで、右から3番目のビットを1にします。必要なビットが全部あるかは、`&`で重ねて、元と同じになるかで確かめます。`==`は`&`より後に計算されるので、`bits & need == need`は`(bits & need) == need`と同じです。
+
+```pycon
+>>> mode = 0
+>>> mode |= 1 << 2
+>>> mode |= 1 << 0
+>>> mode
+5
+>>> R, W, X = 4, 2, 1
+>>> bits = R | X
+>>> need = R | X
+>>> bits & need == need
+True
+>>> need = W | X
+>>> bits & need == need
+False
+```
+
+`R, W, X = 4, 2, 1`のように、`=`の左に名前を並べると、右の値を順に入れられます。
+
+**`all`**：`all(くり返せるもの)`は、全部が`True`のときだけ`True`を返します（初級の`any`の反対）。
+
+```pycon
+>>> all(c in "01234567" for c in "750")
+True
+>>> all(c in "01234567" for c in "759")
+False
+```
+
+**途中のフォルダを作る**：`strip("/")`で両はしの`/`を除き、`split("/")`で分けます。`parts[:i]`で前からi個を取り出し、`"/".join(...)`でつなぎます。
+
+```pycon
+>>> parts = "/srv/komorebi/sales/a.csv".strip("/").split("/")
+>>> parts
+['srv', 'komorebi', 'sales', 'a.csv']
+>>> "/" + "/".join(parts[:2])
+'/srv/komorebi'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `02-os/02-permissions/perm.py`と`shared_fixed.json`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -212,6 +282,40 @@ cp 02-os/02-permissions/shared.json 02-os/02-permissions/shared_fixed.json
     | `bits_for(user, entry, users)` | その人に当てはまる3ビット（0〜7）を返す。`root`なら7。所有者なら所有者の分、グループに入っていればグループの分、どちらでもなければその他の分 |
     | `allowed(user, action, path, tree, users)` | `action`は`read`・`write`（ファイル）、`list`・`create`（フォルダ）。途中のフォルダ全部に`x`が要る。`read`は`r`、`write`は`w`、`list`は`r`と`x`、`create`は`w`と`x`が要る。知らない操作・知らないパス・ファイルとフォルダの取り違えは`ValueError` |
     | `to_commands(tree)` | `tree`の順に、1件ごとに`sudo chown 所有者:グループ パス`と`sudo chmod 数字 パス`の2行を作り、リストで返す |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="02-os/02-permissions/perm.py（ファイル全体の形）"
+"""Linuxのファイルの権限（所有者・グループ・その他 × 読む・書く・実行）を確かめる道具。"""
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+R, W, X = 4, 2, 1
+
+
+def parse_mode(text: str) -> int:
+    """"750" や "rwxr-x---" を、数（0o750）にする。"""
+    ...  # 自分で書く
+
+
+def to_symbolic(mode: int) -> str:
+    """0o750 を "rwxr-x---" にする。"""
+    ...  # 自分で書く
+
+
+def bits_for(user: str, entry: dict, users: dict) -> int:
+    """その人に当てはまる3ビット（0〜7）を返す。所有者なら所有者の分だけを見る。"""
+    ...  # 自分で書く
+
+
+def allowed(user: str, action: str, path: str, tree: list[dict], users: dict) -> bool:
+    """user が path に action（read・write・list・create）をできるか。"""
+    ...  # 自分で書く
+
+
+def to_commands(tree: list[dict]) -> list[str]:
+    """サーバーで同じ権限にするための chown・chmod のコマンドを返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

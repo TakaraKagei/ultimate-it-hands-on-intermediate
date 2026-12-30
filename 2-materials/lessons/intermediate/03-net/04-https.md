@@ -4,7 +4,7 @@ title: HTTPの詳細とTLS
 level: 中級
 area: ネットワーク
 required: true
-time_min: 90
+time_min: 100
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -226,6 +226,84 @@ flowchart TD
   D["days_left<br>期限まで何日"] --> I
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**答えを分ける**：`partition`はバイトにも使えます。`split(" ", 2)`は、前から2回だけ分けるので、3つめに残りの全部（空白を含む）が入ります。
+
+```pycon
+>>> data = b"HTTP/1.1 201 Created\r\nContent-Length: 2\r\n\r\nok"
+>>> head, _, rest = data.partition(b"\r\n\r\n")
+>>> head
+b'HTTP/1.1 201 Created\r\nContent-Length: 2'
+>>> rest
+b'ok'
+>>> "HTTP/1.1 404 Not Found".split(" ", 2)
+['HTTP/1.1', '404', 'Not Found']
+```
+
+**`*`でまとめて受け取る**：`=`の左で名前の前に`*`を付けると、「残り全部」をリストで受け取れます。
+
+```pycon
+>>> status_line, *header_lines = ["HTTP/1.1 200 OK", "Host: a", "Server: b"]
+>>> status_line
+'HTTP/1.1 200 OK'
+>>> header_lines
+['Host: a', 'Server: b']
+>>> first, *rest = ["only"]
+>>> rest
+[]
+```
+
+**`or`で「なければこちら」**：`A or B`は、`A`が空や`None`なら`B`を、そうでなければ`A`を返します。`isinstance(値, 型)`は、値がその型かを確かめます。
+
+```pycon
+>>> server_hostname = None
+>>> server_hostname or "127.0.0.1"
+'127.0.0.1'
+>>> server_hostname = "shop.komorebi.test"
+>>> server_hostname or "127.0.0.1"
+'shop.komorebi.test'
+>>> isinstance("{}", str)
+True
+>>> isinstance(b"{}", str)
+False
+```
+
+**`is not None`**：`x is not None`は「`x`が`None`ではない」です。`None`かどうかは`is`で比べます。
+
+```pycon
+>>> https_resp = None
+>>> https_resp is not None
+False
+```
+
+**証明書の期限**：`ssl.cert_time_to_seconds(文字)`は、証明書の期限の文字を、1970年からの秒にします。1日は86400秒なので、`// 86400`で日数（切り捨て）になります。
+
+```pycon
+>>> import ssl
+>>> ssl.cert_time_to_seconds("Mar 22 07:16:46 2027 GMT")
+1805699806
+>>> now = ssl.cert_time_to_seconds("Mar 1 07:16:46 2027 GMT")
+>>> int((ssl.cert_time_to_seconds("Mar 22 07:16:46 2027 GMT") - now) // 86400)
+21
+```
+
+**証明書の中身から名前を取り出す**：`getpeercert()`の`subject`は、`((("commonName", "名前"),), …)`のような、タプルの中のタプルです。`dict(x[0] for x in …)`で、辞書にできます。
+
+```pycon
+>>> subject = ((("countryName", "JP"),), (("commonName", "shop.komorebi.test"),))
+>>> dict(x[0] for x in subject)
+{'countryName': 'JP', 'commonName': 'shop.komorebi.test'}
+>>> dict(x[0] for x in subject).get("commonName")
+'shop.komorebi.test'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `03-net/04-https/tls_check.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -257,6 +335,40 @@ touch tls_check.py
     | 1行目 | `メソッド パス HTTP/1.1` |
     | ヘッダー | `Host`（`server_hostname`か`host`）、`Connection: close`。本文があれば`Content-Type: application/json`と`Content-Length` |
     | 区切り | 行の終わりは`\r\n`。ヘッダーの後に、空の行（`\r\n`） |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="03-net/04-https/tls_check.py（ファイル全体の形）"
+"""HTTPS のサーバーを調べる道具：HTTP のやりとりを自分で組み立て、証明書と転送を確かめる。"""
+
+import socket
+import ssl
+import time
+
+
+def _context(cafile):
+    ...  # 自分で書く
+
+
+def fetch(host, port, path="/", method="GET", body=None, cafile=None, server_hostname=None, use_tls=True, timeout=3):
+    """HTTP/1.1 のリクエストを送り、{status, reason, headers（小文字のキー）, body, tls} を返す。"""
+    ...  # 自分で書く
+
+
+def days_left(not_after: str, now: float) -> int:
+    """証明書の notAfter（"Mar 22 07:16:46 2027 GMT"）まで、あと何日か（切り捨て）。"""
+    ...  # 自分で書く
+
+
+def inspect_tls(host, port, cafile=None, server_hostname=None, now=None, timeout=3):
+    """証明書を確かめ、{verified, error, version, subject_cn, san, not_after, days_left} を返す。"""
+    ...  # 自分で書く
+
+
+def findings(tls_info: dict, https_resp: dict | None, http_resp: dict | None, warn_days: int = 30) -> list[str]:
+    """HTTPS の設定で、直したほうがよいことを並べる。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

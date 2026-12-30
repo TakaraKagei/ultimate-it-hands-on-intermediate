@@ -4,7 +4,7 @@ title: 取り消しと書き直し
 level: 中級
 area: Git・GitHub
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -212,6 +212,42 @@ flowchart TD
   C -->|"revert"| RV["git revert --no-edit commit"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**`*args`（いくつでも受け取る）**：下準備の関数`git(repo, *args)`の`*args`は、「残りの引数を、いくつでも、タプルにまとめて受け取る」という書き方です。リストの中で`*args`と書くと、そのタプルを広げて並べます。
+
+```pycon
+>>> def show(repo, *args):
+...     print(args)
+...     print(["git", "-C", repo, *args])
+...
+>>> show("shop", "log", "--oneline")
+('log', '--oneline')
+['git', '-C', 'shop', 'log', '--oneline']
+>>> show("shop", "status")
+('status',)
+['git', '-C', 'shop', 'status']
+```
+
+`git(repo, "branch", "-r")`と呼ぶと、`["git", "-C", "shop", "branch", "-r"]`というコマンドになります。`-C フォルダ`は、「そのフォルダで実行する」というgitの指定です。`subprocess.run`の`check=True`は、初級05章03で試しました（コマンドが失敗したら`CalledProcessError`を起こす）。
+
+**空の文字で「なかった」を見分ける**：コマンドが何も表示しなければ、`stdout.strip()`は空の文字`""`です。
+
+```pycon
+>>> "  \n".strip()
+''
+>>> "  \n".strip() != ""
+False
+>>> "  origin/main\n".strip() != ""
+True
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `05-git/01-undo/undo.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -245,6 +281,40 @@ touch 05-git/01-undo/undo.py
     | `is_head(repo, commit)` | `commit`が、今の最新のコミット（`HEAD`）なら`True` |
     | `choose_undo(repo, commit)` | まだpushしていない最新のコミットなら`"reset"`、それ以外は`"revert"`を返す |
     | `undo(repo, commit)` | `choose_undo`で選んだ方法で取り消し、選んだ方法を返す。resetは`git reset --soft HEAD~1`、revertは`git revert --no-edit コミット` |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="05-git/01-undo/undo.py（ファイル全体の形）"
+"""間違えたコミットを、安全なやり方で取り消す。"""
+
+import subprocess
+
+
+def git(repo, *args):
+    """repo で git コマンドを実行し、出力の文字列を返す。失敗したら CalledProcessError を起こす。"""
+    result = subprocess.run(["git", "-C", str(repo), *args], capture_output=True, text=True, check=True)
+    return result.stdout.strip()
+
+
+def is_pushed(repo, commit):
+    """commit が、リモートのどれかのブランチに含まれていれば True を返す。"""
+    ...  # 自分で書く
+
+
+def is_head(repo, commit):
+    """commit が、今いるブランチの最新のコミット（HEAD）なら True を返す。"""
+    ...  # 自分で書く
+
+
+def choose_undo(repo, commit):
+    """取り消し方を "reset" か "revert" で返す。"""
+    ...  # 自分で書く
+
+
+def undo(repo, commit):
+    """choose_undo で選んだ方法で commit を取り消し、選んだ方法を返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

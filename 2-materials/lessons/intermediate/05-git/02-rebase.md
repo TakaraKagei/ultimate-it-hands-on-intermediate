@@ -4,7 +4,7 @@ title: rebaseと履歴の整理
 level: 中級
 area: Git・GitHub
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -200,6 +200,38 @@ flowchart TD
   J -->|"どれかいいえ"| F["False"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**表示された2つの数を受け取る**：`git rev-list --left-right --count`は、`"2\t3"`のように、2つの数を表示します。`split()`で分け、`=`の左に2つの名前を並べて受け取ります。
+
+```pycon
+>>> behind, ahead = "2\t3".split()
+>>> behind
+'2'
+>>> int(ahead)
+3
+>>> base, branch = "main", "feature/12-menu"
+>>> f"{base}...{branch}"
+'main...feature/12-menu'
+```
+
+**何もないときは空のリスト**：`"".splitlines()`は空のリストです。並べたリストは`sorted()`で作れます。
+
+```pycon
+>>> "menu.py\napp.py".splitlines()
+['menu.py', 'app.py']
+>>> sorted("menu.py\napp.py".splitlines())
+['app.py', 'menu.py']
+>>> "".splitlines()
+[]
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `05-git/02-rebase/branch_status.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -222,6 +254,39 @@ touch 05-git/02-rebase/branch_status.py
     | `has_merge_commits(repo, branch, base)` | `base`から`branch`までのあいだに、マージコミットがあれば`True` |
     | `changed_files(repo, branch, base)` | `branch`で変更したファイルの名前を、並べたリストで返す（`base`側の変更は入れない） |
     | `ready_for_pr(repo, branch, base)` | 進みが1以上、遅れが0、マージコミットなし、のときだけ`True` |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="05-git/02-rebase/branch_status.py（ファイル全体の形）"
+"""ブランチが、PRを出せる状態かを調べる。"""
+
+import subprocess
+
+
+def git(repo, *args):
+    """repo で git コマンドを実行し、出力の文字列を返す。"""
+    ...  # 自分で書く
+
+
+def ahead_behind(repo, branch, base):
+    """branch が base より何コミット進んでいて、何コミット遅れているかを (ahead, behind) で返す。"""
+    ...  # 自分で書く
+
+
+def has_merge_commits(repo, branch, base):
+    """base から branch までのあいだに、マージコミットがあれば True を返す。"""
+    ...  # 自分で書く
+
+
+def changed_files(repo, branch, base):
+    """branch で変更したファイルの名前を、並べたリストで返す。"""
+    ...  # 自分で書く
+
+
+def ready_for_pr(repo, branch, base):
+    """PRを出せる状態なら True。base より進んでいて、遅れがなく、マージコミットがないこと。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

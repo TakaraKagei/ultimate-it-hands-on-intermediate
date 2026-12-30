@@ -4,7 +4,7 @@ title: メッセージキューで分ける
 level: 中級
 area: システム設計
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -153,6 +153,49 @@ flowchart TD
   S -->|"失敗・3回目"| L["DLQ に send<br>→ delete → True"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**メッセージの形**：キューから取り出したメッセージは、3つのものを持っています。`message.body`（中身の文字）・`message.receipt_handle`（消すときの札）・`message.receive_count`（何回取り出されたか）です。ここでは、`types.SimpleNamespace`で、同じ形のものを作って試します（14章03）。
+
+```pycon
+>>> import json
+>>> from types import SimpleNamespace
+>>> body = json.dumps({"type": "receipt", "order_id": "A-1001", "email": "guest@example.com"})
+>>> message = SimpleNamespace(body=body, receipt_handle="h-1", receive_count=3)
+>>> job = json.loads(message.body)
+>>> f"ご注文 {job['order_id']} のレシート"
+'ご注文 A-1001 のレシート'
+>>> message.receive_count >= 3
+True
+```
+
+**失敗しても外へ出さない**：`try`の中で例外が起きたら、`except`で受け止めて、ログを出して`return True`します。`except`の中で`return`すると、その下の行は動きません。
+
+```pycon
+>>> def work(fail):
+...     try:
+...         if fail:
+...             raise OSError("メールのサーバーにつながらない")
+...     except Exception as e:
+...         print("送れなかった：", e)
+...         return True
+...     print("消す")
+...     return True
+...
+>>> work(False)
+消す
+True
+>>> work(True)
+送れなかった： メールのサーバーにつながらない
+True
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `16-arch/02-queue/worker.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -171,6 +214,29 @@ touch worker.py
     - `json.loads(message.body)`で中身を読み、`mailer.send(email, 件名, order_id)`で送る。件名は`f"ご注文 {order_id} のレシート"`
     - 送れたら、`queue.delete(message.receipt_handle)`で消して、`True`を返す
     - 送れなかったら（例外が起きたら）、警告のログを出す。`message.receive_count`が`MAX_ATTEMPTS`以上なら、`dead_letter.send(message.body)`でDLQに移し、元のキューから消す。どちらの場合も、例外は外へ出さず、`True`を返す
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="16-arch/02-queue/worker.py（ファイル全体の形）"
+"""注文のレシートのメールを、キューとワーカーで送る。"""
+
+import json
+import logging
+
+MAX_ATTEMPTS = 3
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+def enqueue_receipt(queue, order_id, email):
+    """レシートの仕事を、JSON の文字列にしてキューに入れる。"""
+    ...  # 自分で書く
+
+
+def work_once(queue, dead_letter, mailer):
+    """メッセージを1つ処理する。処理するものがなければ False を返す。"""
+    ...  # 自分で書く
+```
+
 <!-- /design -->
 
 できたら、ランチのピーク（30件の注文）で比べます。注文7・14・21は、メールのサーバーが混んでいて最初の1回だけ失敗します。注文25は、メールアドレスの間違いです。

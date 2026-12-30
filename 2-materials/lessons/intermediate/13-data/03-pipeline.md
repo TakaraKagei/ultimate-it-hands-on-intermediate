@@ -4,7 +4,7 @@ title: パイプラインを自動で動かす
 level: 中級
 area: データ
 required: true
-time_min: 80
+time_min: 95
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -180,6 +180,102 @@ flowchart TD
   R --> WA["write_atomic<br>一時ファイル→置き換え"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**文字をファイルのように読み書きする**：`io.StringIO()`は、メモリの中の「文字のファイル」です。`csv.writer`で書きこみ、`getvalue()`で、書いた文字全部を取り出せます。`lineterminator="\n"`で、行の終わりを`\n`にします。読むときは、`csv.DictReader(io.StringIO(文字))`と渡します。
+
+```pycon
+>>> import csv, io
+>>> out = io.StringIO()
+>>> writer = csv.writer(out, lineterminator="\n")
+>>> writer.writerow(["date", "store", "qty"])
+15
+>>> writer.writerow(["2027-03-01", "三条", 12])
+17
+>>> out.getvalue()
+'date,store,qty\n2027-03-01,三条,12\n'
+>>> [row["store"] for row in csv.DictReader(io.StringIO(out.getvalue()))]
+['三条']
+```
+
+`writerow`が返す数は、書いた文字の数です。
+
+**はじめの値を決めた辞書**：`collections.defaultdict(関数)`は、ないキーを読んだとき、関数で作った値を入れてくれる辞書です。`lambda: [0, 0]`なら、`[個数, 金額]`の入れ物が自動でできます。
+
+```pycon
+>>> from collections import defaultdict
+>>> totals = defaultdict(lambda: [0, 0])
+>>> totals["三条"][0] += 3
+>>> totals["三条"][1] += 1440
+>>> totals["北山"][0] += 1
+>>> dict(totals)
+{'三条': [3, 1440], '北山': [1, 0]}
+>>> ["2027-03-01", "三条", *totals["三条"]]
+['2027-03-01', '三条', 3, 1440]
+```
+
+**一時ファイルに書いてから置き換える**：`tempfile.mkstemp(dir=フォルダ)`は、そのフォルダに、ほかと重ならない名前の一時ファイルを作り、（番号, パス）を返します。`os.fdopen(番号, "w", …)`で、その番号のファイルを開いて書きます。`os.replace(元, 先)`は、名前を一度に置き換えます（読む人には、書きかけのファイルが見えません）。
+
+```pycon
+>>> import os, tempfile
+>>> from pathlib import Path
+>>> fd, tmp = tempfile.mkstemp(dir=".", prefix=".try.", suffix=".tmp")
+>>> with os.fdopen(fd, "w", encoding="utf-8") as f:
+...     f.write("できあがり\n")
+...
+6
+>>> os.replace(tmp, "try.csv")
+>>> Path("try.csv").read_text(encoding="utf-8")
+'できあがり\n'
+>>> os.unlink("try.csv")
+```
+
+`6`は、書いた文字の数です。`os.unlink(パス)`は、ファイルを消します。
+
+**失敗したら片付けて、エラーをそのまま伝える**：`except BaseException:`は、どんな中断（Ctrl+Cも）でも受け止めます。片付けたあと、`raise`だけを書くと、受け止めたエラーを、そのままもう一度起こします。
+
+```pycon
+>>> try:
+...     try:
+...         1 / 0
+...     except BaseException:
+...         print("片付けた")
+...         raise
+... except ZeroDivisionError as e:
+...     print("外まで届いた：", e)
+...
+片付けた
+外まで届いた： division by zero
+```
+
+**待つ時間を2倍にする・ないときだけ決める**：`2**i`は2の`i`乗です（`i`が0, 1, 2なら1, 2, 4）。`read or (lambda p: …)`は、`read`が`None`なら、後ろの関数を使います。
+
+```pycon
+>>> [1.0 * 2**i for i in range(3)]
+[1.0, 2.0, 4.0]
+>>> read = None
+>>> read = read or (lambda p: f"{p} を読んだ")
+>>> read("inbox/2027-03-01.csv")
+'inbox/2027-03-01.csv を読んだ'
+```
+
+**日付を1日ずつ進める**：`import datetime as dt`は、`datetime`モジュールを`dt`という短い名前で読み込みます。`dt.timedelta(n)`は、n日です。
+
+```pycon
+>>> import datetime as dt
+>>> first, last = dt.date.fromisoformat("2027-03-01"), dt.date.fromisoformat("2027-03-03")
+>>> (last - first).days
+2
+>>> [(first + dt.timedelta(n)).isoformat() for n in range((last - first).days + 1)]
+['2027-03-01', '2027-03-02', '2027-03-03']
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `13-data/03-pipeline/pipeline.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -213,6 +309,50 @@ touch 13-data/03-pipeline/pipeline.py
     ```
 
     `run_day`の`read`は、ファイルを読む関数（パスを受け取り、文字を返す）です。`None`なら、ふつうにファイルを読みます。テストでは、ここに「ときどき失敗する関数」を渡します。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="13-data/03-pipeline/pipeline.py（ファイル全体の形）"
+"""毎朝の売上の集計を、何度動かしても同じ結果になり、失敗してもやり直せるように動かす。"""
+
+import csv
+import datetime as dt
+import io
+import os
+import tempfile
+import time
+from collections import defaultdict
+from pathlib import Path
+
+
+class TransientError(Exception):
+    """少し待てば直るかもしれない失敗（ネットワークが一時的に切れた、など）。"""
+
+
+def write_atomic(path, text):
+    """書きかけのファイルが見えないように、同じフォルダの一時ファイルに書いてから置き換える。"""
+    ...  # 自分で書く
+
+
+def with_retry(func, attempts=3, wait=1.0, sleep=time.sleep):
+    """TransientError のときだけ、待つ時間を2倍にしながら、attempts 回まで試す。"""
+    ...  # 自分で書く
+
+
+def summarize(day, text):
+    """1日分の CSV の文字から、店ごとの合計を CSV の文字にする。ほかの日の行があれば ValueError。"""
+    ...  # 自分で書く
+
+
+def run_day(day, inbox, outdir, read=None, force=False):
+    """1日分を集計する。"done"（書いた）・"skipped"（もう書いてある）・"waiting"（まだ届いていない）を返す。"""
+    ...  # 自分で書く
+
+
+def backfill(start, end, inbox, outdir, read=None):
+    """start から end までの毎日を run_day し、{日付: 結果} を返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

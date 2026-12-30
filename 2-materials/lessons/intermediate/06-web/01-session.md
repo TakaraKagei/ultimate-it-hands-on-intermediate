@@ -4,7 +4,7 @@ title: Cookieとセッション
 level: 中級
 area: Web
 required: true
-time_min: 100
+time_min: 105
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -248,6 +248,53 @@ flowchart TD
   U --> R["ユーザー名を返す"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**推測できない文字列**：`secrets.token_urlsafe(バイト数)`は、毎回ちがう、推測できない文字列を作ります。URLやCookieにそのまま入れられる文字だけでできています。
+
+```pycon
+>>> import secrets
+>>> len(secrets.token_urlsafe(32)) > 40
+True
+>>> secrets.token_urlsafe(32) == secrets.token_urlsafe(32)
+False
+```
+
+毎回ちがう値なので、ここでは長さと、2回作ったものが同じでないことだけを確かめています。
+
+**時刻の差と比べる**：`datetime`どうしを引くと、`timedelta`（時間の長さ）になります。`timedelta`どうしは`>`で比べられます。
+
+```pycon
+>>> from datetime import datetime, timedelta
+>>> last = datetime(2027, 1, 18, 10, 0)
+>>> now = datetime(2027, 1, 18, 10, 31)
+>>> now - last
+datetime.timedelta(seconds=1860)
+>>> now - last > timedelta(minutes=30)
+True
+```
+
+**最初の`=`だけで分ける・ないキーを消す**：`split("=", 1)`は、最初の`=`で1回だけ分けます。`pop(キー, None)`は、キーがなくてもエラーになりません。
+
+```pycon
+>>> "session_id=ab=c".split("=", 1)
+['session_id', 'ab=c']
+>>> " a=1".strip()
+'a=1'
+>>> d = {"x": 1}
+>>> d.pop("y", None)
+>>> d.pop("x", None)
+1
+>>> d
+{}
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `06-web/01-session/session.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -283,6 +330,47 @@ touch 06-web/01-session/session.py
     |---|---|
     | `parse_cookie(header)` | `Cookie`ヘッダー（`"a=1; session_id=abc"`）を、辞書`{"a": "1", "session_id": "abc"}`にして返す。空なら`{}` |
     | `set_cookie_header(session_id)` | ログインしたときに返す`Set-Cookie`の値を返す。`session_id=…`のあとに`HttpOnly`・`Secure`・`SameSite=Lax`・`Path=/`を付ける |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="06-web/01-session/session.py（ファイル全体の形）"
+"""ログインしたままにするための、セッションの仕組み。"""
+
+import secrets
+from datetime import datetime, timedelta
+
+IDLE_LIMIT = timedelta(minutes=30)  # 30分なにもしなければ、ログアウトする
+COOKIE_NAME = "session_id"
+
+
+class SessionStore:
+    """サーバーの中に、セッションID → (ユーザー名, 最後に使った時刻) を覚えておく入れ物。"""
+
+    def __init__(self):
+        ...  # 自分で書く
+
+    def create(self, user, now):
+        """新しいセッションを作り、推測できないセッションIDを返す。"""
+        ...  # 自分で書く
+
+    def get(self, session_id, now):
+        """セッションIDのユーザー名を返す。ない・期限切れなら None。使ったら、最後に使った時刻を now にする。"""
+        ...  # 自分で書く
+
+    def destroy(self, session_id):
+        """セッションを消す（ログアウト）。ないIDでもエラーにしない。"""
+        ...  # 自分で書く
+
+
+def parse_cookie(header):
+    """Cookie ヘッダー（"a=1; session_id=abc"）を、辞書 {"a": "1", "session_id": "abc"} にして返す。"""
+    ...  # 自分で書く
+
+
+def set_cookie_header(session_id):
+    """ログインしたときに返す Set-Cookie ヘッダーの値を返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

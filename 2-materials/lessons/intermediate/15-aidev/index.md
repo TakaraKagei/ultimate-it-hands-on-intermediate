@@ -14,7 +14,7 @@
 |---|---|---|---|
 | `I01-AIDEV-001` | [テストを先に書いて頼む](01-test-first.md) | 必須 | 70分 |
 | `I01-AIDEV-002` | [ルールとチームの設定](02-team-settings.md) | 必須 | 60分 |
-| `I01-AIDEV-003` | [HooksとSubagentsとMCP](03-hooks.md) | 必須 | 80分 |
+| `I01-AIDEV-003` | [HooksとSubagentsとMCP](03-hooks.md) | 必須 | 90分 |
 
 ```mermaid
 flowchart LR

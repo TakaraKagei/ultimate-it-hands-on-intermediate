@@ -4,7 +4,7 @@ title: メトリクスとアラート
 level: 中級
 area: 運用
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -144,6 +144,50 @@ flowchart TD
   EV --> OUT["12:34 firing 予約APIが遅い"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**パーセンタイル（nearest-rank法）**：小さい順に並べて、`ceil(p / 100 × 個数)`番目の値です。`math.ceil`は切り上げです（初級12章01）。リストの番号は0から始まるので、`- 1`します。
+
+```pycon
+>>> import math
+>>> values = sorted([120, 80, 300, 95, 110, 2000, 90, 100, 105, 85])
+>>> values
+[80, 85, 90, 95, 100, 105, 110, 120, 300, 2000]
+>>> values[math.ceil(50 / 100 * len(values)) - 1]
+100
+>>> values[math.ceil(95 / 100 * len(values)) - 1]
+2000
+>>> "2027-02-14T12:30:05"[11:16]
+'12:30'
+```
+
+10件のうち1件だけ2000ミリ秒でも、p50は100ミリ秒です。p95は、遅い1件をつかまえています。
+
+**記号から関数を選ぶ**：辞書の値に`lambda`を入れておくと、`">"`のような文字から、比べる関数を選べます。
+
+```pycon
+>>> OPS = {">": lambda a, b: a > b, "<": lambda a, b: a < b}
+>>> check = OPS[">"]
+>>> check(0.08, 0.05)
+True
+>>> OPS["<"](0.08, 0.05)
+False
+```
+
+**YAMLを読む**：`yaml.safe_load(文字)`は、YAMLの文字を、辞書やリストにします（`pyyaml`というライブラリ。`requirements.txt`で入っています）。
+
+```pycon
+>>> import yaml
+>>> yaml.safe_load("rules:\n  - name: high_error\n    op: \">\"\n    threshold: 0.05\n")
+{'rules': [{'name': 'high_error', 'op': '>', 'threshold': 0.05}]}
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `12-ops/02-metrics/metrics.py`
@@ -170,6 +214,48 @@ touch 12-ops/02-metrics/metrics.py 12-ops/02-metrics/alerts.yml
     | `evaluate(series, rule)` | 1分ずつ`rule`の条件を当てはめ、`(分, "firing")`・`(分, "resolved")`のリストを返す。条件を`for_minutes`分続けて満たした分に`firing`（`for_minutes`が0なら、満たした最初の分）。`firing`のあと、満たさなくなった分に`resolved` |
 
 4. `if __name__ == "__main__":`の中で、引数のCSVとYAMLを読み、決まりごとに「分・状態・名前（severity）」を表示します。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="12-ops/02-metrics/metrics.py（ファイル全体の形）"
+"""リクエストの記録から、1分ごとのメトリクスを作り、アラートの決まりを当てはめる。"""
+
+import csv
+import math
+import sys
+from pathlib import Path
+
+import yaml
+
+OPS = {">": lambda a, b: a > b, "<": lambda a, b: a < b}
+
+
+def load_requests(path) -> list[dict]:
+    ...  # 自分で書く
+
+
+def percentile(values: list[float], p: float):
+    """nearest-rank 法のパーセンタイル。小さい順に並べて、ceil(p/100 × 個数) 番目。空なら None。"""
+    ...  # 自分で書く
+
+
+def per_minute(requests: list[dict]) -> list[dict]:
+    """1分ごとに、数・エラー率（5xx の割合）・平均・p50・p95 をまとめ、時刻の順に返す。"""
+    ...  # 自分で書く
+
+
+def evaluate(series: list[dict], rule: dict) -> list[tuple[str, str]]:
+    """決まりを1分ずつ当てはめ、(分, "firing" か "resolved") のリストを返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    series = per_minute(load_requests(sys.argv[1]))
+    rules = yaml.safe_load(Path(sys.argv[2]).read_text(encoding="utf-8"))["rules"]
+    for rule in rules:
+        for minute, state in evaluate(series, rule):
+            print(f"{minute}  {state:8} {rule['name']}（{rule['severity']}）")
+```
 
 **書き方のヒント**
 

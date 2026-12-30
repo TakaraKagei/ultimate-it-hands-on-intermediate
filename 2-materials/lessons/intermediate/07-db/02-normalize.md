@@ -4,7 +4,7 @@ title: 表の設計と正規化
 level: 中級
 area: データベース
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -186,6 +186,57 @@ flowchart TD
   O --> I["order_items に入れる<br>unit_price ＝ この行の値段"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**SQLをまとめて実行する**：`sqlite3.connect(":memory:")`は、ファイルを作らず、メモリの中だけにデータベースを作ります（試すのに便利です）。`executescript(SQLの文字)`は、`;`で区切った、いくつものSQLをまとめて実行します。`PRAGMA foreign_keys = ON`は、SQLiteで外部キーの確認を有効にする命令です（SQLiteは、はじめは確かめません）。
+
+```pycon
+>>> import sqlite3
+>>> con = sqlite3.connect(":memory:")
+>>> con.execute("PRAGMA foreign_keys = ON")
+<sqlite3.Cursor object at 0x107b56c40>
+>>> con.executescript("CREATE TABLE menu (id INTEGER PRIMARY KEY, name TEXT UNIQUE, price INTEGER); CREATE TABLE sold (item_id INTEGER REFERENCES menu(id));")
+<sqlite3.Cursor object at 0x107b56cc0>
+>>> con.execute("INSERT INTO sold VALUES (99)")
+Traceback (most recent call last):
+  ...
+sqlite3.IntegrityError: FOREIGN KEY constraint failed
+```
+
+番号99の商品は`menu`にないので、外部キーの確認でエラーになりました。`<sqlite3.Cursor object at …>`は、`execute`が返したもの（カーソル）の表示です。数字は毎回変わります。気にしなくてかまいません。
+
+**あれば何もしない・あれば上書き**：`ON CONFLICT (列) DO NOTHING`は、同じ値がもうあれば何もしません。`DO UPDATE SET price = excluded.price`は、あれば値段を、入れようとした値（`excluded`）で上書きします。
+
+```pycon
+>>> con.execute("INSERT INTO menu (name, price) VALUES ('ブレンド', 450)")
+<sqlite3.Cursor object at 0x107b56dc0>
+>>> con.execute("INSERT INTO menu (name, price) VALUES ('ブレンド', 480) ON CONFLICT (name) DO NOTHING")
+<sqlite3.Cursor object at 0x107b56cc0>
+>>> con.execute("SELECT name, price FROM menu").fetchall()
+[('ブレンド', 450)]
+>>> con.execute("INSERT INTO menu (name, price) VALUES ('ブレンド', 480) ON CONFLICT (name) DO UPDATE SET price = excluded.price")
+<sqlite3.Cursor object at 0x107b56cc0>
+>>> con.execute("SELECT name, price FROM menu").fetchall()
+[('ブレンド', 480)]
+```
+
+**入れた行の番号を取り出す**：`fetchone()`は1行をタプルで返すので、`[0]`で1つめの列を取り出します。
+
+```pycon
+>>> con.execute("SELECT id FROM menu WHERE name = ?", ("ブレンド",)).fetchone()
+(1,)
+>>> con.execute("SELECT id FROM menu WHERE name = ?", ("ブレンド",)).fetchone()[0]
+1
+```
+
+`("ブレンド",)`のように、1つだけのタプルには、最後に`,`が要ります。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `07-db/02-normalize/schema.sql`
@@ -229,6 +280,35 @@ touch 07-db/02-normalize/schema.sql 07-db/02-normalize/load.py
     | `load(con, csv_path)` | CSVの行を、上の図の順番で4つの表に入れる |
 
 4. 最後に、`if __name__ == "__main__":`の中で、`create_db()`と`load()`を呼び、4つの表の行の数を表示します。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/02-normalize/load.py（ファイル全体の形）"
+"""1枚の表（orders_flat.csv）のデータを、正規化した表に入れる。"""
+
+import csv
+import sqlite3
+from pathlib import Path
+
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+def create_db(path=":memory:"):
+    """schema.sql で表を作った接続を返す。外部キーの確認を有効にする。"""
+    ...  # 自分で書く
+
+
+def load(con, csv_path):
+    """CSVの行を、4つの表に入れる。同じお客さま・商品・注文は1回だけ入れる。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    con = create_db()
+    load(con, HERE / "orders_flat.csv")
+    for table in ["customers", "menu_items", "orders", "order_items"]:
+        print(table, con.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+```
 
 **書き方のヒント**
 

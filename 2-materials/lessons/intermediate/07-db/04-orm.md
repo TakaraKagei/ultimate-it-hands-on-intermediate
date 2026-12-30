@@ -4,7 +4,7 @@ title: ORMとマイグレーション
 level: 中級
 area: データベース
 required: true
-time_min: 90
+time_min: 105
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -194,6 +194,69 @@ flowchart TD
   E --> F["python check.py"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**表をクラスで書く**：SQLAlchemyでは、`DeclarativeBase`を受けつぐ`Base`を1つ作り、表ごとに`Base`を受けつぐクラスを書きます。`__tablename__`が表の名前、`Mapped[型]`の欄が列です。`mapped_column(…)`で、主キーや文字数の上限などを決めます。ここでは小さな`Item`の表で試します。
+
+```pycon
+>>> from sqlalchemy import String, create_engine, select
+>>> from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
+>>> class Base(DeclarativeBase):
+...     pass
+...
+>>> class Item(Base):
+...     __tablename__ = "items"
+...     id: Mapped[int] = mapped_column(primary_key=True)
+...     name: Mapped[str] = mapped_column(String(20), unique=True)
+...     note: Mapped[str | None] = mapped_column(String(100))
+...
+>>> engine = create_engine("sqlite://")
+>>> Base.metadata.create_all(engine)
+```
+
+`create_engine("sqlite://")`は、メモリの中だけのSQLiteにつなぎます。`Base.metadata.create_all(engine)`は、クラスから表を作ります（この演習では、表はAlembicで作ります）。`Mapped[str | None]`は「空（`NULL`）でもよい列」です。
+
+**追加して、探す**：`Session`が、データベースとのやりとりをまとめます。`add`で追加し、`flush`でデータベースに送ると、番号（`id`）が付きます。`select(クラス).where(条件)`で探す文を作り、`scalar`で1件（なければ`None`）を取り出します。
+
+```pycon
+>>> session = Session(engine)
+>>> item = Item(name="ブレンド")
+>>> print(item.id)
+None
+>>> session.add(item)
+>>> session.flush()
+>>> item.id
+1
+>>> found = session.scalar(select(Item).where(Item.name == "ブレンド"))
+>>> found.name
+'ブレンド'
+>>> print(session.scalar(select(Item).where(Item.name == "ラテ")))
+None
+>>> session.close()
+```
+
+`flush`の前は`id`が`None`で、後は`1`になりました。`flush`は送るだけで、確定（`commit`）はまだです。
+
+**`*`のあとは名前を付けて渡す**：関数の引数に`*`を書くと、そのあとの引数は、`phone="…"`のように名前を付けないと渡せません。たくさんの引数の取り違えを防げます。
+
+```pycon
+>>> def add(session, *, phone, name):
+...     return f"{name}（{phone}）"
+...
+>>> add(None, phone="090", name="佐藤")
+'佐藤（090）'
+>>> add(None, "090", "佐藤")
+Traceback (most recent call last):
+  ...
+TypeError: add() takes 1 positional argument but 3 were given
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `07-db/04-orm/models.py`
@@ -228,6 +291,29 @@ touch 07-db/04-orm/models.py 07-db/04-orm/repo.py
 
 5. `Reservation`には、0001と同じ`CheckConstraint`（名前も同じ`ck_reservations_party`）を、`__table_args__ = (…,)`で付けます。
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/04-orm/models.py（ファイル全体の形）"
+"""お客さまと予約の表を、Pythonのクラスで表す（SQLAlchemy）。"""
+
+from datetime import date
+
+from sqlalchemy import CheckConstraint, ForeignKey, String
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+
+class Base(DeclarativeBase):
+    pass
+
+
+class Customer(Base):
+    ...  # 自分で書く
+
+
+class Reservation(Base):
+    ...  # 自分で書く
+```
+
 **書き方のヒント**
 
 - 文字数の上限は`mapped_column(String(50))`、重ならないのは`unique=True`
@@ -248,6 +334,8 @@ Generating …/migrations/versions/0002_add_allergy.py ...  done
 ```
 
 `Detected`の行が、`allergy`の1つだけなら、models.pyは0001の表と同じに書けています。ほかの行が出たら、models.pyを見直し、できたファイルを消してから、もう一度作ります。できた`0002_add_allergy.py`を開いて、`upgrade`と`downgrade`の中身を**読んで確かめましょう**。確かめたら、当てて、戻して、また当てます。
+
+できたファイルの読み方です。`import sqlalchemy as sa`は、SQLAlchemyを`sa`という短い名前で読み込む行です。`from typing import Sequence, Union`の`Union[A, B]`は、型ヒントの「AかB」（`A | B`と同じ）、`Sequence`は「リストやタプルのような並び」です。`upgrade()`の`with op.batch_alter_table("reservations") as batch_op:`は、「`reservations`の表を変える準備」です。SQLiteは表の変更が苦手なので、新しい表を作って写す方法で、まとめて変えます。その中の`batch_op.add_column(…)`は、「100文字までの、空でもよい`allergy`の列を足す」という意味です。`downgrade()`の`batch_op.drop_column("allergy")`は、「その列を消す」です。
 
 ```bash
 alembic upgrade head
@@ -270,12 +358,38 @@ alembic upgrade head
     from models import Customer, Reservation
     ```
 
+    `from models import …`は、同じフォルダの`models.py`（上で書いたファイル）から、クラスを読み込む行です。
+
 3. 次の関数を、**中身を自分で考えて**書きます。
 
     | 関数 | すること |
     |---|---|
     | `add_reservation(session, *, phone, name, day, party, allergy=None)` | 電話番号のお客さまを探し、いなければ追加する。予約を追加し、`flush`して、番号の付いた予約を返す。`commit`は呼ぶ側がする |
     | `reservations_on(session, day)` | その日の予約を、番号の順にリストで返す。お客さまもまとめて読み込む（N+1にしない） |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/04-orm/repo.py（ファイル全体の形）"
+"""予約のデータを出し入れする関数（画面やAPIからは、これを呼ぶ）。"""
+
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session, selectinload
+
+from models import Customer, Reservation
+
+
+def add_reservation(session: Session, *, phone: str, name: str, day: date, party: int,
+                    allergy: str | None = None) -> Reservation:
+    """予約を追加する。電話番号のお客さまがいなければ、お客さまも追加する。"""
+    ...  # 自分で書く
+
+
+def reservations_on(session: Session, day: date) -> list[Reservation]:
+    """その日の予約を、番号の順に返す。お客さまの情報も、まとめて読み込んでおく。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

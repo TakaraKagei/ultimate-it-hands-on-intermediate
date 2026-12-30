@@ -4,7 +4,7 @@ title: Terraformの状態ファイル
 level: 中級
 area: DevOps
 required: true
-time_min: 90
+time_min: 95
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -265,6 +265,41 @@ flowchart TD
   SS --> RV
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**同じ値で始まる辞書**：`dict.fromkeys(キーの並び, 値)`は、どのキーも同じ値で始まる辞書を作ります。数を数える前の準備に使えます。
+
+```pycon
+>>> KINDS = ("create", "update", "replace", "delete")
+>>> counts = dict.fromkeys(KINDS, 0)
+>>> counts
+{'create': 0, 'update': 0, 'replace': 0, 'delete': 0}
+>>> counts["delete"] += 1
+>>> counts
+{'create': 0, 'update': 0, 'replace': 0, 'delete': 1}
+```
+
+**入れ子のJSONから取り出す**：Terraformのplanやstateは、辞書とリストが何重にも入っています。`get(キー, [])`で、ないときは空のリストにすると、`for`でそのまま回せます。
+
+```pycon
+>>> instance = {"attributes": {"result": "s3cr3t", "id": "x"}, "sensitive_attributes": [[{"type": "get_attr", "value": "result"}]]}
+>>> for path in instance.get("sensitive_attributes", []):
+...     name = path[0]["value"]
+...     print(name, instance["attributes"].get(name) not in (None, ""))
+...
+result True
+>>> {}.get("resources", [])
+[]
+```
+
+`not in (None, "")`は、「`None`でも空の文字でもない」、つまり値が入っているかを確かめています。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `10-devops/03-terraform-state/tf_review.py`
@@ -293,6 +328,64 @@ touch 10-devops/03-terraform-state/tf_review.py 10-devops/03-terraform-state/.gi
     | `review(plan, state, allow_destroy=False)` | 止めるべきことの文のリストを返す。消えるリソースがあれば（`allow_destroy`が`False`のとき）その文を1つ、次に秘密1つにつき文を1つ |
 
 4. `if __name__ == "__main__":`の中で、引数の2つのファイルを読み、数・名前の変更・要確認を表示します。要確認があれば`sys.exit(1)`で終わります。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="10-devops/03-terraform-state/tf_review.py（ファイル全体の形）"
+"""Terraformの plan と state（JSON）を読んで、レビューに要ることをまとめる。"""
+
+import json
+import sys
+from pathlib import Path
+
+KINDS = ("create", "update", "replace", "delete")
+
+
+def load_json(path) -> dict:
+    ...  # 自分で書く
+
+
+def kind_of(actions: list[str]) -> str:
+    """plan の actions を、create・update・replace・delete・no-op のどれかにする。"""
+    ...  # 自分で書く
+
+
+def summarize(plan: dict) -> dict:
+    """変更の種類ごとの数を返す（no-op と read は数えない）。"""
+    ...  # 自分で書く
+
+
+def destructive(plan: dict) -> list[str]:
+    """消える（作り直しを含む）リソースのアドレスを、名前の順に返す。"""
+    ...  # 自分で書く
+
+
+def moves(plan: dict) -> list[tuple[str, str]]:
+    """名前が変わったリソースを (前のアドレス, 新しいアドレス) のリストで返す。"""
+    ...  # 自分で書く
+
+
+def state_secrets(state: dict) -> list[str]:
+    """state に、値が入ったまま保存されている sensitive な属性を「アドレス.属性」で返す。"""
+    ...  # 自分で書く
+
+
+def review(plan: dict, state: dict, allow_destroy: bool = False) -> list[str]:
+    """レビューで止めるべきことを、文のリストで返す。なければ空。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    plan, state = load_json(sys.argv[1]), load_json(sys.argv[2])
+    counts = summarize(plan)
+    print("変更：" + "、".join(f"{k} {v}" for k, v in counts.items()))
+    for before, after in moves(plan):
+        print(f"名前の変更：{before} → {after}")
+    problems = review(plan, state)
+    for p in problems:
+        print("要確認：" + p)
+    sys.exit(1 if problems else 0)
+```
 
 **書き方のヒント**
 

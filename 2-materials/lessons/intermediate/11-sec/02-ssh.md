@@ -4,7 +4,7 @@ title: 公開鍵暗号とSSH
 level: 中級
 area: セキュリティ
 required: true
-time_min: 90
+time_min: 100
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -222,6 +222,69 @@ flowchart TD
   CFG["config<br>komorebi-prod の設定"] --> G["ssh -G で確かめる"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**base64**：バイトを、英数字と`+`・`/`・`=`だけの文字にする書き方です。公開鍵の真ん中の長い文字が、これです。`b64decode(文字, validate=True)`は、壊れた文字があると`binascii.Error`を起こします。
+
+```pycon
+>>> import base64, binascii
+>>> base64.b64encode(b"\x00\x00\x00\x0bssh-ed25519")
+b'AAAAC3NzaC1lZDI1NTE5'
+>>> base64.b64decode("AAAAC3NzaC1lZDI1NTE5")
+b'\x00\x00\x00\x0bssh-ed25519'
+>>> try:
+...     base64.b64decode("AAA!", validate=True)
+... except binascii.Error as e:
+...     print("壊れている：", e)
+...
+壊れている： Only base64 data is allowed
+```
+
+**例外を言いかえる**：`except`の中で`raise ValueError(...) from None`と書くと、元のエラーの表示を隠して、分かりやすいエラーだけを見せられます。
+
+```pycon
+>>> def parse(text):
+...     try:
+...         return base64.b64decode(text, validate=True)
+...     except binascii.Error:
+...         raise ValueError("base64 の部分が壊れています") from None
+...
+>>> parse("AAA!")
+Traceback (most recent call last):
+  ...
+ValueError: base64 の部分が壊れています
+```
+
+**1つだけのタプルを受け取る・行を分ける**：`struct.unpack`は、1つでもタプルで返すので、`(length,) =`と書いて中身を取り出します。`split(maxsplit=2)`は、空白で2回だけ分けるので、3つめのコメントに空白があってもまとまります。`startswith`には、タプルで「どれかで始まるか」を渡せます。
+
+```pycon
+>>> import struct
+>>> (length,) = struct.unpack(">I", b"\x00\x00\x00\x0b")
+>>> length
+11
+>>> "ssh-ed25519 AAAA sato laptop 2027".split(maxsplit=2)
+['ssh-ed25519', 'AAAA', 'sato laptop 2027']
+>>> "|1|abc".startswith(("#", "|"))
+True
+```
+
+**指紋の形**：`hashlib.sha256(バイト).digest()`は、32バイトのハッシュです。これをbase64にして、最後の`=`を取ったものが、`ssh-keygen -lf`の`SHA256:…`の部分です。`decode()`でバイトを文字にします。
+
+```pycon
+>>> import hashlib
+>>> digest = hashlib.sha256(b"key").digest()
+>>> len(digest)
+32
+>>> base64.b64encode(digest).decode().rstrip("=")
+'LHDhK3oGRvkiefQnx7OOczTY5Tic/xZ6HcMOc/gmtoM'
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `11-sec/02-ssh/ssh_tools.py`
@@ -246,6 +309,49 @@ touch 11-sec/02-ssh/ssh_tools.py 11-sec/02-ssh/config
     | `audit_authorized_keys(text, revoked)` | 各行を調べ、「N行目：…」の文のリストを返す。読めない行、指紋が`revoked`にある鍵（文にコメントを入れる）、コメントがない鍵、前の行と同じ鍵（「M行目と同じ鍵です」）を見つける。`#`の行と空の行は飛ばす |
 
 3. `if __name__ == "__main__":`の中で、2つのことを表示します。1つ目は、`keys/`の2つのサーバーの鍵を、`[203.0.113.10]:2222`として`check_host`にかけた結果です。2つ目は、`authorized_keys`の点検の結果です（`revoked_sato.pub`の指紋を使わせない）。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/02-ssh/ssh_tools.py（ファイル全体の形）"
+"""SSHの公開鍵・known_hosts・authorized_keys を調べる道具。"""
+
+import base64
+import binascii
+import hashlib
+import struct
+from pathlib import Path
+
+
+def parse_public_key(line: str) -> tuple[str, bytes, str]:
+    """「種類 base64 コメント」の1行を、(種類, 鍵のバイト列, コメント) にする。"""
+    ...  # 自分で書く
+
+
+def fingerprint(line: str) -> str:
+    """ssh-keygen -lf と同じ形の指紋（SHA256:…）を返す。"""
+    ...  # 自分で書く
+
+
+def check_host(known_hosts: str, host: str, key_line: str) -> str:
+    """サーバーの鍵を known_hosts と比べ、"known"・"changed"・"unknown" のどれかを返す。"""
+    ...  # 自分で書く
+
+
+def audit_authorized_keys(text: str, revoked: list[str]) -> list[str]:
+    """authorized_keys の問題を、「N行目：…」の文のリストで返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    keys = Path("keys")
+    known = (keys / "known_hosts").read_text(encoding="utf-8")
+    for name in ("host_key_today.pub", "host_key_suspicious.pub"):
+        line = (keys / name).read_text(encoding="utf-8")
+        print(f"{name}：{fingerprint(line)} → {check_host(known, '[203.0.113.10]:2222', line)}")
+    revoked = [fingerprint((keys / "revoked_sato.pub").read_text(encoding="utf-8"))]
+    for problem in audit_authorized_keys((keys / "authorized_keys").read_text(encoding="utf-8"), revoked):
+        print(problem)
+```
 
 **書き方のヒント**
 

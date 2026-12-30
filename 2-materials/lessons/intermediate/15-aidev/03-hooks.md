@@ -4,7 +4,7 @@ title: HooksとSubagentsとMCP
 level: 中級
 area: AI開発ツール
 required: true
-time_min: 80
+time_min: 90
 cost: 無料（Claudeの有料プランを使用）
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -195,6 +195,53 @@ flowchart TD
   M[".mcp.json<br>menu サーバー"] --> MS["tools/menu_server.py"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**Hookが受け取るJSON**：Claude Codeは、Hookのスクリプトの標準入力に、JSONを渡します。`json.load(sys.stdin)`は、標準入力から読んで辞書にします（`json.loads`の、ファイル版です）。ここでは、同じ形の文字を`json.loads`で読んで試します。`(辞書.get(キー) or {})`は、ないときに空の辞書にして、続けて`.get`できるようにする書き方です（03章04の`or`）。
+
+```pycon
+>>> import json
+>>> data = json.loads('{"tool_name": "Edit", "tool_input": {"file_path": "tests/test_a.py"}, "cwd": "/work/project"}')
+>>> data.get("tool_name") in ("Edit", "Write")
+True
+>>> (data.get("tool_input") or {}).get("file_path", "")
+'tests/test_a.py'
+>>> ({}.get("tool_input") or {}).get("file_path", "")
+''
+```
+
+**パスを調べる**：`パス.is_absolute()`は、`/`から始まる完全なパスかどうかです。`os.environ.get(名前)`は環境変数を読みます（なければ`None`）。`relative_to(フォルダ)`は、そのフォルダからの相対パスにします。フォルダの外なら`ValueError`です。
+
+```pycon
+>>> import os
+>>> from pathlib import Path
+>>> Path("tests/test_a.py").is_absolute()
+False
+>>> Path("/work/project") / "tests/test_a.py"
+PosixPath('/work/project/tests/test_a.py')
+>>> print(os.environ.get("NO_SUCH_VARIABLE_FOR_TRY"))
+None
+>>> rel = Path("/work/project/tests/test_a.py").relative_to(Path("/work/project"))
+>>> rel.parts[:1] == ("tests",)
+True
+>>> try:
+...     Path("/etc/hosts").relative_to(Path("/work/project"))
+... except ValueError:
+...     print("プロジェクトの外")
+...
+プロジェクトの外
+```
+
+`rel.parts[:1]`は、最初のフォルダだけのタプルです。`("tests",)`と比べて、`tests/`の下かを確かめます。
+
+**標準エラーに書く**：`print(…, file=sys.stderr)`は、標準出力ではなく、標準エラーに書きます。Claude Codeは、終了コードが2のとき、標準エラーの文をClaudeに伝えます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `15-aidev/03-hooks/project/`の中の5つ（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -216,6 +263,29 @@ touch .claude/hooks/protect_files.py .claude/hooks/run_tests.py .claude/settings
 3. <strong><code>.claude/settings.json</code></strong>：`hooks`の`PreToolUse`と`PostToolUse`に、`matcher`を`Edit|Write`にして、それぞれのスクリプトを登録します。スクリプトの場所は`$CLAUDE_PROJECT_DIR`から書きます。
 4. <strong><code>.claude/agents/reviewer.md</code></strong>：`name`は`reviewer`、`description`にいつ使うか、`tools`は`Read, Grep, Glob`だけ。本文に、レビューの観点（金額は整数か、境目のテストはあるか、秘密の値がないか）を書きます。
 5. <strong><code>.mcp.json</code></strong>：`mcpServers`に`menu`という名前で、`python3`で`tools/menu_server.py`を起動するように書きます。パスは`${CLAUDE_PROJECT_DIR:-.}`から書きます。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="15-aidev/03-hooks/project/.claude/hooks/protect_files.py（ファイル全体の形）"
+"""PreToolUse の Hook：守りたいファイルの編集を止める。"""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+
+def reason_to_block(data):
+    ...  # 自分で書く
+
+
+def main():
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    sys.exit(main())
+```
 
 **書き方のヒント**
 

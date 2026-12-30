@@ -4,7 +4,7 @@ title: データ構造の使い分け
 level: 中級
 area: プログラミング
 required: true
-time_min: 60
+time_min: 65
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -191,6 +191,43 @@ flowchart TD
   ADD --> N
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**タプルを集合に入れる**：タプルは中身を変えられないので、集合に入れられます（リストは入れられません）。集合の`in`は、たくさん入っていても速く調べられます（このレッスンの「仕組みを知ろう」）。
+
+```pycon
+>>> seen = set()
+>>> key = ("佐藤", "2027-01-15", "18:30")
+>>> key in seen
+False
+>>> seen.add(key)
+>>> ("佐藤", "2027-01-15", "18:30") in seen
+True
+>>> seen.add(["佐藤", "2027-01-15"])
+Traceback (most recent call last):
+  ...
+TypeError: cannot use 'list' as a set element (unhashable type: 'list')
+```
+
+**見つけたら止める**：`for`の中で`break`すると、くり返しをそこで終わります。最後まで見つからないときのために、先に`found = None`を入れておきます。
+
+```pycon
+>>> found = None
+>>> for table_id, seats in [(1, 2), (2, 4), (3, 6)]:
+...     if seats >= 3:
+...         found = table_id
+...         break
+...
+>>> found
+2
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `04-prog/02-structures/booking.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -211,6 +248,27 @@ touch 04-prog/02-structures/booking.py
     | `find_duplicates(reservations)` | `reservations`は`{"name": ..., "day": ..., "time": ...}`の辞書のリスト。同じ人・同じ日・同じ時刻の予約が**2回目以降**に出てきたら、その`(name, day, time)`のタプルを、見つけた順にリストで返す |
     | `free_slots(open_slots, booked)` | 営業時間の枠（`open_slots`）のうち、予約されていない枠を、`open_slots`の順のままリストで返す。`booked`が何万件あっても速く動くようにする |
     | `first_fit(tables, party)` | `tables`（`[(テーブル番号, 席の数), ...]`）を前から調べ、`party`人が座れる最初のテーブル番号を返す。なければ`None` |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="04-prog/02-structures/booking.py（ファイル全体の形）"
+"""予約の重複を見つけ、空いている時間とテーブルを探す関数。"""
+
+
+def find_duplicates(reservations):
+    """同じ人・同じ日・同じ時刻の予約が2回目以降に出てきたら、その (name, day, time) のタプルをリストで返す。"""
+    ...  # 自分で書く
+
+
+def free_slots(open_slots, booked):
+    """営業時間の枠（open_slots）のうち、予約されていない枠を、open_slots の順のままリストで返す。"""
+    ...  # 自分で書く
+
+
+def first_fit(tables, party):
+    """tables（[(テーブル番号, 席の数), ...]）を前から調べ、party 人が座れる最初のテーブル番号を返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

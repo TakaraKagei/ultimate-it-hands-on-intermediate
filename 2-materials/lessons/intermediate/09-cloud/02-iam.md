@@ -4,7 +4,7 @@ title: IAMと最小権限
 level: 中級
 area: クラウド
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -166,6 +166,51 @@ flowchart TD
   L --> T2["try_policy.py で確かめる"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**ワイルドカードを正規表現にする**：`re.escape(文字)`は、`.`や`*`などの、正規表現で特別な文字の前に`\`を付けて、ただの文字にします。そのあとで`\*`を`.*`（何文字でも）に置きかえると、`*`だけをワイルドカードにできます。
+
+```pycon
+>>> import re
+>>> re.escape("s3:Get*")
+'s3:Get\\*'
+>>> re.escape("s3:Get*").replace(r"\*", ".*")
+'s3:Get.*'
+```
+
+**全体に当てはまるか**：`re.fullmatch(正規表現, 文字)`は、文字の**全体**が合うときだけ、結果を返します（合わなければ`None`）。`re.IGNORECASE`を渡すと、大文字・小文字を区別しません。
+
+```pycon
+>>> print(re.fullmatch(r"s3:Get.*", "s3:GetObject"))
+<re.Match object; span=(0, 12), match='s3:GetObject'>
+>>> print(re.fullmatch(r"s3:Get", "s3:GetObject"))
+None
+>>> print(re.fullmatch(r"s3:get.*", "s3:GetObject"))
+None
+>>> re.fullmatch(r"s3:get.*", "s3:GetObject", re.IGNORECASE) is not None
+True
+```
+
+**1つでもリストでも受け取る**：ポリシーの`Action`は、文字1つのことも、リストのこともあります。`isinstance`（03章04）で調べて、いつもリストにそろえると、あとの処理が1通りで済みます。
+
+```pycon
+>>> def as_list(value):
+...     if isinstance(value, list):
+...         return value
+...     return [value]
+...
+>>> as_list("s3:GetObject")
+['s3:GetObject']
+>>> as_list(["s3:GetObject", "s3:PutObject"])
+['s3:GetObject', 's3:PutObject']
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `09-cloud/02-iam/iam_eval.py`
@@ -191,6 +236,39 @@ touch 09-cloud/02-iam/iam_eval.py 09-cloud/02-iam/policies/app_policy_least.json
     | `statement_applies(statement, action, resource)` | 文の`Action`のどれかが`action`に当てはまり（大文字・小文字を区別しない）、かつ`Resource`のどれかが`resource`に当てはまれば`True` |
     | `evaluate(policies, action, resource)` | ポリシーのリストのすべての文を調べ、上の図の順番で`"ExplicitDeny"`・`"Allow"`・`"ImplicitDeny"`のどれかを返す |
     | `load_policy(path)` | JSONのファイルを読んで、辞書を返す |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="09-cloud/02-iam/iam_eval.py（ファイル全体の形）"
+"""IAMのポリシーで、操作が許されるかを判定する（AWSの決まりを簡単にしたもの）。"""
+
+import json
+import re
+from pathlib import Path
+
+
+def matches(pattern: str, value: str, ignore_case: bool = False) -> bool:
+    """pattern（* は何文字でも、? は1文字）が value 全体に当てはまるなら True。"""
+    ...  # 自分で書く
+
+
+def as_list(value) -> list:
+    ...  # 自分で書く
+
+
+def statement_applies(statement: dict, action: str, resource: str) -> bool:
+    """文（Statement）が、この操作とリソースに当てはまるなら True。Action は大文字・小文字を区別しない。"""
+    ...  # 自分で書く
+
+
+def evaluate(policies: list[dict], action: str, resource: str) -> str:
+    """"ExplicitDeny"・"Allow"・"ImplicitDeny" のどれかを返す。"""
+    ...  # 自分で書く
+
+
+def load_policy(path) -> dict:
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

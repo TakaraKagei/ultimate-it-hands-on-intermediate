@@ -4,7 +4,7 @@ title: DNSのレコード
 level: 中級
 area: ネットワーク
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -210,6 +210,88 @@ flowchart TD
   B --> R
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**バイトを作る・読む**：`bytes([数, …])`は、数を並べたバイトを作ります。バイトの`[番号]`は、1バイトを数で返します。`rstrip(".")`は、右はしの`.`を取り除きます（`strip`の右だけの版）。
+
+```pycon
+>>> "www.example.".rstrip(".")
+'www.example'
+>>> "www.example".rstrip(".")
+'www.example'
+>>> raw = "www".encode("ascii")
+>>> bytes([len(raw)]) + raw
+b'\x03www'
+>>> data = b"\x03www\x00"
+>>> data[0]
+3
+>>> data[1:1 + data[0]]
+b'www'
+```
+
+**`struct`でヘッダーを作る・分ける**：`H`は2バイト、`I`は4バイトの符号なしの数です。`">HHHHHH"`は「2バイトの数を6つ」なので、12バイトになります。
+
+```pycon
+>>> import struct
+>>> header = struct.pack(">HHHHHH", 0x1234, 0x0100, 1, 0, 0, 0)
+>>> header
+b'\x124\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00'
+>>> len(header)
+12
+>>> struct.unpack(">HHHHHH", header)
+(4660, 256, 1, 0, 0, 0)
+>>> struct.unpack(">HHIH", b"\x00\x01\x00\x01\x00\x00\x0e\x10\x00\x04")
+(1, 1, 3600, 4)
+```
+
+**ビットで印を見る**：`0xC0`は2進数で`11000000`です。`length & 0xC0 == 0xC0`なら、上の2ビットが両方1、つまりポインターです。`bool(数)`は、0なら`False`、それ以外は`True`です。
+
+```pycon
+>>> 0xC0 & 0xC0 == 0xC0
+True
+>>> 0x03 & 0xC0 == 0xC0
+False
+>>> flags = 0x8580
+>>> flags & 0xF
+0
+>>> bool(flags & 0x0400)
+True
+```
+
+**IPv6とhex**：`ipaddress.IPv6Address(16バイト)`は、IPv6のアドレスを短い書き方の文字にします。`バイト.hex()`は、バイトを16進数の文字にします。
+
+```pycon
+>>> import ipaddress
+>>> raw = bytes([0x20, 0x01, 0x0d, 0xb8] + [0] * 11 + [1])
+>>> str(ipaddress.IPv6Address(raw))
+'2001:db8::1'
+>>> b"\x00\x05".hex()
+'0005'
+```
+
+**`is not None`と`LookupError`**：`x is not None`は「`x`が`None`ではない」です。`None`かどうかは、`==`ではなく`is`で比べるのが決まりです。`LookupError`は、「探したものが見つからない」ときのエラーです。
+
+```pycon
+>>> end = None
+>>> end is not None
+False
+>>> end = 14
+>>> end is not None
+True
+>>> try:
+...     raise LookupError("www.example. A：NXDOMAIN")
+... except LookupError as e:
+...     print("見つからない：", e)
+...
+見つからない： www.example. A：NXDOMAIN
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `03-net/02-dns/mini_dns.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -247,6 +329,44 @@ touch 03-net/02-dns/mini_dns.py
     | MX | `"10 mail1.komorebi-coffee.example."`（優先度2バイト＋名前） |
     | TXT | 「長さ1バイト＋文字」の並びを、つなげた文字 |
     | そのほか | データを`hex()`した文字 |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="03-net/02-dns/mini_dns.py（ファイル全体の形）"
+"""DNSの問い合わせを作り、返ってきた答えを読む、小さなリゾルバ（RFC 1035 の形）。"""
+
+import ipaddress
+import struct
+
+TYPES = {"A": 1, "NS": 2, "CNAME": 5, "SOA": 6, "MX": 15, "TXT": 16, "AAAA": 28, "CAA": 257}
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+RCODES = {0: "NOERROR", 2: "SERVFAIL", 3: "NXDOMAIN", 5: "REFUSED"}
+
+
+def encode_name(name: str) -> bytes:
+    """"www.example" を、長さつきのラベルの並び（b"\x03www\x07example\x00"）にする。"""
+    ...  # 自分で書く
+
+
+def build_query(name: str, qtype: str, qid: int) -> bytes:
+    """問い合わせのメッセージを作る（再帰を頼む RD を立てる）。"""
+    ...  # 自分で書く
+
+
+def decode_name(data: bytes, offset: int) -> tuple[str, int]:
+    """offset から名前を読み、(名前, 名前の次の位置) を返す。圧縮（ポインター）にも対応する。"""
+    ...  # 自分で書く
+
+
+def parse_response(data: bytes) -> dict:
+    """答えのメッセージを {id, rcode, aa, answers, authority} にする。"""
+    ...  # 自分で書く
+
+
+def resolve(name: str, qtype: str, ask, max_cname: int = 8) -> list[dict]:
+    """ask(name, qtype) で問い合わせ、CNAME をたどって、最後までの記録を全部返す。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

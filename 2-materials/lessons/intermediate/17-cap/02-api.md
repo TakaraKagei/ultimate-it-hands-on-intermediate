@@ -4,7 +4,7 @@ title: ログイン付きのAPI
 level: 中級
 area: 総合プロジェクト
 required: true
-time_min: 120
+time_min: 135
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -179,6 +179,109 @@ flowchart LR
   EP --> PW
   EP --> CU
 ```
+
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+これまでのレッスンで試した書き方（Pydantic・scrypt・トークン・`with db:`など）に加えて、新しく3つを試します。
+
+**FastAPIの依存（`Depends`）**：エンドポイントの引数の型ヒントを`Annotated[型, Depends(関数)]`にします。すると、FastAPIは、リクエストのたびにその関数を呼び、結果を引数に渡します。`Annotated[型, 印]`は、型ヒントに「印」を付け足す書き方です（`from typing import Annotated`）。関数が`yield`を使っていれば、`yield`の値を渡し、答えを返したあとで`finally`を実行します（12章01の`@contextmanager`と同じ形）。`Annotated[str | None, Header()]`は、「リクエストの見出し（この例では`Authorization`）の値を渡す」という印です。
+
+`TestClient(app)`は、サーバーを起動せずに、アプリにリクエストを送れる道具です（17章03のテストでも使います）。
+
+```pycon
+>>> from typing import Annotated
+>>> from fastapi import Depends, FastAPI, Header
+>>> from fastapi.testclient import TestClient
+>>> app = FastAPI()
+>>> def get_db():
+...     print("開く")
+...     try:
+...         yield "db-connection"
+...     finally:
+...         print("閉じる")
+...
+>>> DB = Annotated[str, Depends(get_db)]
+>>> @app.get("/hello")
+... def hello(db: DB, authorization: Annotated[str | None, Header()] = None):
+...     print("答えを作る")
+...     return {"db": db, "auth": authorization}
+...
+>>> client = TestClient(app)
+>>> client.get("/hello", headers={"Authorization": "Bearer abc"}).json()
+開く
+答えを作る
+閉じる
+{'db': 'db-connection', 'auth': 'Bearer abc'}
+```
+
+「開く → 答えを作る → 閉じる」の順に動いています。`DB = Annotated[…]`のように名前を付けておくと、何度も同じ長い型ヒントを書かずに済みます。
+
+**入力の形を、自分の決まりで確かめる**：Pydanticの`Field(pattern=正規表現)`は、文字がその形かを確かめます。もっと細かい決まりは、`@field_validator("欄の名前")`と`@classmethod`を付けたメソッドで書きます。`ValueError`を起こすと、入力の誤りになります。値を返すと、それが欄の値になります。
+
+```pycon
+>>> from pydantic import BaseModel, Field, ValidationError, field_validator
+>>> class Slot(BaseModel):
+...     time: str = Field(pattern=r"^\d{2}:(00|30)$")
+...     @field_validator("time")
+...     @classmethod
+...     def within_hours(cls, value: str) -> str:
+...         if not "10:00" <= value <= "19:30":
+...             raise ValueError("予約できる時刻は 10:00〜19:30 です")
+...         return value
+...
+>>> Slot(time="18:30")
+Slot(time='18:30')
+>>> for t in ["18:15", "20:00"]:
+...     try:
+...         Slot(time=t)
+...     except ValidationError as e:
+...         print(t, e.errors()[0]["msg"])
+...
+18:15 String should match pattern '^\d{2}:(00|30)$'
+20:00 Value error, 予約できる時刻は 10:00〜19:30 です
+```
+
+`@classmethod`は、インスタンスではなくクラスから呼ばれるメソッドの印で、最初の引数は`self`ではなく`cls`（クラス）になります。
+
+**列の名前で読める行・入れた行の番号**：`接続.row_factory = sqlite3.Row`にすると、`fetchone()`の行を、`row["列名"]`で読めます。`INSERT`のあとのカーソルの`lastrowid`には、入れた行の番号が入ります。
+
+```pycon
+>>> import sqlite3
+>>> db = sqlite3.connect(":memory:")
+>>> db.row_factory = sqlite3.Row
+>>> db.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, email TEXT)")
+<sqlite3.Cursor object at 0x1079e8bc0>
+>>> cur = db.execute("INSERT INTO users (email) VALUES (?)", ("a@example.com",))
+>>> cur.lastrowid
+1
+>>> row = db.execute("SELECT * FROM users").fetchone()
+>>> row["email"]
+'a@example.com'
+>>> dict(row)
+{'id': 1, 'email': 'a@example.com'}
+```
+
+**今の時刻（UTC）と期限**：`datetime.now(timezone.utc)`は、今のUTCの日時です。`isoformat()`の文字どうしは、そのまま比べても時刻の順になるので、SQLの`expires_at > ?`で期限を確かめられます。
+
+```pycon
+>>> from datetime import datetime, timedelta, timezone
+>>> now = datetime.now(timezone.utc)
+>>> expires = now + timedelta(hours=24)
+>>> expires.isoformat() > now.isoformat()
+True
+>>> SCRYPT = {"n": 2**14, "r": 8, "p": 1}
+>>> import hashlib
+>>> len(hashlib.scrypt(b"pw", salt=b"0123456789abcdef", **SCRYPT).hex())
+128
+```
+
+最後の2行は、決まった値の辞書`SCRYPT`を`**`で広げて渡しています（ここでは、試すために`n`を小さくしています）。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
 
 **作るファイル：** `17-cap/app/main.py`（作業フォルダ`1-workspace`の中）
 

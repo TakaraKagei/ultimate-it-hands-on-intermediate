@@ -4,7 +4,7 @@ title: テストしやすい設計
 level: 中級
 area: プログラミング
 required: true
-time_min: 80
+time_min: 90
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -179,6 +179,49 @@ flowchart TD
 
 これは`next_open`の流れです。月曜21時なら、探す日は火曜 → 定休日なので水曜 → 水曜8:00になります。
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**曜日と時刻を取り出す**：`datetime`の`weekday()`は曜日の番号（月曜日が0、日曜日が6）、`time()`は時刻だけを返します。`f"{日時:%H:%M}"`と書くと、`08:00`の形の文字になります。
+
+```pycon
+>>> from datetime import datetime, time, timedelta
+>>> now = datetime(2027, 1, 18, 10, 0)
+>>> now.weekday()
+0
+>>> now.time()
+datetime.time(10, 0)
+>>> now.time() < time(20, 0)
+True
+>>> f"{now:%H:%M}"
+'10:00'
+>>> now.month, now.day
+(1, 18)
+```
+
+**次の日の、決まった時刻**：`date()`で日付だけにして`timedelta(days=1)`を足し、`datetime.combine`で時刻と合わせます。
+
+```pycon
+>>> day = now.date() + timedelta(days=1)
+>>> datetime.combine(day, time(8, 0))
+datetime.datetime(2027, 1, 19, 8, 0)
+```
+
+**決まった日時を返す時計**：`lambda: datetime(…)`は、引数なしで呼ぶと、いつも同じ日時を返す関数です。テストでは、これを`clock`として渡します。
+
+```pycon
+>>> clock = lambda: datetime(2027, 1, 18, 10, 0)
+>>> clock()
+datetime.datetime(2027, 1, 18, 10, 0)
+>>> clock().weekday()
+0
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `04-prog/06-testable/hours.py`
@@ -212,6 +255,33 @@ touch 04-prog/06-testable/hours.py 04-prog/06-testable/test_hours.py
     | `next_open(now: datetime) -> datetime` | `now`が営業中なら`now`を、そうでなければ次に開店する日時を返す |
     | `status_message(clock=datetime.now) -> str` | `clock()`で今の日時を受け取り、案内文を返す。営業中は`営業中です（20:00まで）`、準備中は`準備中です（次の開店：1月20日 08:00）`の形 |
 
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="04-prog/06-testable/hours.py（ファイル全体の形）"
+"""営業時間の判定。今の時刻を外から受け取るので、どんな日時でもテストできる。"""
+
+from datetime import datetime, time, timedelta
+
+OPEN = time(8, 0)
+CLOSE = time(20, 0)
+CLOSED_WEEKDAYS = {1}  # 火曜日（月曜日が0）
+
+
+def is_open(now: datetime) -> bool:
+    """now が営業中なら True を返す。定休日と、OPEN より前・CLOSE 以降は営業していない。"""
+    ...  # 自分で書く
+
+
+def next_open(now: datetime) -> datetime:
+    """now が営業中なら now を、そうでなければ次に開店する日時を返す。"""
+    ...  # 自分で書く
+
+
+def status_message(clock=datetime.now) -> str:
+    """clock() で今の日時を受け取り、案内文を返す。"""
+    ...  # 自分で書く
+```
+
 **書き方のヒント**
 
 - 曜日は`now.weekday()`（月曜日が0）、時刻は`now.time()`
@@ -231,6 +301,8 @@ touch 04-prog/06-testable/hours.py 04-prog/06-testable/test_hours.py
 
     from hours import is_open, next_open, status_message
     ```
+
+    `from hours import …`は、同じフォルダの`hours.py`（H1で作ったファイル）から、関数を読み込む行です（04章04）。
 
 2. 次のテストを、**中身を自分で考えて**書きます。日付は、2027年1月18日（月）・19日（火）・20日（水）を使うと考えやすくなります。
 

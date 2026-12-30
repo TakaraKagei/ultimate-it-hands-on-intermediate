@@ -4,7 +4,7 @@ title: 利用規約とライセンスの組み合わせ
 level: 中級
 area: セキュリティ
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -164,6 +164,41 @@ flowchart TD
   V --> R["report<br>厳しい順の一覧"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**集合をまとめて、1つだけ取り出す**：`set(リスト) | set(リスト)`は、両方を合わせた集合です（初級10章03）。集合の内包表記で置きかえた結果が1つだけなら、`pop()`でその1つを取り出せます。
+
+```pycon
+>>> cmap = {"License :: OSI Approved :: MIT License": "MIT"}
+>>> classifiers = ["License :: OSI Approved :: MIT License", "Programming Language :: Python"]
+>>> mapped = {cmap[c] for c in classifiers if c in cmap}
+>>> mapped
+{'MIT'}
+>>> len(mapped)
+1
+>>> mapped.pop()
+'MIT'
+```
+
+**いちばん厳しいものを選ぶ・並べる**：`max(リスト, key=関数)`は、関数の結果がいちばん大きい要素を返します。`RANK.get`は、「判定 → 数」を返す関数として渡せます。並べかえの`key`でタプルを返すと、1つめで並べ、同じなら2つめで並べます。`-`を付けると、大きい順になります。
+
+```pycon
+>>> RANK = {"allowed": 0, "review": 1, "unknown": 2, "forbidden": 3}
+>>> max(["allowed", "forbidden", "review"], key=RANK.get)
+'forbidden'
+>>> rows = [{"name": "b", "verdict": "allowed"}, {"name": "A", "verdict": "review"}, {"name": "a", "verdict": "allowed"}]
+>>> [r["name"] for r in sorted(rows, key=lambda r: (-RANK[r["verdict"]], r["name"].lower()))]
+['A', 'a', 'b']
+>>> "MIT OR Apache-2.0 AND GPL-3.0".split(" OR ")
+['MIT', 'Apache-2.0 AND GPL-3.0']
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `11-sec/04-license/license_check.py`
@@ -189,6 +224,52 @@ touch 11-sec/04-license/license_check.py 11-sec/04-license/reviewed.json
     | `report(deps, policy, reviewed=None)` | `name`・`version`・`license`・`verdict`の辞書のリストを、厳しい順（同じなら、名前の大文字・小文字を区別しない順）に返す |
 
 4. `if __name__ == "__main__":`の中で、`policy.json`と（あれば）`reviewed.json`を読み、引数のファイルを全部まとめて一覧を表示します。`allowed`でないものが1つでもあれば`sys.exit(1)`で終わります。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/04-license/license_check.py（ファイル全体の形）"
+"""依存ライブラリのライセンスを、会社の決まり（policy.json）と照らし合わせる。"""
+
+import json
+import sys
+from pathlib import Path
+
+RANK = {"allowed": 0, "review": 1, "unknown": 2, "forbidden": 3}
+
+
+def known_ids(policy: dict) -> set[str]:
+    ...  # 自分で書く
+
+
+def license_of(dep: dict, policy: dict, reviewed: dict | None = None) -> str:
+    """ライセンスを SPDX の書き方で返す。分からなければ "UNKNOWN"。"""
+    ...  # 自分で書く
+
+
+def verdict_of_id(license_id: str, policy: dict) -> str:
+    ...  # 自分で書く
+
+
+def verdict(expression: str, policy: dict) -> str:
+    """SPDX の式（OR・AND。かっこは使わない）を判定する。"""
+    ...  # 自分で書く
+
+
+def report(deps: list[dict], policy: dict, reviewed: dict | None = None) -> list[dict]:
+    """名前・版・ライセンス・判定の一覧を、厳しい順（同じなら名前の順）に返す。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    policy = json.loads(Path("policy.json").read_text(encoding="utf-8"))
+    deps = [d for path in sys.argv[1:] for d in json.loads(Path(path).read_text(encoding="utf-8"))]
+    reviewed_path = Path("reviewed.json")
+    reviewed = json.loads(reviewed_path.read_text(encoding="utf-8")) if reviewed_path.exists() else {}
+    rows = report(deps, policy, reviewed)
+    for r in rows:
+        print(f"{r['verdict']:9} {r['name']:18} {r['version']:8} {r['license']}")
+    sys.exit(1 if any(r["verdict"] != "allowed" for r in rows) else 0)
+```
 
 **書き方のヒント**
 

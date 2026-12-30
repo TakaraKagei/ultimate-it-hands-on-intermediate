@@ -4,7 +4,7 @@ title: ポストモーテムを書く
 level: 中級
 area: 運用
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -150,6 +150,36 @@ flowchart TD
   TB --> PM
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**時刻の差を分にする**：`datetime.fromisoformat`で読んだ2つの時刻を引くと、`timedelta`になります。`total_seconds()`で秒にし、`// 60`で分（切り捨て）にします。
+
+```pycon
+>>> from datetime import datetime
+>>> a = datetime.fromisoformat("2027-02-14T12:30")
+>>> b = datetime.fromisoformat("2027-02-14T13:05")
+>>> b - a
+datetime.timedelta(seconds=2100)
+>>> (b - a).total_seconds()
+2100.0
+>>> int((b - a).total_seconds() // 60)
+35
+```
+
+**時刻の順に並べる**：`"2027-02-14T12:30"`の形の文字は、そのまま文字として並べても、時刻の順になります。
+
+```pycon
+>>> events = [{"time": "2027-02-14T12:40", "kind": "detect"}, {"time": "2027-02-14T12:30", "kind": "start"}]
+>>> [e["kind"] for e in sorted(events, key=lambda e: e["time"])]
+['start', 'detect']
+```
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `12-ops/03-postmortem/timeline.py`
@@ -182,6 +212,42 @@ cp 12-ops/03-postmortem/TEMPLATE.md 12-ops/03-postmortem/postmortem.md
     | `to_markdown(events)` | 「時刻・種類・できごと」の3列のMarkdownの表を、文字で返す（形は、下の出力と同じ）。時刻は`HH:MM`、種類は`KINDS`の日本語 |
 
 4. `if __name__ == "__main__":`の中で、表と、「発生から検知まで N分、検知から対応開始まで N分、発生から復旧まで N分」を表示します。
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="12-ops/03-postmortem/timeline.py（ファイル全体の形）"
+"""障害のできごとの記録から、タイムラインと、かかった時間を作る。"""
+
+import json
+import sys
+from datetime import datetime
+from pathlib import Path
+
+KINDS = {"change": "変更", "start": "発生", "detect": "検知", "ack": "対応開始", "action": "対応",
+         "resolve": "復旧", "customer": "連絡"}
+
+
+def load_events(path) -> list[dict]:
+    ...  # 自分で書く
+
+
+def durations(events: list[dict]) -> dict:
+    """発生→検知、検知→対応開始、発生→復旧 の分数を返す。"""
+    ...  # 自分で書く
+
+
+def to_markdown(events: list[dict]) -> str:
+    """「| 時刻 | 種類 | できごと |」の表を返す。時刻は HH:MM。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    events = load_events(sys.argv[1])
+    d = durations(events)
+    print(to_markdown(events))
+    print()
+    print(f"発生から検知まで {d['detect_min']}分、検知から対応開始まで {d['ack_min']}分、発生から復旧まで {d['resolve_min']}分")
+```
 
 **書き方のヒント**
 

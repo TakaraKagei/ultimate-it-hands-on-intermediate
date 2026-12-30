@@ -4,7 +4,7 @@ title: チームのブランチ運用
 level: 中級
 area: Git・GitHub
 required: true
-time_min: 70
+time_min: 75
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -161,6 +161,34 @@ flowchart TD
   MAIN --> X["問題があれば表示して 1<br>なければ 0"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**正規表現の`|`**：正規表現の中の`|`は、「どれか」という意味です。`"|".join(TYPES)`で、種類を`|`でつないだ文字を作れます。丸かっこそのものは、`\(`と`\)`と書きます。
+
+```pycon
+>>> import re
+>>> TYPES = ("feat", "fix", "docs")
+>>> "|".join(TYPES)
+'feat|fix|docs'
+>>> P = re.compile(r"^(" + "|".join(TYPES) + r")(\([a-z0-9-]+\))?: \S")
+>>> bool(P.match("feat: メニューを足す"))
+True
+>>> bool(P.match("fix(menu): 値段を直す"))
+True
+>>> bool(P.match("update: いろいろ"))
+False
+```
+
+`[a-z0-9-]`は「英小文字・数字・`-`のどれか」です。`bool(結果)`で、合えば`True`、合わなければ`False`になります。
+
+**`sys.exit`と`sys.argv`**：`sys.argv`は、コマンドで渡したもののリストです（`[0]`はファイル名）。`sys.exit(数)`で、その数を終了コードにして終わります（初級10章04）。Gitのフックは、終了コードが0でなければ、コミットを止めます。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `05-git/03-team/commit_msg.py`
@@ -201,6 +229,40 @@ touch 05-git/03-team/commit_msg.py 05-git/03-team/CODEOWNERS
     if __name__ == "__main__":
         sys.exit(main(sys.argv))
     ```
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="05-git/03-team/commit_msg.py（ファイル全体の形）"
+"""チームのコミットメッセージとブランチ名の決まりを確かめる。"""
+
+import re
+import sys
+
+TYPES = ("feat", "fix", "docs", "refactor", "test", "chore")
+# 必要なら、ここに決まった値（正規表現など）を、自分で考えて書く
+
+
+MAX_SUBJECT = 50
+
+
+def check_message(message):
+    """コミットメッセージの問題を、日本語の文のリストで返す。問題がなければ空のリスト。"""
+    ...  # 自分で書く
+
+
+def check_branch(name):
+    """ブランチ名が「feature/12-short-name」の形なら True を返す（種類は feature・fix・docs）。"""
+    ...  # 自分で書く
+
+
+def main(argv):
+    """commit-msg フックの入口。問題があれば表示して 1 を返す（コミットが止まる）。"""
+    ...  # 自分で書く
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
+```
 
 **書き方のヒント**
 

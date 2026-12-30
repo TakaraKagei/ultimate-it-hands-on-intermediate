@@ -26,7 +26,10 @@ def fetch(host, port, path="/", method="GET", body=None, cafile=None, server_hos
     with raw as sock:
         sock.sendall(request)
         data = b""
-        while chunk := sock.recv(65536):
+        while True:
+            chunk = sock.recv(65536)
+            if not chunk:
+                break
             data += chunk
     head, _, rest = data.partition(b"\r\n\r\n")
     status_line, *header_lines = head.decode("iso-8859-1").split("\r\n")

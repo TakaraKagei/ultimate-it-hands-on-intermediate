@@ -4,7 +4,7 @@ title: 認証と認可
 level: 中級
 area: セキュリティ
 required: true
-time_min: 90
+time_min: 100
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -180,6 +180,56 @@ flowchart TD
   RT --> AZ["authorize<br>役割・本人・店"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**塩とscrypt**：`secrets.token_bytes(16)`は、推測できない16バイトです（塩に使います）。`hashlib.scrypt`は、わざと時間とメモリを使う、パスワード用のハッシュです。ここでは、試すために`n`を小さくしています（本物は、設計の`N`を使います）。
+
+```pycon
+>>> import hashlib, secrets
+>>> salt = secrets.token_bytes(16)
+>>> len(salt)
+16
+>>> d1 = hashlib.scrypt(b"pass", salt=salt, n=2**10, r=8, p=1, dklen=32)
+>>> d2 = hashlib.scrypt(b"pass", salt=salt, n=2**10, r=8, p=1, dklen=32)
+>>> d1 == d2
+True
+>>> d1 == hashlib.scrypt(b"pass", salt=secrets.token_bytes(16), n=2**10, r=8, p=1, dklen=32)
+False
+```
+
+同じパスワードと塩なら同じハッシュ、塩が違えば違うハッシュになります。
+
+**URLで使えるbase64と、`=`の戻し方**：`urlsafe_b64encode`は、`+`と`/`の代わりに`-`と`_`を使うbase64です。最後の`=`を取って短くしたものは、戻すときに、長さが4の倍数になるまで`=`を足します。`-len(text) % 4`が、足りない数です。
+
+```pycon
+>>> import base64
+>>> text = base64.urlsafe_b64encode(b"hello").decode().rstrip("=")
+>>> text
+'aGVsbG8'
+>>> -len(text) % 4
+1
+>>> base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+b'hello'
+```
+
+**辞書を広げて足す**：`{**辞書, "exp": 値}`は、辞書の中身を全部広げたうえで、`exp`を足した、新しい辞書を作ります。
+
+```pycon
+>>> claims = {"sub": "u1", "role": "staff"}
+>>> {**claims, "exp": 1800000000}
+{'sub': 'u1', 'role': 'staff', 'exp': 1800000000}
+>>> claims
+{'sub': 'u1', 'role': 'staff'}
+```
+
+`hmac.new`と`hmac.compare_digest`は、初級11章02で試しました。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `11-sec/03-auth/auth.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -216,6 +266,59 @@ touch 11-sec/03-auth/auth.py
     | `make_token(claims, secret, expires_at)` | `claims`に`"exp": expires_at`を足してJSON（`sort_keys=True`）にし、`_b64`したものを本文にする。本文をHMAC-SHA256で署名し、`"本文.署名"`を返す |
     | `read_token(token, secret, now)` | 形・署名（`compare_digest`）・期限（`now`が`exp`以上なら切れている）を確かめ、`claims`の辞書を返す。おかしければ`ValueError` |
     | `authorize(claims, action, reservation)` | 上の表のとおりに`True`・`False`を返す。本人は`claims["sub"]`と`reservation["user_id"]`、店は`claims["shop"]`と`reservation["shop"]`で比べる。表にないものは、すべて`False` |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="11-sec/03-auth/auth.py（ファイル全体の形）"
+"""予約システムのログイン（認証）と、操作してよいかの判定（認可）。"""
+
+import base64
+import hashlib
+import hmac
+import json
+import secrets
+
+N, R, P = 2**17, 8, 1  # OWASP の Password Storage Cheat Sheet の scrypt の最小の設定
+MAXMEM = 2**28
+
+
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode().rstrip("=")
+
+
+def _unb64(text: str) -> bytes:
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def hash_password(password: str, *, n: int = N) -> str:
+    """パスワードを "scrypt$n$r$p$塩$ハッシュ" の形にする。塩は毎回ちがう16バイト。"""
+    ...  # 自分で書く
+
+
+def verify_password(password: str, stored: str) -> bool:
+    """保存した形から設定と塩を取り出して計算し直し、同じなら True。"""
+    ...  # 自分で書く
+
+
+def needs_rehash(stored: str) -> bool:
+    """今の設定より弱い形で保存されていれば True（次のログインのときに作り直す）。"""
+    ...  # 自分で書く
+
+
+def make_token(claims: dict, secret: bytes, expires_at: int) -> str:
+    """claims に期限（exp）を足して JSON にし、HMAC-SHA256 で署名した "本文.署名" を返す。"""
+    ...  # 自分で書く
+
+
+def read_token(token: str, secret: bytes, now: int) -> dict:
+    """署名と期限を確かめて claims を返す。おかしければ ValueError。"""
+    ...  # 自分で書く
+
+
+def authorize(claims: dict, action: str, reservation: dict) -> bool:
+    """操作してよいかを返す。決まりにないものは、すべて False（決めていないことは許さない）。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 

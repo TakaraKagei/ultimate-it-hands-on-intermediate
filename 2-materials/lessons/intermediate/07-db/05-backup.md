@@ -4,7 +4,7 @@ title: バックアップと復元
 level: 中級
 area: データベース
 required: true
-time_min: 70
+time_min: 80
 cost: 無料
 env: [macOS, Linux, WSL2]
 checked: 2026-12-22
@@ -202,6 +202,60 @@ flowchart TD
   RS -->|"大丈夫"| OK["backup の機能で戻す"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+**日時をファイル名にする**：`f"{日時:%Y%m%d-%H%M}"`は、年・月・日・時・分を、0をうめた数字で並べます。正規表現の`\d{8}`は「数字がちょうど8つ」です。
+
+```pycon
+>>> from datetime import datetime
+>>> import re
+>>> now = datetime(2027, 2, 14, 3, 0)
+>>> f"cafe-{now:%Y%m%d-%H%M}.db"
+'cafe-20270214-0300.db'
+>>> NAME = re.compile(r"^cafe-\d{8}-\d{4}\.db$")
+>>> bool(NAME.match("cafe-20270214-0300.db"))
+True
+>>> bool(NAME.match("notes.txt"))
+False
+```
+
+**SQLiteのバックアップ**：`元.backup(先)`は、動いているデータベースからでも、安全に中身を写します。`PRAGMA integrity_check`は、データベースが壊れていないかを調べ、問題がなければ`"ok"`を返します。
+
+```pycon
+>>> import sqlite3
+>>> src = sqlite3.connect(":memory:")
+>>> src.executescript("CREATE TABLE reservations (id INTEGER); INSERT INTO reservations VALUES (1), (2);")
+<sqlite3.Cursor object at 0x10a12aec0>
+>>> dest = sqlite3.connect(":memory:")
+>>> src.backup(dest)
+>>> dest.execute("SELECT COUNT(*) FROM reservations").fetchone()[0]
+2
+>>> dest.execute("PRAGMA integrity_check").fetchone()[0]
+'ok'
+```
+
+ファイルを読むだけで開くには、`sqlite3.connect(f"file:{パス}?mode=ro", uri=True)`と書きます（`ro`は読むだけ）。読めないときは`sqlite3.Error`（とその仲間）のエラーが出ます。
+
+**新しいものを残す**：名前に日時が入っているので、`sorted`で並べると、古い順になります。`リスト[:-3]`は「後ろの3つ以外」、つまり古いほうです。
+
+```pycon
+>>> backups = sorted(["cafe-20270212-0300.db", "cafe-20270210-0300.db", "cafe-20270211-0300.db", "cafe-20270213-0300.db"])
+>>> backups
+['cafe-20270210-0300.db', 'cafe-20270211-0300.db', 'cafe-20270212-0300.db', 'cafe-20270213-0300.db']
+>>> backups[:-3]
+['cafe-20270210-0300.db']
+>>> backups[-3:]
+['cafe-20270211-0300.db', 'cafe-20270212-0300.db', 'cafe-20270213-0300.db']
+```
+
+消すときは、`パス.unlink()`でファイルを消します（元に戻せないので、消す前に、名前の形で確かめます）。
+
+試し終わったら、`exit()`で対話モードを終わります。
+
+### 書いてみよう
+
 **作るファイル：** `07-db/05-backup/backup.py`（作業フォルダ`1-workspace`の中）
 
 ```bash
@@ -228,6 +282,44 @@ touch 07-db/05-backup/backup.py
     | `verify(path)` | データベースとして読めて、`PRAGMA integrity_check`が`ok`で、`reservations`の表が読めれば`True`。ないファイル・壊れたファイル・データベースでないファイルは`False`。ないファイルを作ってはいけない |
     | `rotate(backup_dir, keep=7)` | 名前が`NAME`の形のファイルのうち、新しい`keep`個を残して消し、消したファイルのリストを返す。形の違うファイルには触らない |
     | `restore(backup_path, db_path)` | `verify`で確かめ、だめなら`ValueError`にして何も変えない。大丈夫なら、`backup()`で`db_path`に戻す |
+
+ファイル全体は、次の形になります。`...  # 自分で書く`のところを、上の表と下の「書き方のヒント」を見ながら、自分で考えて書きます。それ以外は、このまま打ち込みます。インデント（字下げ）も、この形のとおりにします。必要なら、自分で小さな関数を足してもかまいません。
+
+```python title="07-db/05-backup/backup.py（ファイル全体の形）"
+"""予約のデータベースのバックアップを取り、確かめ、古いものを消し、戻す。"""
+
+import re
+import sqlite3
+from datetime import datetime
+from pathlib import Path
+
+NAME = re.compile(r"^cafe-\d{8}-\d{4}\.db$")
+
+
+def backup_name(now: datetime) -> str:
+    """バックアップのファイル名を返す。例：2027年2月14日3時0分 → cafe-20270214-0300.db"""
+    ...  # 自分で書く
+
+
+def make_backup(db_path: Path, backup_dir: Path, now: datetime) -> Path:
+    """db_path のバックアップを backup_dir に作り、そのパスを返す。"""
+    ...  # 自分で書く
+
+
+def verify(path: Path) -> bool:
+    """バックアップが、データベースとして読めて壊れていないなら True。"""
+    ...  # 自分で書く
+
+
+def rotate(backup_dir: Path, keep: int = 7) -> list[Path]:
+    """新しい keep 個のバックアップを残して、古いものを消す。消したファイルのリストを返す。"""
+    ...  # 自分で書く
+
+
+def restore(backup_path: Path, db_path: Path) -> None:
+    """バックアップから db_path に戻す。壊れたバックアップなら ValueError にして、何も変えない。"""
+    ...  # 自分で書く
+```
 
 **書き方のヒント**
 
