@@ -335,7 +335,7 @@ Generating …/migrations/versions/0002_add_allergy.py ...  done
 
 `Detected`の行が、`allergy`の1つだけなら、models.pyは0001の表と同じに書けています。ほかの行が出たら、models.pyを見直し、できたファイルを消してから、もう一度作ります。できた`0002_add_allergy.py`を開いて、`upgrade`と`downgrade`の中身を**読んで確かめましょう**。確かめたら、当てて、戻して、また当てます。
 
-できたファイルの読み方です。`import sqlalchemy as sa`は、SQLAlchemyを`sa`という短い名前で読み込む行です。`from typing import Sequence, Union`の`Union[A, B]`は、型ヒントの「AかB」（`A | B`と同じ）、`Sequence`は「リストやタプルのような並び」です。`upgrade()`の`with op.batch_alter_table("reservations") as batch_op:`は、「`reservations`の表を変える準備」です。SQLiteは表の変更が苦手なので、新しい表を作って写す方法で、まとめて変えます。その中の`batch_op.add_column(…)`は、「100文字までの、空でもよい`allergy`の列を足す」という意味です。`downgrade()`の`batch_op.drop_column("allergy")`は、「その列を消す」です。
+できたファイルの読み方です。`import sqlalchemy as sa`は、SQLAlchemyを`sa`という短い名前で読み込む行です。`from typing import Sequence, Union`の`Union[A, B]`は、型ヒントの「AかB」（`A | B`と同じ）、`Sequence`は「リストやタプルのような並び」です。`upgrade()`の`with op.batch_alter_table("reservations") as batch_op:`は、「`reservations`の表を変える準備」です。SQLiteは表の変更が苦手なので、新しい表を作って写す方法で、まとめて変えます。その中の`batch_op.add_column(…)`は、「100文字までの、空でもよい`allergy`の列を足す」という意味です。列の中身は、`sa.Column("allergy", sa.String(100), nullable=True)`で決めています。`downgrade()`の`batch_op.drop_column("allergy")`は、「その列を消す」です。
 
 ```bash
 alembic upgrade head
