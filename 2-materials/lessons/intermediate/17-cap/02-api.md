@@ -182,11 +182,31 @@ flowchart LR
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`main.py`に、カフェの予約のAPIを、FastAPIで作ります。
+
+- `get_db`：リクエストのたびにデータベースを開いて渡し、答えを返したら閉じる
+- `hash_password`・`verify_password`：パスワードをscryptでハッシュにする／確かめる
+- 入力の形（Pydanticのモデル）：メールアドレス・パスワードの長さ・予約の時刻や人数が正しいかを確かめる
+- `current_user`：`Authorization`の見出しのトークンから、ログインしている人を探す
+- `POST /signup`・`POST /login`・`GET /me`：登録する／ログインする／自分の情報を返す
+- `GET /reservations`・`POST /reservations`・`DELETE /reservations/{id}`：予約の一覧を返す／予約する／取り消す
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | FastAPIの依存（`Depends`） | `get_db`と`current_user`を、エンドポイントの引数に渡す |
+| 2 | 入力の形を、自分の決まりで確かめる | 予約のモデルで、`time`が営業時間の中かを確かめる |
+| 3 | 列の名前で読める行・入れた行の番号 | `get_db`で列の名前で読めるようにし、`POST /signup`などで入れた行の`id`を返す |
+| 4 | 今の時刻（UTC）と期限 | `POST /login`で24時間の期限を作り、`current_user`で期限内かを確かめる。`hash_password`の設定 |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
 これまでのレッスンで試した書き方（Pydantic・scrypt・トークン・`with db:`など）に加えて、新しく3つを試します。
 
-**FastAPIの依存（`Depends`）**：エンドポイントの引数の型ヒントを`Annotated[型, Depends(関数)]`にします。すると、FastAPIは、リクエストのたびにその関数を呼び、結果を引数に渡します。`Annotated[型, 印]`は、型ヒントに「印」を付け足す書き方です（`from typing import Annotated`）。関数が`yield`を使っていれば、`yield`の値を渡し、答えを返したあとで`finally`を実行します（12章01の`@contextmanager`と同じ形）。`Annotated[str | None, Header()]`は、「リクエストの見出し（この例では`Authorization`）の値を渡す」という印です。
+#### 1. FastAPIの依存（`Depends`）
+
+**目的：** どのエンドポイントも、データベースの接続と、ログインしている人を使います。毎回それぞれの関数に同じ処理を書かずに、FastAPIに「この引数には、この関数の結果を渡して」と頼む書き方を試します。
+
+エンドポイントの引数の型ヒントを`Annotated[型, Depends(関数)]`にします。すると、FastAPIは、リクエストのたびにその関数を呼び、結果を引数に渡します。`Annotated[型, 印]`は、型ヒントに「印」を付け足す書き方です（`from typing import Annotated`）。関数が`yield`を使っていれば、`yield`の値を渡し、答えを返したあとで`finally`を実行します（12章01の`@contextmanager`と同じ形）。`Annotated[str | None, Header()]`は、「リクエストの見出し（この例では`Authorization`）の値を渡す」という印です。
 
 `TestClient(app)`は、サーバーを起動せずに、アプリにリクエストを送れる道具です（17章03のテストでも使います）。
 
@@ -216,9 +236,23 @@ flowchart LR
 {'db': 'db-connection', 'auth': 'Bearer abc'}
 ```
 
-「開く → 答えを作る → 閉じる」の順に動いています。`DB = Annotated[…]`のように名前を付けておくと、何度も同じ長い型ヒントを書かずに済みます。
+「開く → 答えを作る → 閉じる」の順に動いています。
 
-**入力の形を、自分の決まりで確かめる**：Pydanticの`Field(pattern=正規表現)`は、文字がその形かを確かめます。もっと細かい決まりは、`@field_validator("欄の名前")`と`@classmethod`を付けたメソッドで書きます。`ValueError`を起こすと、入力の誤りになります。値を返すと、それが欄の値になります。
+| 行 | すること |
+|---|---|
+| `def get_db(): … yield … finally: …` | 開いて渡し、答えを返したら閉じる関数（設計の`get_db`と同じ形） |
+| `DB = Annotated[str, Depends(get_db)]` | 「この引数には`get_db`の結果を渡す」という型ヒントに、名前を付ける |
+| `def hello(db: DB, authorization: …)` | FastAPIが、`db`に`get_db`の結果、`authorization`に見出しの値を入れて呼ぶ |
+| `TestClient(app)` | サーバーを起動せずに、リクエストを送る |
+
+「開く → 答えを作る → 閉じる」の順に動いています。
+`DB = Annotated[…]`のように名前を付けておくと、何度も同じ長い型ヒントを書かずに済みます。
+
+#### 2. 入力の形を、自分の決まりで確かめる
+
+**目的：** 予約の時刻は、`18:30`のような形であるうえに、`10:00`〜`19:30`の中でなければいけません。形は正規表現を使い、営業時間は自分の書いた決まりを使って確かめます。合わなければ、FastAPIが自動で422を返します。
+
+Pydanticの`Field(pattern=正規表現)`は、文字がその形かを確かめます。もっと細かい決まりは、`@field_validator("欄の名前")`と`@classmethod`を付けたメソッドで書きます。`ValueError`を起こすと、入力の誤りになります。値を返すと、それが欄の値になります。
 
 ```python title="一般形"
 class モデル名(BaseModel):
@@ -259,7 +293,11 @@ Slot(time='18:30')
 
 `@classmethod`は、インスタンスではなくクラスから呼ばれるメソッドの印で、最初の引数は`self`ではなく`cls`（クラス）になります。
 
-**列の名前で読める行・入れた行の番号**：`接続.row_factory = sqlite3.Row`にすると、`fetchone()`の行を、`row["列名"]`で読めます。`INSERT`のあとのカーソルの`lastrowid`には、入れた行の番号が入ります。
+#### 3. 列の名前で読める行・入れた行の番号
+
+**目的：** `row[1]`のような番号ではなく、`row["email"]`と列の名前で読めると、まちがえにくくなります。登録や予約では、データベースが振った`id`を答えに入れて返します。
+
+`接続.row_factory = sqlite3.Row`にすると、`fetchone()`の行を、`row["列名"]`で読めます。`INSERT`のあとのカーソルの`lastrowid`には、入れた行の番号が入ります。
 
 ```pycon
 >>> import sqlite3
@@ -277,7 +315,11 @@ Slot(time='18:30')
 {'id': 1, 'email': 'a@example.com'}
 ```
 
-**今の時刻（UTC）と期限**：`datetime.now(timezone.utc)`は、今のUTCの日時です。`isoformat()`の文字どうしは、そのまま比べても時刻の順になるので、SQLの`expires_at > ?`で期限を確かめられます。
+#### 4. 今の時刻（UTC）と期限
+
+**目的：** `POST /login`は、今から24時間後を期限にしてトークンを保存します。`current_user`は、期限が今より後のトークンだけを受け付けます。
+
+`datetime.now(timezone.utc)`は、今のUTCの日時です。`isoformat()`の文字どうしは、そのまま比べても時刻の順になるので、SQLの`expires_at > ?`で期限を確かめられます。
 
 ```pycon
 >>> from datetime import datetime, timedelta, timezone
@@ -290,6 +332,15 @@ True
 >>> len(hashlib.scrypt(b"pw", salt=b"0123456789abcdef", **SCRYPT).hex())
 128
 ```
+
+最後の2行は、決まった値の辞書`SCRYPT`を`**`で広げて渡しています（ここでは、試すために`n`を小さくしています）。
+
+| 行 | すること |
+|---|---|
+| `datetime.now(timezone.utc)` | 今のUTCの日時 |
+| `now + timedelta(hours=24)` | 24時間後。`POST /login`の期限 |
+| `expires.isoformat() > now.isoformat()` | 文字のまま比べても時刻の順になる。`current_user`は、SQLの`expires_at > ?`で比べる |
+| `hashlib.scrypt(b"pw", salt=…, **SCRYPT)` | 決まった設定の辞書を広げて渡す（`hash_password`） |
 
 最後の2行は、決まった値の辞書`SCRYPT`を`**`で広げて渡しています（ここでは、試すために`n`を小さくしています）。
 

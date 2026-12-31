@@ -233,7 +233,27 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`clean_sales.py`で、形のばらばらな3つのお店の売上のCSVを読み、同じ形の1つの表にまとめて集計します。表を扱うのに、pandasを使います。
+
+- `load_sanjo`・`load_kitayama`・`load_ekimae`：お店ごとのCSVを読み、日付・金額・商品名を直して、`store`・`date`・`item`・`qty`・`amount`の5列の表にする
+- `combine`：3つの表を1つにまとめて並べる
+- `daily_sales`・`item_ranking`：日付×お店の売上の表と、商品ごとの売上の順位を作る
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 表を作る・CSVを読む | 3つの`load_…`で、CSVを全部文字のまま読む |
+| 2 | 列を直す | `load_sanjo`で金額のカンマを取って数にし、日付を直す。`load_ekimae`で商品名の空白を取る |
+| 3 | 新しい表に組み立てる・列を足す | 3つの`load_…`で、直した列から5列の表を組み立て、`store`の列を足す |
+| 4 | 重なりを消す | `load_kitayama`で、2回入ったレシートを1回にする |
+| 5 | 結合する | `load_kitayama`で、商品コードからメニューの名前と値段をつなぐ |
+| 6 | 空を見つける | `load_kitayama`で、メニューにない商品コードを見つけて`ValueError`にする |
+| 7 | 辞書で置きかえる・空を埋める | `load_ekimae`で、個数の空欄を「売上÷単価」で埋める |
+| 8 | 縦につなぐ | `combine`で、3つの表を1つにする |
+| 9 | 並べる | `combine`で、日付・お店の順に並べる |
+| 10 | 集計の表を作る | `daily_sales` |
+| 11 | グループごとに集計する | `item_ranking` |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
 pandasの表（**DataFrame**）と列（**Series**）の使い方を、小さな表で1つずつ試します。使う書き方の一般形を、先にまとめておきます。
 
@@ -259,7 +279,11 @@ pd.concat([表, 表], ignore_index=True)                       # 縦につなぐ
 表.pivot_table(index="行にする列", columns="列にする列", values="集計する列", aggfunc="sum", fill_value=0)   # 集計の表
 ```
 
-**表を作る・CSVを読む**：`pd.DataFrame({列名: 値のリスト, …})`で表を作れます。`pd.read_csv`は、ファイルの代わりに`io.StringIO(文字)`も読めます。`dtype=str`にすると、全部の列を文字のまま読みます。
+#### 1. 表を作る・CSVを読む
+
+**目的：** 3つの`load_…`は、まずCSVを全部文字のまま読みます。数のように見える列を勝手に変換されると、`"1,100"`のようなカンマ付きの金額を正しく直せないからです。
+
+`pd.DataFrame({列名: 値のリスト, …})`で表を作れます。`pd.read_csv`は、ファイルの代わりに`io.StringIO(文字)`も読めます。`dtype=str`にすると、全部の列を文字のまま読みます。
 
 ```pycon
 >>> import io
@@ -275,7 +299,11 @@ pd.concat([表, 表], ignore_index=True)                       # 縦につなぐ
 Name: 金額, dtype: str
 ```
 
-**列を直す**：列の`.str.replace(",", "", regex=False)`は、どの行の文字も置きかえます。`.astype(int)`は型を変えます。`pd.to_datetime(列, format="%Y/%m/%d")`は、その形の文字を日付にします。
+#### 2. 列を直す
+
+**目的：** 三条店の金額は`"1,100"`のようなカンマ付きの文字、日付は`2027/03/01`の形です。`load_sanjo`は、これを数と日付に直します。駅前店は商品名の前後に空白があるので、`load_ekimae`は取り除きます。
+
+列の`.str.replace(",", "", regex=False)`は、どの行の文字も置きかえます。`.astype(int)`は型を変えます。`pd.to_datetime(列, format="%Y/%m/%d")`は、その形の文字を日付にします。
 
 ```pycon
 >>> raw["金額"].str.replace(",", "", regex=False).astype(int)
@@ -294,7 +322,11 @@ Name: 日付, dtype: datetime64[us]
 dtype: str
 ```
 
-**新しい表に組み立てる・列を足す**：`pd.DataFrame({列名: Series, …})`で、直した列から新しい表を作れます。`assign(列名=値)`は、列を足した表を返します。`表[列名のリスト]`で、列を選んで並べかえます。
+#### 3. 新しい表に組み立てる・列を足す
+
+**目的：** 3つの`load_…`は、直した列を集めて、`store`・`date`・`item`・`qty`・`amount`の決まった5列の表を作ります。どのお店のデータかが分かるように、`store`の列を足します。
+
+`pd.DataFrame({列名: Series, …})`で、直した列から新しい表を作れます。`assign(列名=値)`は、列を足した表を返します。`表[列名のリスト]`で、列を選んで並べかえます。
 
 ```pycon
 >>> df = pd.DataFrame({"date": pd.to_datetime(raw["日付"], format="%Y/%m/%d"), "item": raw["商品"], "amount": raw["金額"].str.replace(",", "", regex=False).astype(int)})
@@ -304,7 +336,11 @@ dtype: str
 1    三条 2027-03-02    ラテ     550
 ```
 
-**重なりを消す**：`drop_duplicates(subset=列)`は、その列が同じ行の2つめ以降を消します。同じレシートが2回入ってしまった売上を、1回にします。
+#### 4. 重なりを消す
+
+**目的：** 北山店のCSVには、同じレシートが2回入っています。`load_kitayama`は、レシートの番号が同じ行の2つめ以降を消します。
+
+`drop_duplicates(subset=列)`は、その列が同じ行の2つめ以降を消します。同じレシートが2回入ってしまった売上を、1回にします。
 
 ```pycon
 >>> sales = pd.DataFrame({"receipt_no": ["r1", "r1", "r2"], "item_code": ["A", "A", "Z"], "qty": [2, 2, 1]})
@@ -315,7 +351,11 @@ dtype: str
 2         r2         Z    1
 ```
 
-**結合する**：`merge(別の表, on=列, how="left")`は、その列で別の表とつなぎます（SQLの`LEFT JOIN`と同じ）。つなぐ相手がない行は、空（`NaN`）になります。`validate="many_to_one"`は、「メニューの側に同じコードが2つない」ことを確かめる指定です。
+#### 5. 結合する
+
+**目的：** 北山店のCSVには、商品名と値段がなく、商品コードだけが入っています。`load_kitayama`は、商品コードでメニューの表とつないで、名前と値段を取り出します。
+
+`merge(別の表, on=列, how="left")`は、その列で別の表とつなぎます（SQLの`LEFT JOIN`と同じ）。つなぐ相手がない行は、空（`NaN`）になります。`validate="many_to_one"`は、「メニューの側に同じコードが2つない」ことを確かめる指定です。
 
 ```pycon
 >>> menu = pd.DataFrame({"item_code": ["A", "B"], "name": ["ブレンド", "ラテ"], "price": [480, 550]})
@@ -328,7 +368,11 @@ dtype: str
 
 商品コード`Z`はメニューにないので、`name`と`price`が空になりました。
 
-**空を見つける**：`isna()`は、値ごとに空かどうかを`True`・`False`で返します。`.any()`は、1つでも`True`があるかです。
+#### 6. 空を見つける
+
+**目的：** メニューにない商品コードは、つないでも名前が空になります。`load_kitayama`は、そういう行があれば、そのコードを並べて`ValueError`にします。
+
+`isna()`は、値ごとに空かどうかを`True`・`False`で返します。`.any()`は、1つでも`True`があるかです。
 
 ```pycon
 >>> merged["name"].isna()
@@ -351,7 +395,11 @@ Name: item_code, dtype: str
 ['Z']
 ```
 
-**辞書で置きかえる・空を埋める**：`列.map(辞書)`は、値を辞書で置きかえます（ない値は空）。`列.fillna(別の列)`は、空のところだけを、別の列の同じ行の値で埋めます。
+#### 7. 辞書で置きかえる・空を埋める
+
+**目的：** 駅前店のCSVには、個数が空欄の行があります。`load_ekimae`は、商品名から値段を引いて、空欄のところだけ「売上÷値段」で埋めます。
+
+`列.map(辞書)`は、値を辞書で置きかえます（ない値は空）。`列.fillna(別の列)`は、空のところだけを、別の列の同じ行の値で埋めます。
 
 ```pycon
 >>> price = pd.Series(["ブレンド", "ラテ"]).map({"ブレンド": 480, "ラテ": 550})
@@ -366,7 +414,11 @@ dtype: int64
 dtype: float64
 ```
 
-**縦につなぐ**：`pd.concat([表, 表], ignore_index=True)`は、表を縦につなぎます。`ignore_index=True`は、行の番号を0から振り直す指定です。
+#### 8. 縦につなぐ
+
+**目的：** `combine`は、3つのお店の表（同じ5列）を縦につないで、1つの表にします。
+
+`pd.concat([表, 表], ignore_index=True)`は、表を縦につなぎます。`ignore_index=True`は、行の番号を0から振り直す指定です。
 
 ```pycon
 >>> a = pd.DataFrame({"store": ["北山"], "date": ["03-02"], "item": ["ラテ"], "amount": [550]})
@@ -379,7 +431,11 @@ dtype: float64
 2    三条  03-02    ラテ    1100
 ```
 
-**並べる**：`sort_values([列, …])`で、その列の順に並べます。並べると行の番号がばらばらになるので、`reset_index(drop=True)`で0から振り直します。`kind="stable"`は、同じ値の行の順番を変えない並べ方です。
+#### 9. 並べる
+
+**目的：** `combine`は、まとめた表を日付・お店の順に並べ、行の番号を振り直します。
+
+`sort_values([列, …])`で、その列の順に並べます。並べると行の番号がばらばらになるので、`reset_index(drop=True)`で0から振り直します。`kind="stable"`は、同じ値の行の順番を変えない並べ方です。
 
 ```pycon
 >>> both = both.sort_values(["date", "store"], kind="stable").reset_index(drop=True)
@@ -390,7 +446,11 @@ dtype: float64
 2    北山  03-02    ラテ     550
 ```
 
-**集計の表を作る**：`pivot_table`は、行（`index`）と列（`columns`）を決めて、値（`values`）を集計した表を作ります。`aggfunc="sum"`は合計、`fill_value=0`は、値がないところを0にする指定です。
+#### 10. 集計の表を作る
+
+**目的：** `daily_sales`は、行を日付・列をお店にして、売上の合計を並べた表を作ります。
+
+`pivot_table`は、行（`index`）と列（`columns`）を決めて、値（`values`）を集計した表を作ります。`aggfunc="sum"`は合計、`fill_value=0`は、値がないところを0にする指定です。
 
 ```pycon
 >>> both.pivot_table(index="date", columns="store", values="amount", aggfunc="sum", fill_value=0)
@@ -400,7 +460,11 @@ date
 03-02  1100  550
 ```
 
-**グループごとに集計する**：`groupby(列)`で同じ値の行をまとめ、`.agg(新しい列名=(列, "sum"))`で、まとめた行ごとに合計します。SQLの`GROUP BY`と同じ考え方です。
+#### 11. グループごとに集計する
+
+**目的：** `item_ranking`は、商品ごとに個数と売上を合計し、売上の多い順に並べます。
+
+`groupby(列)`で同じ値の行をまとめ、`.agg(新しい列名=(列, "sum"))`で、まとめた行ごとに合計します。SQLの`GROUP BY`と同じ考え方です。
 
 ```pycon
 >>> both.groupby("item").agg(amount=("amount", "sum")).sort_values("amount", ascending=False)

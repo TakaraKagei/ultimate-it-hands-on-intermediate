@@ -216,6 +216,8 @@ Object.fromEntries(new FormData(フォーム))   // フォームの値を、{名
 
 `(要素) => 式`は、`function (要素) { return 式; }`を短く書いたものです（**アロー関数**）。
 
+**目的：** `reservationText`・`toPayload`・`errorText`は、APIから届いた文字や配列を、画面で見せる形や、APIへ送る形に直す関数です。そのための文字と配列の書き方を、先に動かして確かめます。
+
 文字と配列の書き方は、Node.jsの対話モードで試せます。ターミナルで`node`と打つと、`>`が出ます（終わるときは`.exit`）。
 
 ```js

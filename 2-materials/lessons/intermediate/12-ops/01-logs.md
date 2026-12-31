@@ -211,11 +211,33 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと、ログを1行1件のJSONで書き、あとから検索できるようにする2つのプログラムを書きます。
+
+- `jsonlog.py`の`JsonFormatter`：ログを`{"time": …, "level": …, "message": …}`のJSONの1行にする。パスワードなどの欄は`****`にする
+- `jsonlog.py`の`get_logger`：JSONで書くロガーを用意する（何度呼んでも、ハンドラーは1つ）
+- `jsonlog.py`の`bind`：`with bind(request_id="abc"):`の中で書いたログ全部に、同じ`request_id`を付ける
+- `search_logs.py`の`read_logs`・`where`・`count_by`・`trace`：JSONのログを読んで、条件で探す・数える・1つの注文の流れをたどる
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | `logging`のしくみ | `get_logger`で、ロガー・ハンドラー・フォーマッターを組にする |
+| 2 | フォーマッターを自分で作る | `JsonFormatter`の`format`で、1件の記録をJSONにする。`extra`で足した値も入れる |
+| 3 | 印を付けて、2回足さない | `get_logger`で、同じ名前で何度呼んでもハンドラーを1つにする |
+| 4 | 辞書のキーと集合の重なり・足す | `JsonFormatter`で秘密の欄を見つけ、`_context`や`extra`の値を足す |
+| 5 | `**fields`（名前つきの引数を、いくつでも受け取る） | `bind(**fields)`と、`search_logs.py`の`where(records, **conditions)` |
+| 6 | `with`で使える関数を作る | `bind`を`with`で使えるようにする |
+| 7 | `ContextVar`（今の処理だけの値） | `bind`で、今の処理のログに付ける値を入れ、出るときに戻す |
+| 8 | 時刻をISO 8601の形にする | `JsonFormatter`の`time` |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
 このレッスンの設計には、新しいものがたくさん出てきます。1つずつ試します。
 
-**`logging`のしくみ**：ログは、次の3つが組になって書かれます。
+#### 1. `logging`のしくみ
+
+**目的：** `get_logger`は、Python標準の`logging`を使って、JSONで画面に書くロガーを用意します。`logging`は、ロガー・ハンドラー・フォーマッターの3つを組にして使うので、まずその組み方を確かめます。
+
+ログは、次の3つが組になって書かれます。
 
 | もの | 役目 | 作り方・付け方 |
 |---|---|---|
@@ -262,7 +284,13 @@ INFO try 注文 A-1001 を受け付けました
 >>> log.debug("これは書かれない")
 ```
 
-**フォーマッターを自分で作る**：`logging.Formatter`を受けつぎ、`format(self, record)`を書きかえると、好きな形にできます。`record`（1件のログの記録）には、`levelname`（レベル）・`name`（ロガーの名前）などが入っています。`record.getMessage()`は、`%s`を埋めたメッセージです。`extra={…}`で渡した値は、`record`の属性になります。`vars(オブジェクト)`で、属性を辞書で見られます。
+`INFO`の設定なので、`DEBUG`は何も表示されません。`get_logger`は、レベルを`INFO`にします。
+
+#### 2. フォーマッターを自分で作る
+
+**目的：** `JsonFormatter`は、1件のログを、決まった形の文字（JSONの1行）にするフォーマッターです。標準のフォーマッターを受けつぎ、`format`を書きかえて、好きな形にします。`log.info(…, extra={"order_id": …})`で足した値も、JSONに入れます。
+
+`logging.Formatter`を受けつぎ、`format(self, record)`を書きかえると、好きな形にできます。`record`（1件のログの記録）には、`levelname`（レベル）・`name`（ロガーの名前）などが入っています。`record.getMessage()`は、`%s`を埋めたメッセージです。`extra={…}`で渡した値は、`record`の属性になります。`vars(オブジェクト)`で、属性を辞書で見られます。
 
 ```pycon
 >>> class Short(logging.Formatter):
@@ -276,7 +304,11 @@ INFO try 注文 A-1001 を受け付けました
 
 設計の`_STANDARD`の行は、空の`logging.LogRecord(…)`を1つ作り、`vars`で、もともと持っている属性の名前を集めています。それ以外の属性が、`extra`で足したものです。
 
-**印を付けて、2回足さない**：オブジェクトには、`handler._jsonlog = True`のように、自分で属性を足せます。`getattr(オブジェクト, 名前, なかったときの値)`は、その属性を読みます（なければエラーにせず、3つめを返します）。
+#### 3. 印を付けて、2回足さない
+
+**目的：** `get_logger`を同じ名前で2回呼ぶと、ハンドラーが2つになり、同じログが2回書かれてしまいます。そこで、自分が足したハンドラーに印を付けておき、もう印のあるハンドラーがあれば足しません。
+
+オブジェクトには、`handler._jsonlog = True`のように、自分で属性を足せます。`getattr(オブジェクト, 名前, なかったときの値)`は、その属性を読みます（なければエラーにせず、3つめを返します）。
 
 ```pycon
 >>> len(log.handlers)
@@ -288,7 +320,17 @@ False
 True
 ```
 
-**辞書のキーと集合の重なり・足す**：`辞書.keys() & 集合`は、両方にあるキーです。`辞書.update(別の辞書)`は、別の辞書の中身を足します（同じキーは上書き）。
+| 行 | すること |
+|---|---|
+| `getattr(log.handlers[0], "_jsonlog", False)` | まだ印がないので`False` |
+| `log.handlers[0]._jsonlog = True` | ハンドラーに印を付ける |
+| `any(getattr(h, "_jsonlog", False) for h in log.handlers)` | 印のあるハンドラーが1つでもあれば`True`。`get_logger`は、そのとき足さない |
+
+#### 4. 辞書のキーと集合の重なり・足す
+
+**目的：** `JsonFormatter`は、ログの辞書の中に`password`や`token`などの秘密の欄があれば`****`にします。また、`bind`で決めた値や`extra`の値を、ログの辞書に足します。
+
+`辞書.keys() & 集合`は、両方にあるキーです。`辞書.update(別の辞書)`は、別の辞書の中身を足します（同じキーは上書き）。
 
 ```pycon
 >>> data = {"message": "ログイン", "password": "hunter2"}
@@ -299,7 +341,11 @@ True
 {'message': 'ログイン', 'password': 'hunter2', 'request_id': 'abc'}
 ```
 
-**`**fields`（名前つきの引数を、いくつでも受け取る）**：`def bind(**fields):`の`**fields`は、`名前=値`の引数を、いくつでも辞書にまとめて受け取ります。
+#### 5. `**fields`（名前つきの引数を、いくつでも受け取る）
+
+**目的：** `bind(request_id="abc", user="u1")`のように、付けたい値の名前と数は、呼ぶたびにちがいます。`bind`は、それを全部辞書にまとめて受け取ります。`where(records, level="ERROR")`も同じ書き方です。
+
+`def bind(**fields):`の`**fields`は、`名前=値`の引数を、いくつでも辞書にまとめて受け取ります。
 
 ```pycon
 >>> def bind(**fields):
@@ -309,7 +355,11 @@ True
 {'request_id': 'abc', 'user': 'u1'}
 ```
 
-**`with`で使える関数を作る**：`@contextmanager`を付けた関数の中で`yield`と書くと、`with`の中身は、その`yield`のところで動きます。`yield`の前が「入るとき」、`finally:`の中が「出るとき（エラーでも必ず）」です。
+#### 6. `with`で使える関数を作る
+
+**目的：** `with bind(request_id="abc"):`と書くと、その中で書いたログだけに`request_id`が付きます。`with`へ入るとき値を入れ、出るとき（エラーが起きても）元へ戻す関数を作ります。
+
+`@contextmanager`を付けた関数の中で`yield`と書くと、`with`の中身は、その`yield`のところで動きます。`yield`の前が「入るとき」、`finally:`の中が「出るとき（エラーでも必ず）」です。
 
 ```python title="一般形"
 @contextmanager
@@ -342,7 +392,11 @@ with 関数名(値):
 出る： 注文
 ```
 
-**`ContextVar`（今の処理だけの値）**：`contextvars.ContextVar(名前, default=…)`は、「今の処理の流れ」だけで見える値の入れ物です。`set`は値を入れて、元に戻すための札（token）を返します。`reset(札)`で、入れる前に戻ります。
+#### 7. `ContextVar`（今の処理だけの値）
+
+**目的：** `bind`で入れた値は、今の処理の流れのログだけに付けたいものです。そのための入れ物に値を入れ、`with`を出るときに、入れる前に戻します。
+
+`contextvars.ContextVar(名前, default=…)`は、「今の処理の流れ」だけで見える値の入れ物です。`set`は値を入れて、元に戻すための札（token）を返します。`reset(札)`で、入れる前に戻ります。
 
 ```pycon
 >>> import contextvars
@@ -359,7 +413,17 @@ with 関数名(値):
 
 `bind`は、この`set`と`reset`を、`with`の入るときと出るときに行う関数です。
 
-**時刻をISO 8601の形にする**：`datetime.fromtimestamp(秒, timezone.utc)`は、1970年からの秒を、UTCの日時にします。`日時.isoformat(timespec="milliseconds")`で、ミリ秒までの決まった形の文字にします。
+| 行 | すること |
+|---|---|
+| `ctx = contextvars.ContextVar("log_context", default={})` | 入れ物を作る。はじめは空の辞書 |
+| `token = ctx.set({**ctx.get(), "request_id": "abc"})` | 今の値に`request_id`を足して入れ、戻すための札を受け取る（`bind`の入るとき） |
+| `ctx.reset(token)` | 入れる前に戻す（`bind`の出るとき） |
+
+#### 8. 時刻をISO 8601の形にする
+
+**目的：** `JsonFormatter`は、ログの時刻を`2027-01-15T08:00:00.500+00:00`のような、世界で決まった形（ISO 8601）にします。ログの記録には、時刻が1970年からの秒で入っています。
+
+`datetime.fromtimestamp(秒, timezone.utc)`は、1970年からの秒を、UTCの日時にします。`日時.isoformat(timespec="milliseconds")`で、ミリ秒までの決まった形の文字にします。
 
 ```pycon
 >>> from datetime import datetime, timezone

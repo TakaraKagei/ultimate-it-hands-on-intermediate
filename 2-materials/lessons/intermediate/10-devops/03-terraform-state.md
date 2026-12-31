@@ -283,9 +283,25 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`tf_review.py`に、`terraform plan`の結果（JSON）とstateのファイルを読んで、適用する前に止めるべきことを見つける関数を書きます。
 
-**同じ値で始まる辞書**：`dict.fromkeys(キーの並び, 値)`は、どのキーも同じ値で始まる辞書を作ります。数を数える前の準備に使えます。
+- `kind_of`・`summarize`：リソースの変わり方を、作る・変える・作り直す・消すに分けて数える
+- `destructive`・`moves`：消える・作り直されるリソースと、名前が変わったリソースを並べる
+- `state_secrets`：stateのファイルに、秘密の値がそのまま入っていないかを調べる
+- `review`：止めるべきことの文を並べる
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 同じ値で始まる辞書 | `summarize`で、4つの変わり方の数を0から数える |
+| 2 | 入れ子のJSONから取り出す | `summarize`・`state_secrets`などで、planやstateの中を取り出す |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. 同じ値で始まる辞書
+
+**目的：** `summarize`は、作る・変える・作り直す・消すの4つを数えた辞書を返します。0のものも入れるので、先に4つとも0の辞書を作ってから数えます。
+
+`dict.fromkeys(キーの並び, 値)`は、どのキーも同じ値で始まる辞書を作ります。数を数える前の準備に使えます。
 
 ```pycon
 >>> KINDS = ("create", "update", "replace", "delete")
@@ -297,7 +313,11 @@ flowchart TD
 {'create': 0, 'update': 0, 'replace': 0, 'delete': 1}
 ```
 
-**入れ子のJSONから取り出す**：Terraformのplanやstateは、辞書とリストが何重にも入っています。`get(キー, [])`で、ないときは空のリストにすると、`for`でそのまま回せます。
+#### 2. 入れ子のJSONから取り出す
+
+**目的：** planやstateのJSONは、辞書とリストが何重にも入っています。`state_secrets`は、各リソースの`sensitive_attributes`（秘密の属性の名前）を読み、その属性に値が入っているかを調べます。ないこともある欄は、空のリストにしてから回します。
+
+Terraformのplanやstateは、辞書とリストが何重にも入っています。`get(キー, [])`で、ないときは空のリストにすると、`for`でそのまま回せます。
 
 ```pycon
 >>> instance = {"attributes": {"result": "s3cr3t", "id": "x"}, "sensitive_attributes": [[{"type": "get_attr", "value": "result"}]]}
@@ -311,6 +331,13 @@ result True
 ```
 
 `not in (None, "")`は、「`None`でも空の文字でもない」、つまり値が入っているかを確かめています。
+
+| 行 | すること |
+|---|---|
+| `instance.get("sensitive_attributes", [])` | 秘密の属性の一覧。なければ空のリストにするので、`for`がそのまま回る |
+| `name = path[0]["value"]` | 属性の名前（`result`）を取り出す |
+| `instance["attributes"].get(name) not in (None, "")` | その属性に値が入っているか。`None`でも空でもないので`True`（`state_secrets`で数える） |
+| `{}.get("resources", [])` | `resources`がないstateでも、空のリストになる |
 
 試し終わったら、`exit()`で対話モードを終わります。
 

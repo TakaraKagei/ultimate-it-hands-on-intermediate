@@ -245,9 +245,26 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`ssh_tools.py`に、SSHの鍵を調べる関数を書きます。
 
-**base64**：バイトを、英数字と`+`・`/`・`=`だけの文字にする書き方です。公開鍵の真ん中の長い文字が、これです。`base64.b64encode(バイト列)`で、base64の文字（のバイト列）にし、`base64.b64decode(文字, validate=True)`で元に戻します。壊れた文字があると`binascii.Error`を起こします。
+- `parse_public_key`・`fingerprint`：公開鍵の1行を、種類・鍵のバイト列・コメントに分ける／`SHA256:…`の指紋を作る
+- `check_host`：known_hostsで、サーバーの鍵が前と同じか（変わっていないか）を調べる
+- `audit_authorized_keys`：authorized_keysの中の、読めない鍵・無効にした鍵・コメントのない鍵・重なった鍵を見つける
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | base64 | `parse_public_key`で、公開鍵の真ん中の文字をバイト列に戻す |
+| 2 | 例外を言いかえる | `parse_public_key`で、base64が壊れているときに分かりやすい`ValueError`にする |
+| 3 | 1つだけのタプルを受け取る・行を分ける | `parse_public_key`で、鍵のバイト列の中の長さを読み、1行を3つに分ける。`check_host`で、飛ばす行を見分ける |
+| 4 | 指紋の形 | `fingerprint` |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. base64
+
+**目的：** 公開鍵の1行`ssh-ed25519 AAAAC3Nza… sato@laptop`の真ん中の長い文字は、鍵のバイト列をbase64で文字にしたものです。`parse_public_key`は、これをバイト列に戻します。壊れた文字が入っていたら、エラーにします。
+
+バイトを、英数字と`+`・`/`・`=`だけの文字にする書き方です。公開鍵の真ん中の長い文字が、これです。`base64.b64encode(バイト列)`で、base64の文字（のバイト列）にし、`base64.b64decode(文字, validate=True)`で元に戻します。壊れた文字があると`binascii.Error`を起こします。
 
 ```pycon
 >>> import base64, binascii
@@ -263,7 +280,17 @@ b'\x00\x00\x00\x0bssh-ed25519'
 壊れている： Only base64 data is allowed
 ```
 
-**例外を言いかえる**：`except`の中で`raise ValueError(...) from None`と書くと、元のエラーの表示を隠して、分かりやすいエラーだけを見せられます。
+| 行 | すること |
+|---|---|
+| `base64.b64encode(b"\x00\x00\x00\x0bssh-ed25519")` | バイト列を、base64の文字にする。公開鍵の先頭の`AAAAC3NzaC1lZDI1NTE5`と同じ |
+| `base64.b64decode("AAAAC3NzaC1lZDI1NTE5")` | 元のバイト列に戻す。先頭4バイトが長さ11、そのあとが`ssh-ed25519` |
+| `base64.b64decode("AAA!", validate=True)` | `!`はbase64の文字ではないので、`binascii.Error`になる |
+
+#### 2. 例外を言いかえる
+
+**目的：** base64が壊れているときに出る`binascii.Error`は、何がおかしいのか分かりにくいエラーです。`parse_public_key`は、それを受け止めて、「base64の部分が壊れています」という`ValueError`に言いかえます。
+
+`except`の中で`raise ValueError(...) from None`と書くと、元のエラーの表示を隠して、分かりやすいエラーだけを見せられます。
 
 ```pycon
 >>> def parse(text):
@@ -278,7 +305,11 @@ Traceback (most recent call last):
 ValueError: base64 の部分が壊れています
 ```
 
-**1つだけのタプルを受け取る・行を分ける**：`struct.unpack`は、1つでもタプルで返すので、`(length,) =`と書いて中身を取り出します。`split(maxsplit=2)`は、空白で2回だけ分けるので、3つめのコメントに空白があってもまとまります。`startswith`には、タプルで「どれかで始まるか」を渡せます。
+#### 3. 1つだけのタプルを受け取る・行を分ける
+
+**目的：** 鍵のバイト列の先頭は、「種類の名前の長さ（4バイト）＋種類の名前」です。`parse_public_key`は、その長さを読んで、行の種類と同じかを確かめます。また、1行を3つに分けるとき、コメントの中の空白では切りません。`check_host`は、`#`や縦線で始まる行を飛ばします。
+
+`struct.unpack`は、1つでもタプルで返すので、`(length,) =`と書いて中身を取り出します。`split(maxsplit=2)`は、空白で2回だけ分けるので、3つめのコメントに空白があってもまとまります。`startswith`には、タプルで「どれかで始まるか」を渡せます。
 
 ```pycon
 >>> import struct
@@ -291,7 +322,17 @@ ValueError: base64 の部分が壊れています
 True
 ```
 
-**指紋の形**：`hashlib.sha256(バイト).digest()`は、32バイトのハッシュです。これをbase64にして、最後の`=`を取ったものが、`ssh-keygen -lf`の`SHA256:…`の部分です。`decode()`でバイトを文字にします。
+| 行 | すること |
+|---|---|
+| `(length,) = struct.unpack(">I", …)` | 4バイトを数にする。1つだけでもタプルで返るので、`(length,)`で中身を受け取る |
+| `….split(maxsplit=2)` | 空白で2回だけ分ける。コメントの`sato laptop 2027`が1つにまとまる |
+| `….startswith(("#", "縦線"))` | `#`か縦線のどちらかで始まれば`True`（`check_host`で飛ばす行） |
+
+#### 4. 指紋の形
+
+**目的：** `fingerprint`は、`ssh-keygen -lf`が表示する`SHA256:…`と同じ指紋を作ります。鍵のバイト列のSHA-256をbase64にして、最後の`=`を取ります。
+
+`hashlib.sha256(バイト).digest()`は、32バイトのハッシュです。これをbase64にして、最後の`=`を取ったものが、`ssh-keygen -lf`の`SHA256:…`の部分です。`decode()`でバイトを文字にします。
 
 ```pycon
 >>> import hashlib
@@ -301,6 +342,12 @@ True
 >>> base64.b64encode(digest).decode().rstrip("=")
 'LHDhK3oGRvkiefQnx7OOczTY5Tic/xZ6HcMOc/gmtoM'
 ```
+
+| 行 | すること |
+|---|---|
+| `hashlib.sha256(b"key").digest()` | 32バイトのハッシュ（文字ではなくバイト列） |
+| `base64.b64encode(digest)` | base64の文字（のバイト列）にする |
+| `.decode().rstrip("=")` | 文字にして、最後の`=`を取る。`fingerprint`は、前に`SHA256:`を付ける |
 
 試し終わったら、`exit()`で対話モードを終わります。
 

@@ -177,9 +177,25 @@ flowchart LR
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`board.py`に、お客さまの口コミを表示する掲示板のHTMLを、安全に作る関数を書きます。口コミに`<script>`が書かれていても、動かないようにします（XSSを防ぐ）。
 
-**エスケープ**：`html.escape(文字, quote=True)`は、HTMLで特別な意味を持つ`&`・`<`・`>`・`"`・`'`を、ただの文字として表示される形（`&lt;`など）に置きかえます。
+- `esc`：HTMLで特別な意味を持つ文字を、ただの文字として表示される形にする
+- `safe_url`：リンクの行き先が`http`・`https`のときだけ使い、`javascript:`などは`#`にする
+- `stars`・`render_review`・`render_board`：評価を★にし、口コミ1件と掲示板全体のHTMLを組み立てる
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | エスケープ | `esc`。`render_review`で、名前と本文を埋め込む前に通す |
+| 2 | URLの種類を調べる | `safe_url`で、行き先のスキームが`http`か`https`かを調べる |
+| 3 | くり返しとつなぎ | `stars`で★を並べ、`render_board`で口コミのHTMLを改行でつなぐ |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. エスケープ
+
+**目的：** 口コミの名前や本文に`<script>alert("x")</script>`と書かれていても、そのままHTMLに埋め込むと、ブラウザがプログラムとして動かしてしまいます。`esc`は、`<`や`"`などを`&lt;`・`&quot;`のような形に置きかえて、ただの文字として表示させます。
+
+`html.escape(文字, quote=True)`は、HTMLで特別な意味を持つ`&`・`<`・`>`・`"`・`'`を、ただの文字として表示される形（`&lt;`など）に置きかえます。
 
 ```pycon
 >>> import html
@@ -189,7 +205,16 @@ flowchart LR
 'It&#x27;s'
 ```
 
-**URLの種類を調べる**：`urllib.parse.urlsplit(URL).scheme`は、URLの最初の`:`の前（`https`や`javascript`）を返します。
+| 行 | すること |
+|---|---|
+| `html.escape('<script>…</script>', quote=True)` | `<`・`>`・`"`が置きかえられ、ただの文字になる（`esc`） |
+| `html.escape("It's", quote=True)` | `'`も置きかえられる。属性の値（`"…"`や`'…'`の中）に埋め込んでも安全になる |
+
+#### 2. URLの種類を調べる
+
+**目的：** リンクの行き先が`javascript:alert(1)`だと、クリックしたときにプログラムが動きます。`safe_url`は、URLの最初の`:`の前（スキーム）を取り出して、`http`か`https`のときだけ使います。
+
+`urllib.parse.urlsplit(URL).scheme`は、URLの最初の`:`の前（`https`や`javascript`）を返します。
 
 ```pycon
 >>> from urllib.parse import urlsplit
@@ -201,7 +226,17 @@ flowchart LR
 ''
 ```
 
-**くり返しとつなぎ**：`文字 * 数`は、その文字を数の回数つなげます。`"\n".join(…)`は、改行でつなぎます。
+| 行 | すること |
+|---|---|
+| `urlsplit("https://…").scheme` | スキームの`https`。使ってよい |
+| `urlsplit(" JavaScript:alert(1)".strip()).scheme.lower()` | 前後の空白を除いて小文字にすると`javascript`。`safe_url`は`#`を返す |
+| `urlsplit("/menu").scheme` | スキームがないと空の文字。`http`でも`https`でもないので、これも`#`にする |
+
+#### 3. くり返しとつなぎ
+
+**目的：** `stars`は、評価の`4`を`★★★★`にします。`render_board`は、口コミ1件ずつのHTMLを、改行でつないで1つにします。
+
+`文字 * 数`は、その文字を数の回数つなげます。`"\n".join(…)`は、改行でつなぎます。
 
 ```pycon
 >>> "★" * 4
