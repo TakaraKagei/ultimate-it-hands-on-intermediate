@@ -177,7 +177,24 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-`view.js`と`app.js`で使う、新しいJavaScriptの書き方の一般形です（`fetch`・`async`・`for … of`・テンプレート文字列などは、初級17章04で学びました）。
+**これから何をするか：** このあと、予約のAPIを使う画面を作ります。`view.js`には、画面に見せる文やAPIに送るデータを作る関数を、`app.js`には、APIを呼んで画面を書きかえる処理を書きます。
+
+- `reservationText(r)`（`view.js`）：予約1件を、`佐藤さん 1月5日 18:30 4名`の形の文字にする
+- `toPayload(values)`（`view.js`）：フォームの値（全部文字）から、APIに送るデータを作る（名前の空白を取り、人数を数にする）
+- `errorText(status, body)`（`view.js`）：APIのエラーの答えから、見せる文を作る
+- `loadReservations()`（`app.js`）：一覧を受け取り、1件ずつ`<li>`にして表示する
+
+`view.js`の関数は、`app.js`から`import`して使います。`fetch`・`async`・`for … of`・テンプレート文字列などは、初級17章04で学びました。
+
+| 試すこと | 設計のどこで使うか |
+|---|---|
+| `export`・`import` | `view.js`の関数を`export`し、`app.js`で`import`する |
+| 文字を分ける・切り出す・数にする（`split`・`slice`・`map(Number)`） | `reservationText`で`2027-01-05`を`1月5日`に、`18:30:00`を`18:30`にする |
+| 前後の空白を取る（`trim`）・数にする（`Number`） | `toPayload` |
+| 配列の最後・つなぐ（`at(-1)`・`join`） | `errorText`で、`loc`の最後の要素を`、`でつなぐ |
+| フォームの値を集める・中身を入れかえる | `app.js`で、フォームの値を`toPayload`に渡し、一覧を空にしてから`<li>`を足す |
+
+次が、使う書き方の一般形です。
 
 ```javascript title="一般形"
 export function 関数名(引数) {          // ほかのファイルから import できる関数を作る
@@ -222,7 +239,16 @@ undefined
 [ 'party', 'name' ]
 ```
 
-`.map(Number)`は、要素ごとに`Number(要素)`を呼びます。先頭の0が消えて、数になりました。
+| 行 | すること | 設計では |
+|---|---|---|
+| `"2027-01-05".split("-")` | `-`で分けて、3つの文字の配列にする | `reservationText` |
+| `.map(Number)` | 要素ごとに`Number(要素)`を呼ぶ。先頭の0が消えて、数になる（`1月5日`を作れる） | `reservationText` |
+| `"18:30:00".slice(0, 5)` | 0文字目から5文字目の手前まで | `reservationText`で`18:30`にする |
+| `` `${r.name}さん ${r.party}名` `` | 文字の中に値を入れる | `reservationText` |
+| `["body", "party"].at(-1)` | 最後の要素 | `errorText`で、`loc`から欄の名前を取り出す |
+| `["party", "name"].join("、")` | `、`でつなぐ | `errorText` |
+| `" 佐藤 ".trim()` | 前後の空白を取る | `toPayload` |
+| `[…].map((d) => d.loc.at(-1))` | 各エラーの`loc`の最後を集める | `errorText`で、422のときに欄の名前を並べる |
 
 ### 書いてみよう
 

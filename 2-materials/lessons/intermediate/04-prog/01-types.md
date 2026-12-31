@@ -203,9 +203,24 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`money.py`に、お店のお金の計算をする3つの関数を書きます。
 
-**`Decimal`の計算と切り捨て**：01章02で試した`Decimal`は、`int`と掛け算・引き算ができます。`値.quantize(Decimal("1"), rounding=ROUND_DOWN)`は、「1の位まで、切り捨てで」そろえます。
+- `subtotal(items)`：`[("480", 2), …]`のような注文から、小計を`Decimal`で求める
+- `apply_discount(amount, rate)`：割り引いて、1円未満を切り捨てる
+- `split_bill(total, people)`：割り勘にする。割り切れない分は、前の人から1円ずつ多く払う
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | `Decimal`の計算と切り捨て | `subtotal`で`Decimal`に足していき、`apply_discount`で1円未満を切り捨てる |
+| 2 | `divmod` | `split_bill`で、1人分と、割り切れない余りを一度に求める |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. `Decimal`の計算と切り捨て
+
+**目的：** `subtotal`は、価格の文字`"480"`を`Decimal`にして、個数を掛けて足していきます。`apply_discount`は、`90`円を3割引きした`63.0`のような値を、1円未満を切り捨てた整数にします。
+
+01章02で試した`Decimal`は、`int`と掛け算・引き算ができます。`値.quantize(Decimal("1"), rounding=ROUND_DOWN)`は、「1の位まで、切り捨てで」そろえます。
 
 ```pycon
 >>> from decimal import ROUND_DOWN, Decimal
@@ -221,7 +236,18 @@ Decimal('63')
 62
 ```
 
-**`divmod`**：`divmod(割られる数, 割る数)`は、商（`//`）と余り（`%`）を、タプルでまとめて返します。
+| 行 | すること |
+|---|---|
+| `total += Decimal("480") * 2` | `Decimal`と`int`は、そのまま掛けられる（`subtotal`） |
+| `Decimal(90) * (1 - Decimal("0.3"))` | 3割引き。`63.0`になる |
+| `.quantize(Decimal("1"), rounding=ROUND_DOWN)` | 1の位まで、切り捨てでそろえる |
+| `int(Decimal("62.9").quantize(…))` | `62.9`は`62`になる。`int`で整数にして返す（`apply_discount`） |
+
+#### 2. `divmod`
+
+**目的：** `split_bill`は、1000円を3人で割るとき、1人333円で1円余ります。その1円を前の人の分に足して、合計をちょうど1000円にします。そのために、商と余りを一度に求めます。
+
+`divmod(割られる数, 割る数)`は、商（`//`）と余り（`%`）を、タプルでまとめて返します。
 
 ```pycon
 >>> divmod(1000, 3)
@@ -232,6 +258,12 @@ Decimal('63')
 ```
 
 `base + 1 if i < rest else base`は、初級で試した条件式です。前の`rest`人だけ、1円多くなります。
+
+| 行 | すること |
+|---|---|
+| `divmod(1000, 3)` | 商の333と余りの1 |
+| `base, rest = divmod(1000, 3)` | 2つに分けて受け取る |
+| `[base + 1 if i < rest else base for i in range(3)]` | 前の`rest`人（1人）だけ1円多くする。`base + 1 if i < rest else base`は、初級で試した条件式。合計は1000円になる（`split_bill`） |
 
 試し終わったら、`exit()`で対話モードを終わります。
 

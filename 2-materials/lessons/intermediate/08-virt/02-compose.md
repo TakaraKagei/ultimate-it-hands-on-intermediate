@@ -257,7 +257,7 @@ curl -s -o /dev/null -D - -w "time=%{time_total}\n" http://localhost:8000/menu |
 | `-o /dev/null` | 本文は捨てる |
 | `-D -` | 見出し（ヘッダー）を画面に出す |
 | `-w "time=%{time_total}\n"` | 最後に、かかった秒数を表示する |
-| `grep -iE "x-cache\|time="` | 大文字・小文字を区別せず（`-i`）、`x-cache`か`time=`を含む行だけを残す（`-E`は正規表現の`\|`を使う指定） |
+| `grep -iE`の部分 | 大文字・小文字を区別せず（`-i`）、`x-cache`か`time=`を含む行だけを残す（`-E`は、正規表現の「または」を使う指定） |
 
 ```text
 x-cache: MISS

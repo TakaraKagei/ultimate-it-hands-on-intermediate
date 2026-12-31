@@ -190,9 +190,26 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`app.py`に、FastAPIで予約のAPIを作ります。
 
-**Pydanticのモデル**：`BaseModel`を受けつぐクラスに、欄と型を書くと、受け取ったデータを、その型に変換して確かめてくれます。`Field(ge=1, le=8)`は「1以上8以下」、`Field(min_length=1, max_length=50)`は「1〜50文字」という決まりです。`モデル.model_dump()`は、中身を辞書にします。
+- `ReservationIn`・`Reservation`：受け取る予約のデータの形と決まり（名前は1〜50文字、人数は1〜8など）／それに番号を足した形
+- `list_reservations`・`create_reservation`・`get_reservation`・`delete_reservation`：一覧・作る・1件取り出す・消すの4つのAPI
+
+予約は、プログラムの中のリストに覚えておき、番号は`next_id`で1つずつ増やします。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | Pydanticのモデル | `ReservationIn`で、受け取るデータの型と決まりを書く |
+| 2 | クラスを受けつぐ | `Reservation(ReservationIn)`。`create_reservation`で`Reservation(id=next_id, **data.model_dump())`と作る |
+| 3 | `global` | `create_reservation`で、関数の外の`next_id`を1増やす |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. Pydanticのモデル
+
+**目的：** `ReservationIn`は、APIが受け取る予約の形です。届くデータは文字のことがあるので、`day`を日付に、`party`を数に変換し、人数が1〜8か、名前が1〜50文字かを確かめます。合わなければ、FastAPIが自動で422の答えを返します。
+
+`BaseModel`を受けつぐクラスに、欄と型を書くと、受け取ったデータを、その型に変換して確かめてくれます。`Field(ge=1, le=8)`は「1以上8以下」、`Field(min_length=1, max_length=50)`は「1〜50文字」という決まりです。`モデル.model_dump()`は、中身を辞書にします。
 
 ```pycon
 >>> from datetime import date
@@ -222,7 +239,11 @@ datetime.date(2027, 1, 15)
 ValidationError 2 件
 ```
 
-**クラスを受けつぐ**：`class 子(親):`と書くと、親のクラスの欄やメソッドを、そのまま受けつぎます（**継承**。初級04章08）。設計の`Reservation(ReservationIn)`は、`ReservationIn`の欄に`id`を足したものです。`**辞書`は、辞書を「キー=値」の引数に広げます（初級06章03）。
+#### 2. クラスを受けつぐ
+
+**目的：** `Reservation`は、`ReservationIn`の欄に番号`id`を足した形です。同じ欄を書き直さずに、受けつぎます。`create_reservation`は、受け取ったデータに番号を付けて、`Reservation`を作ります。
+
+`class 子(親):`と書くと、親のクラスの欄やメソッドを、そのまま受けつぎます（**継承**。初級04章08）。設計の`Reservation(ReservationIn)`は、`ReservationIn`の欄に`id`を足したものです。`**辞書`は、辞書を「キー=値」の引数に広げます（初級06章03）。
 
 ```pycon
 >>> class Saved(Order):
@@ -232,7 +253,17 @@ ValidationError 2 件
 Saved(name='佐藤', day=datetime.date(2027, 1, 15), party=4, id=1)
 ```
 
-**`global`**：関数の中で、関数の外の変数に`=`で入れ直すには、先に`global 名前`と書きます。書かないと、関数の中だけの変数として扱われ、エラーになります。
+| 行 | すること |
+|---|---|
+| `class Saved(Order): id: int` | `Order`の欄を受けつぎ、`id`を足す |
+| `o.model_dump()` | 予約の中身を辞書にする |
+| `Saved(id=1, **o.model_dump())` | 辞書を`name=…, day=…, party=…`に広げ、`id=1`と一緒に渡す（`create_reservation`） |
+
+#### 3. `global`
+
+**目的：** `create_reservation`は、予約に番号を付けるたびに、関数の外の`next_id`を1増やします。関数の中から外の変数に入れ直す書き方を確かめます。
+
+関数の中で、関数の外の変数に`=`で入れ直すには、先に`global 名前`と書きます。書かないと、関数の中だけの変数として扱われ、エラーになります。
 
 ```python title="一般形"
 def 関数名():
@@ -255,6 +286,12 @@ def 関数名():
 >>> next_id
 3
 ```
+
+| 行 | すること |
+|---|---|
+| `global next_id` | 関数の外の`next_id`を使うと宣言する |
+| `n = next_id` → `next_id += 1` | 今の番号を取っておき、外の`next_id`を1増やす |
+| `take()`を2回 | 1、2と番号が増える。外の`next_id`は3になった |
 
 試し終わったら、`exit()`で対話モードを終わります。
 

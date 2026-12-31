@@ -196,9 +196,27 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと、SQLを直接書かずに、Pythonのクラスでデータベースを扱う（ORM）書き方で、予約のプログラムを作ります。
 
-**表をクラスで書く**：SQLAlchemyでは、`DeclarativeBase`を受けつぐ`Base`を1つ作り、表ごとに`Base`を受けつぐクラスを書きます。`__tablename__`が表の名前、`Mapped[型]`の欄が列です。`mapped_column(…)`で、主キーや文字数の上限などを決めます。ここでは小さな`Item`の表で試します。
+- `models.py`の`Customer`・`Reservation`：お客さまと予約の表を、クラスで書く
+- `repo.py`の`add_reservation`：電話番号でお客さまを探し、いなければ追加してから、予約を追加する
+- `repo.py`の`reservations_on`：その日の予約を、お客さまと一緒に読み込む
+
+ORMには、SQLAlchemyを使います。
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | 表をクラスで書く | `models.py`の`Customer`・`Reservation` |
+| 2 | 追加して、探す | `add_reservation`で、お客さまを探す・追加する・予約を追加して番号を付ける |
+| 3 | `*`のあとは名前を付けて渡す | `add_reservation(session, *, phone, name, day, party, allergy=None)` |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. 表をクラスで書く
+
+**目的：** `models.py`では、`customers`と`reservations`の表を、`CREATE TABLE`ではなくクラスで書きます。列の型・主キー・文字数の上限も、クラスの中に書きます。小さな`Item`の表で、書き方を試します。
+
+SQLAlchemyでは、`DeclarativeBase`を受けつぐ`Base`を1つ作り、表ごとに`Base`を受けつぐクラスを書きます。`__tablename__`が表の名前、`Mapped[型]`の欄が列です。`mapped_column(…)`で、主キーや文字数の上限などを決めます。ここでは小さな`Item`の表で試します。
 
 ```python title="一般形"
 class Base(DeclarativeBase):
@@ -230,7 +248,20 @@ Base.metadata.create_all(engine)                  # クラスから表を作る
 
 `create_engine("sqlite://")`は、メモリの中だけのSQLiteにつなぎます。`Base.metadata.create_all(engine)`は、クラスから表を作ります（この演習では、表はAlembicで作ります）。`Mapped[str | None]`は「空（`NULL`）でもよい列」です。
 
-**追加して、探す**：`Session`が、データベースとのやりとりをまとめます。`add`で追加し、`flush`でデータベースに送ると、番号（`id`）が付きます。`select(クラス).where(条件)`で探す文を作り、`scalar`で1件（なければ`None`）を取り出します。
+| 行 | すること |
+|---|---|
+| `class Base(DeclarativeBase): pass` | 表のクラスの親を1つ作る |
+| `class Item(Base):` | `items`の表を表すクラス |
+| `id: Mapped[int] = mapped_column(primary_key=True)` | 整数の主キーの列 |
+| `name: Mapped[str] = mapped_column(String(20), unique=True)` | 20文字までの、重ならない文字の列（`Customer`の`phone`と同じ形） |
+| `note`の行 | 空でもよい列（`Reservation`の`allergy`と同じ形） |
+| `create_engine("sqlite://")` → `create_all(engine)` | メモリの中のSQLiteにつなぎ、クラスから表を作る（この演習では、表はAlembicで作る） |
+
+#### 2. 追加して、探す
+
+**目的：** `add_reservation`は、電話番号でお客さまを探し（`SELECT`にあたる）、いなければ追加し（`INSERT`にあたる）、予約を追加して番号の付いた予約を返します。そのための、追加・番号を付ける・探すの書き方を試します。
+
+`Session`が、データベースとのやりとりをまとめます。`add`で追加し、`flush`でデータベースに送ると、番号（`id`）が付きます。`select(クラス).where(条件)`で探す文を作り、`scalar`で1件（なければ`None`）を取り出します。
 
 ```python title="一般形"
 session = Session(engine)
@@ -260,7 +291,20 @@ None
 
 `flush`の前は`id`が`None`で、後は`1`になりました。`flush`は送るだけで、確定（`commit`）はまだです。
 
-**`*`のあとは名前を付けて渡す**：関数の引数に`*`を書くと、そのあとの引数は、`phone="…"`のように名前を付けないと渡せません。たくさんの引数の取り違えを防げます。
+| 行 | すること |
+|---|---|
+| `item = Item(name="ブレンド")` | 追加するもの。まだ番号はない（`None`） |
+| `session.add(item)` → `session.flush()` | 追加して、データベースに送る。番号の`1`が付いた。`add_reservation`は、ここまでして予約を返す |
+| `session.scalar(select(Item).where(Item.name == "ブレンド"))` | 名前で探して1件取り出す（`add_reservation`で、電話番号でお客さまを探す） |
+| `…(Item.name == "ラテ")` | いなければ`None`。そのときは追加する |
+
+`flush`は送るだけで、確定（`commit`）はまだです。`commit`は、`add_reservation`を呼ぶ側がします。
+
+#### 3. `*`のあとは名前を付けて渡す
+
+**目的：** `add_reservation`は、電話番号・名前・日・人数など、引数がたくさんあります。順番を取り違えると、名前の欄に電話番号が入ってしまいます。そこで、名前を付けないと渡せないようにします。
+
+関数の引数に`*`を書くと、そのあとの引数は、`phone="…"`のように名前を付けないと渡せません。たくさんの引数の取り違えを防げます。
 
 ```python title="一般形"
 def 関数名(引数, *, 名前で渡す引数, 名前で渡す引数):

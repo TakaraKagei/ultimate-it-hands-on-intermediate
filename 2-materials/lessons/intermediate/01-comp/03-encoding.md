@@ -215,9 +215,25 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと`textcheck.py`に、テキストファイルの文字コードと改行を調べる関数を書きます。
 
-**バイトを数える・読む**：`b"..."`はバイトの並びです。`count(探すもの)`は、いくつあるかを数えます。文字列にも、バイトにも使えます。`decode(文字コード)`は、バイトを文字にします。読めないバイトがあると`UnicodeDecodeError`が出ます。
+- `count_newlines`・`newline_kind`：改行（CRLF・LF・CR）を数え、どれが使われているかを返す
+- `guess_encoding`・`bad_lines`：文字コードを推測し、読めない行を探す
+- `to_text`：BOMを除き、改行を`\n`にそろえて、文字にする
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | バイトを数える・文字にする | `count_newlines`で改行を数える。`guess_encoding`・`bad_lines`で、その文字コードで読めるかを試す |
+| 2 | `try`で、読めるかを確かめる | `guess_encoding`・`bad_lines`で、読めなかったときに次の候補へ進む |
+| 3 | BOMと改行をそろえる | `guess_encoding`でBOMを見つけ、`to_text`でBOMを除いて改行をそろえる |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. バイトを数える・文字にする
+
+**目的：** ファイルの中身は、文字になる前のバイトの並びです。`count_newlines`は、その中の改行のバイト（`\r\n`・`\n`・`\r`）を数えます。`guess_encoding`・`bad_lines`は、バイトを文字コードで文字にしてみて、読めるかを調べます。
+
+`b"..."`はバイトの並びです。`count(探すもの)`は、いくつあるかを数えます。文字列にも、バイトにも使えます。`decode(文字コード)`は、バイトを文字にします。読めないバイトがあると`UnicodeDecodeError`が出ます。
 
 ```pycon
 >>> data = b"a\r\nb\nc\r"
@@ -239,7 +255,18 @@ UnicodeDecodeError: 'utf-8' codec can't decode byte 0x82 in position 0: invalid 
 
 `b"\r\n"`の中にも`b"\n"`と`b"\r"`が1つずつ入っているので、`\n`だけの数は「`\n`の数 − `\r\n`の数」です。
 
-**`try`で読めるかを確かめる**：エラーが出たら`except`の中へ進みます。
+| 行 | すること | 設計では |
+|---|---|---|
+| `data.count(b"\r\n")`など | 改行のバイトを数える | `count_newlines` |
+| `"あいう".encode("utf-8")` | 文字を、UTF-8のバイトにする | 試すためのデータを作る |
+| `….decode("utf-8")` | バイトを、UTF-8として文字にする | `guess_encoding`・`bad_lines`で、読めるかを試す |
+| `"あいう".encode("cp932").decode("utf-8")` | cp932のバイトをUTF-8で読むと、`UnicodeDecodeError`になる | 読めなければ、別の文字コードと分かる |
+
+#### 2. `try`で、読めるかを確かめる
+
+**目的：** 読めないバイトがあるとエラーで止まります。`guess_encoding`は「UTF-8で読めなければ、次にcp932を試す」ように、エラーを受け止めて次の候補へ進みます。`bad_lines`も、行ごとに読めるかを試します。
+
+エラーが出たら`except`の中へ進みます。
 
 ```pycon
 >>> try:
@@ -251,7 +278,13 @@ UnicodeDecodeError: 'utf-8' codec can't decode byte 0x82 in position 0: invalid 
 読めなかった
 ```
 
-**BOMと改行**：`"utf-8-sig"`で読むと、先頭のBOM（`b"\xef\xbb\xbf"`）を取り除きます。`startswith`は、バイトにも使えます。`splitlines()`は、どの改行でも行に分けます。
+`guess_encoding`では、`except`の中で次の候補（cp932）を試します。
+
+#### 3. BOMと改行をそろえる
+
+**目的：** UTF-8のファイルには、先頭にBOMという印が付いていることがあります。`guess_encoding`は、BOMがあれば`utf-8-sig`と答えます。`to_text`は、BOMを除き、3種類の改行を`\n`にそろえます。
+
+`"utf-8-sig"`で読むと、先頭のBOM（`b"\xef\xbb\xbf"`）を取り除きます。`startswith`は、バイトにも使えます。`splitlines()`は、どの改行でも行に分けます。
 
 ```pycon
 >>> bom = b"\xef\xbb\xbf"
@@ -271,6 +304,13 @@ True
 ```
 
 改行をそろえる順番を逆にすると、`\r\n`が`\n\n`になり、空の行が1つ増えてしまいます。
+
+| 行 | すること | 設計では |
+|---|---|---|
+| `with_bom.startswith(bom)` | 先頭がBOMかを調べる | `guess_encoding`で`utf-8-sig`と答える |
+| `with_bom.decode("utf-8-sig")` | BOMを除いて読む（`utf-8`で読むと`\ufeff`が残る） | `to_text` |
+| `.replace("\r\n", "\n").replace("\r", "\n")` | 先に`\r\n`、次に`\r`を`\n`にする | `to_text`で改行をそろえる |
+| `b"a\r\nb\nc".splitlines()` | どの改行でも、行に分ける | 行数を数える |
 
 試し終わったら、`exit()`で対話モードを終わります。
 

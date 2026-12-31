@@ -188,9 +188,24 @@ flowchart TD
 
 ### 設計で使う書き方を小さく試そう
 
-書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+**これから何をするか：** このあと、1つの大きなCSV（注文の記録）を、正規化した4つの表（顧客・商品・注文・注文の明細）に分けて入れます。`schema.sql`に表の形を書き、`load.py`に入れるプログラムを書きます。
 
-**SQLをまとめて実行する**：`sqlite3.connect(":memory:")`は、ファイルを作らず、メモリの中だけにデータベースを作ります（試すのに便利です）。`executescript(SQLの文字)`は、`;`で区切った、いくつものSQLをまとめて実行します。`PRAGMA foreign_keys = ON`は、SQLiteで外部キーの確認を有効にする命令です（SQLiteは、はじめは確かめません）。
+- `create_db`：データベースにつなぎ、外部キーの確認を有効にして、`schema.sql`を実行する
+- `load`：CSVを1行ずつ読み、顧客と商品はまだなければ入れ、その番号を使って注文と明細を入れる
+
+| 順 | 試すこと | 設計のどこで使うか |
+|---|---|---|
+| 1 | SQLをまとめて実行する・外部キーを確かめる | `create_db`で、`schema.sql`の全部の`CREATE TABLE`を実行する |
+| 2 | あれば何もしない・あれば上書き | `load`で、同じ顧客や商品を2回入れないようにする |
+| 3 | 入れた行の番号を取り出す | `load`で、顧客や商品の番号を調べて、注文や明細に入れる |
+
+書く前に、これらの書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
+
+#### 1. SQLをまとめて実行する・外部キーを確かめる
+
+**目的：** `create_db`は、`schema.sql`に書いたいくつもの`CREATE TABLE`を、まとめて実行します。SQLiteは、はじめは外部キー（ほかの表の番号を指す列）を確かめないので、確かめるように設定します。
+
+`sqlite3.connect(":memory:")`は、ファイルを作らず、メモリの中だけにデータベースを作ります（試すのに便利です）。`executescript(SQLの文字)`は、`;`で区切った、いくつものSQLをまとめて実行します。`PRAGMA foreign_keys = ON`は、SQLiteで外部キーの確認を有効にする命令です（SQLiteは、はじめは確かめません）。
 
 ```pycon
 >>> import sqlite3
@@ -205,9 +220,22 @@ Traceback (most recent call last):
 sqlite3.IntegrityError: FOREIGN KEY constraint failed
 ```
 
-番号99の商品は`menu`にないので、外部キーの確認でエラーになりました。`<sqlite3.Cursor object at …>`は、`execute`が返したもの（カーソル）の表示です。数字は毎回変わります。気にしなくてかまいません。
+番号99の商品は`menu`にないので、外部キーの確認でエラーになりました。
 
-**あれば何もしない・あれば上書き**：`ON CONFLICT (列) DO NOTHING`は、同じ値がもうあれば何もしません。`DO UPDATE SET price = excluded.price`は、あれば値段を、入れようとした値（`excluded`）で上書きします。
+| 行 | すること |
+|---|---|
+| `sqlite3.connect(":memory:")` | ファイルを作らず、メモリの中にデータベースを作る（試すのに便利） |
+| `con.execute("PRAGMA foreign_keys = ON")` | 外部キーの確認を有効にする（`create_db`） |
+| `con.executescript("CREATE TABLE …; CREATE TABLE …;")` | `;`で区切った2つのSQLを、まとめて実行する（`create_db`） |
+| `con.execute("INSERT INTO sold VALUES (99)")` | `menu`にない番号を入れようとすると、エラーで止まる |
+
+`<sqlite3.Cursor object at …>`は、`execute`が返したもの（カーソル）の表示です。数字は毎回変わります。気にしなくてかまいません。
+
+#### 2. あれば何もしない・あれば上書き
+
+**目的：** CSVには、同じ顧客や同じ商品が何度も出てきます。`load`は、まだなければ入れ、もうあれば入れないようにします（商品の値段は、新しいほうで上書きできます）。
+
+`ON CONFLICT (列) DO NOTHING`は、同じ値がもうあれば何もしません。`DO UPDATE SET price = excluded.price`は、あれば値段を、入れようとした値（`excluded`）で上書きします。
 
 ```pycon
 >>> con.execute("INSERT INTO menu (name, price) VALUES ('ブレンド', 450)")
@@ -222,7 +250,17 @@ sqlite3.IntegrityError: FOREIGN KEY constraint failed
 [('ブレンド', 480)]
 ```
 
-**入れた行の番号を取り出す**：`fetchone()`は1行をタプルで返すので、`[0]`で1つめの列を取り出します。
+| 行 | すること |
+|---|---|
+| `INSERT … ('ブレンド', 450)` | 1回目は、そのまま入る |
+| `INSERT … ON CONFLICT (name) DO NOTHING` | 同じ名前があるので、何もしない。値段は450のまま |
+| `INSERT … ON CONFLICT (name) DO UPDATE SET price = excluded.price` | 同じ名前があるので、入れようとした480で上書きする |
+
+#### 3. 入れた行の番号を取り出す
+
+**目的：** 注文の表には顧客の番号を、明細の表には商品の番号を入れます。`load`は、名前から番号を調べて取り出します。
+
+`fetchone()`は1行をタプルで返すので、`[0]`で1つめの列を取り出します。
 
 ```pycon
 >>> con.execute("SELECT id FROM menu WHERE name = ?", ("ブレンド",)).fetchone()
