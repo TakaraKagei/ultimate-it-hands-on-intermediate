@@ -223,18 +223,32 @@ flowchart TD
 | ハンドラー（Handler） | どこに書くか（画面・ファイルなど） | `logging.StreamHandler(sys.stdout)`を作り、`ロガー.addHandler(ハンドラー)` |
 | フォーマッター（Formatter） | どんな形の文字にするか | `ハンドラー.setFormatter(フォーマッター)` |
 
-`ロガー.setLevel(logging.INFO)`で、INFOより軽いもの（DEBUG）は書かないようにします。`propagate = False`は、親のロガーにも同じログを渡さない設定です（2回書かれるのを防ぎます）。
+まず、ロガーとハンドラーだけで書いてみます。`logging.StreamHandler(sys.stdout)`は「画面（標準出力）に書く」ハンドラーです。`ロガー.setLevel(logging.INFO)`は、INFO以上の大事さのログだけを書く設定です。`propagate = False`は、親のロガーにも同じログを渡さない設定です（2回書かれるのを防ぎます）。
 
 ```pycon
 >>> import logging, sys
 >>> log = logging.getLogger("try")
 >>> handler = logging.StreamHandler(sys.stdout)
->>> handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
 >>> log.addHandler(handler)
 >>> log.setLevel(logging.INFO)
 >>> log.propagate = False
 >>> log.info("注文 %s を受け付けました", "A-1001")
+注文 A-1001 を受け付けました
+```
+
+`log.info("…%s…", 値)`は、`%s`のところに値を入れて、INFOのログを書きます。フォーマッターを付けていないので、メッセージだけが出ました。
+
+次に、フォーマッターを付けます。`%(levelname)s`はレベル、`%(name)s`はロガーの名前、`%(message)s`はメッセージに置きかわります。
+
+```pycon
+>>> handler.setFormatter(logging.Formatter("%(levelname)s %(name)s %(message)s"))
+>>> log.info("注文 %s を受け付けました", "A-1001")
 INFO try 注文 A-1001 を受け付けました
+```
+
+最後に、INFOより軽いDEBUGのログが、書かれないことを確かめます。
+
+```pycon
 >>> log.debug("これは書かれない")
 ```
 

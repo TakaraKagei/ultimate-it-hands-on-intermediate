@@ -251,7 +251,7 @@ flowchart TD
 None
 ```
 
-`match`は、形が合えば結果のオブジェクトを、合わなければ`None`を返します。`(...)`で囲んだところを**グループ**と呼び、`group(番号)`で取り出せます。
+`match`は、形が合えば結果（合った場所や中身を持つ値）を、合わなければ`None`を返します。`(...)`で囲んだところを**グループ**と呼び、`group(番号)`で取り出せます。
 
 **名前つきのグループ**：`(?P<名前>...)`と書くと、グループに名前を付けられます。`groupdict()`で、名前 → 中身の辞書になります。`m["名前"]`でも取り出せます。
 
@@ -414,7 +414,7 @@ python check.py I01-OS-003-H1
 
 !!! tip "Linuxで試すには"
 
-    systemdが動いているLinux（WSL2でsystemdを有効にしたものを含む）なら、`app.py`を`/opt/komorebi`に置き、ユーザー`app`と`/etc/komorebi/api.env`を作って、ユニットファイルを`/etc/systemd/system/`に置けば試せます。macOSにはsystemdがないので、08章でDockerを学んだあとに試すのがおすすめです（Docker Desktop・colimaでは、systemdを動かすのに追加の設定が要ります）。
+    systemdが動いているLinux（WSL2でsystemdを有効にしたものを含む）なら、本物でも試せます。必要な準備は3つです。`app.py`を`/opt/komorebi`に置く、ユーザー`app`と`/etc/komorebi/api.env`を作る、ユニットファイルを`/etc/systemd/system/`に置く、です。macOSにはsystemdがないので、08章でDockerを学んだあとに試すのがおすすめです（Docker Desktop・colimaでは、systemdを動かすのに追加の設定が要ります）。
 
 !!! question "考えてみよう　`I01-OS-003-Q2`"
 

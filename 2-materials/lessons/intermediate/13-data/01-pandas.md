@@ -88,7 +88,7 @@ sources:
 
     1. **三条店**・**北山店**・**駅前店**のレジは、形のちがうCSVを出す。北山店の商品コードは、**メニュー**の表で名前と値段に変える
     2. pandasで、店・日付・商品・数・金額の形に**そろえる**
-    3. そろえたデータを**SQLite**に入れ、SQLで日ごとの売上と7日の移動平均を集計して、**グラフ**にする
+    3. そろえたデータを**SQLite**に入れ、SQLで日ごとの売上と7日の移動平均（その日までの7日間の平均）を集計して、**グラフ**にする
     4. 毎朝6時に**自動で動かす**。印のファイル（.done）がそろった日だけを処理し、日ごとのファイルを置きかえる（何回動かしても同じ結果）
 
 ### 確かめる
@@ -282,24 +282,52 @@ dtype: str
 1    三条 2027-03-02    ラテ     550
 ```
 
-**重なりを消す・結合する・空を見つける**：`drop_duplicates(subset=列)`は、その列が同じ行の2つめ以降を消します。`merge(別の表, on=列, how="left")`は、その列で別の表とつなぎます（SQLの`LEFT JOIN`と同じ）。つなぐ相手がない行は、空（`NaN`や`<NA>`）になります。`isna()`で空かどうか、`.any()`で1つでもあるかが分かります。
+**重なりを消す**：`drop_duplicates(subset=列)`は、その列が同じ行の2つめ以降を消します。同じレシートが2回入ってしまった売上を、1回にします。
 
 ```pycon
 >>> sales = pd.DataFrame({"receipt_no": ["r1", "r1", "r2"], "item_code": ["A", "A", "Z"], "qty": [2, 2, 1]})
->>> menu = pd.DataFrame({"item_code": ["A", "B"], "name": ["ブレンド", "ラテ"], "price": [480, 550]})
 >>> sales = sales.drop_duplicates(subset="receipt_no")
+>>> sales
+  receipt_no item_code  qty
+0         r1         A    2
+2         r2         Z    1
+```
+
+**結合する**：`merge(別の表, on=列, how="left")`は、その列で別の表とつなぎます（SQLの`LEFT JOIN`と同じ）。つなぐ相手がない行は、空（`NaN`）になります。`validate="many_to_one"`は、「メニューの側に同じコードが2つない」ことを確かめる指定です。
+
+```pycon
+>>> menu = pd.DataFrame({"item_code": ["A", "B"], "name": ["ブレンド", "ラテ"], "price": [480, 550]})
 >>> merged = sales.merge(menu, on="item_code", how="left", validate="many_to_one")
 >>> merged
   receipt_no item_code  qty  name  price
 0         r1         A    2  ブレンド  480.0
 1         r2         Z    1   NaN    NaN
+```
+
+商品コード`Z`はメニューにないので、`name`と`price`が空になりました。
+
+**空を見つける**：`isna()`は、値ごとに空かどうかを`True`・`False`で返します。`.any()`は、1つでも`True`があるかです。
+
+```pycon
+>>> merged["name"].isna()
+0    False
+1     True
+Name: name, dtype: bool
 >>> merged["name"].isna().any()
 np.True_
+```
+
+`np.True_`は、numpy（pandasの中で使われているライブラリ）の`True`で、ふつうの`True`と同じように使えます。
+
+`表.loc[行の条件, 列名]`は、条件に合う行の、その列だけを取り出します。`unique()`は、重ならない値です。これで、メニューにない商品コードの一覧が作れます。
+
+```pycon
+>>> merged.loc[merged["name"].isna(), "item_code"]
+1    Z
+Name: item_code, dtype: str
 >>> sorted(merged.loc[merged["name"].isna(), "item_code"].unique())
 ['Z']
 ```
-
-`np.True_`は、numpy（pandasの中で使われているライブラリ）の`True`で、ふつうの`True`と同じように使えます。`validate="many_to_one"`は、「メニューの側に同じコードが2つない」ことを確かめます。`表.loc[行の条件, 列名]`は、条件に合う行の、その列だけを取り出します。`unique()`は、重ならない値です。
 
 **辞書で置きかえる・空を埋める**：`列.map(辞書)`は、値を辞書で置きかえます（ない値は空）。`列.fillna(別の列)`は、空のところだけを、別の列の同じ行の値で埋めます。
 
@@ -316,22 +344,43 @@ dtype: int64
 dtype: float64
 ```
 
-**まとめる・並べる・集計する**：`pd.concat([表, 表], ignore_index=True)`は、表を縦につなぎます。`sort_values([列, …])`で並べ、`reset_index(drop=True)`で行の番号を0から振り直します。`pivot_table`は、行と列を決めた集計の表、`groupby(列).agg(新しい列名=(列, "sum"))`は、グループごとの集計です。
+**縦につなぐ**：`pd.concat([表, 表], ignore_index=True)`は、表を縦につなぎます。`ignore_index=True`は、行の番号を0から振り直す指定です。
 
 ```pycon
 >>> a = pd.DataFrame({"store": ["北山"], "date": ["03-02"], "item": ["ラテ"], "amount": [550]})
 >>> b = pd.DataFrame({"store": ["三条", "三条"], "date": ["03-01", "03-02"], "item": ["ブレンド", "ラテ"], "amount": [480, 1100]})
->>> both = pd.concat([a, b], ignore_index=True).sort_values(["date", "store"], kind="stable").reset_index(drop=True)
+>>> both = pd.concat([a, b], ignore_index=True)
+>>> both
+  store   date  item  amount
+0    北山  03-02    ラテ     550
+1    三条  03-01  ブレンド     480
+2    三条  03-02    ラテ    1100
+```
+
+**並べる**：`sort_values([列, …])`で、その列の順に並べます。並べると行の番号がばらばらになるので、`reset_index(drop=True)`で0から振り直します。`kind="stable"`は、同じ値の行の順番を変えない並べ方です。
+
+```pycon
+>>> both = both.sort_values(["date", "store"], kind="stable").reset_index(drop=True)
 >>> both
   store   date  item  amount
 0    三条  03-01  ブレンド     480
 1    三条  03-02    ラテ    1100
 2    北山  03-02    ラテ     550
+```
+
+**集計の表を作る**：`pivot_table`は、行（`index`）と列（`columns`）を決めて、値（`values`）を集計した表を作ります。`aggfunc="sum"`は合計、`fill_value=0`は、値がないところを0にする指定です。
+
+```pycon
 >>> both.pivot_table(index="date", columns="store", values="amount", aggfunc="sum", fill_value=0)
 store    三条   北山
 date
 03-01   480    0
 03-02  1100  550
+```
+
+**グループごとに集計する**：`groupby(列)`で同じ値の行をまとめ、`.agg(新しい列名=(列, "sum"))`で、まとめた行ごとに合計します。SQLの`GROUP BY`と同じ考え方です。
+
+```pycon
 >>> both.groupby("item").agg(amount=("amount", "sum")).sort_values("amount", ascending=False)
       amount
 item

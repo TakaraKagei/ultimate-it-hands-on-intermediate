@@ -164,6 +164,15 @@ echo "yamada@komorebi $(cut -d' ' -f1,2 practice_key.pub)" > allowed_signers
 ssh-keygen -Y verify -f allowed_signers -I yamada@komorebi -n file -s prices.txt.sig < prices.txt
 ```
 
+4行で、署名して検証するまでを行います。
+
+| 行 | すること |
+|---|---|
+| `printf … > prices.txt` | 価格表のファイルを作る |
+| `ssh-keygen -Y sign -f 秘密鍵 -n file ファイル` | 秘密鍵でファイルに署名し、`prices.txt.sig`を作る。`-n file`は、署名の用途の名前 |
+| `echo "名前 $(cut -d' ' -f1,2 公開鍵)" > allowed_signers` | 「この名前の人の公開鍵はこれ」という一覧を作る。`cut -d' ' -f1,2`は、空白で区切った1つめと2つめ（鍵の種類と中身）を取り出す |
+| `ssh-keygen -Y verify -f 一覧 -I 名前 -n file -s 署名 < ファイル` | 一覧の公開鍵で、署名が正しいか確かめる |
+
 ```text
 Signing file prices.txt
 Write signature to prices.txt.sig

@@ -114,6 +114,8 @@ cd 01-comp/03-encoding
 file --mime-encoding exports/*.csv
 ```
 
+`file --mime-encoding ファイル`は、ファイルの中身から、文字コードを推測して表示するコマンドです。`exports/*.csv`は、`exports`の中の`.csv`で終わるファイル全部です。
+
 ```text
 exports/broken.csv:         unknown-8bit
 exports/excel_saved.csv:    utf-8

@@ -436,6 +436,8 @@ cd 14-aiml/03-claude-api
 python run_classify.py --real
 ```
 
+`--real`は、このレッスンの`run_classify.py`が受け取る指定で、まねの返事ではなく、本物のClaude APIを呼びます。
+
 呼ぶ前に、出力の料金の上限（`max_tokens`×件数）を表示して、続けるかを聞きます。`classify.py`は1行も変えずに、`client`だけが本物に替わります。
 
 !!! question "考えてみよう　`I01-AIML-003-Q2`"

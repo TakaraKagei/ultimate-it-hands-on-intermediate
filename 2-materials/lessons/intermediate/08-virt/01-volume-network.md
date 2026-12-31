@@ -217,6 +217,8 @@ docker run -d --name cafe-db -e POSTGRES_PASSWORD=practice postgres:18
 docker exec cafe-db psql -U postgres -c "SELECT * FROM memo;"
 ```
 
+`docker rm -fv`は、動いているコンテナでも止めてから消し（`-f`）、コンテナが自動で作った名前のないボリュームも一緒に消します（`-v`）。
+
 ```text
 ERROR:  relation "memo" does not exist
 LINE 1: SELECT * FROM memo;
@@ -265,6 +267,8 @@ docker network create cafe-net
 docker network connect cafe-net cafe-db
 docker run --rm --network cafe-net -e PGPASSWORD=practice postgres:18 psql -h cafe-db -U postgres -c "SELECT * FROM memo;"
 ```
+
+`--network cafe-net`は、そのネットワークにつないでコンテナを動かす指定、`--rm`は、終わったらコンテナを消す指定です。`psql -h cafe-db`の`-h`は、つなぐ相手（ホスト）の名前です。
 
 今度は、予約のメモが表示されます。確かめたら、片付けます。
 
