@@ -31,10 +31,10 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-COURSE = "intermediate"   # 初級のリポジトリでは "beginner"（このファイルは、初級と中級で、この1行だけが違う）
-LESSONS = ROOT / "2-materials" / "lessons" / COURSE
-# 前のコース（初級）で、すでに試した書き方・説明した名前・示した一般形。初級の --dump-known で作る（中級だけにある）
-KNOWN = Path(__file__).resolve().parent / "beginner_known.json"
+COURSE = "intermediate"   # 中級では "intermediate"、クラウド編では "aws gcp"（このファイルは、どのコースでもこの1行だけが違う）
+# 前のコースで、すでに試した書き方・説明した名前・示した一般形（*_known.json）。前のコースの --dump-known で作る。
+# 初級にはない。中級には beginner_known.json、クラウド編には intermediate_known.json（初級の分も入っている）を置く
+KNOWN = sorted(Path(__file__).resolve().parent.glob("*_known.json"))
 CHECKS = ROOT / "2-materials" / "checks"
 BUILTIN_NAMES = set(dir(builtins))
 # 対話モードで、必ず小さく試してから使うメソッド（組み込みの型のもの）
@@ -141,13 +141,29 @@ TWO_WORDS = {"git", "docker", "pip", "npm", "npx", "kubectl", "gh", "aws", "gclo
 SHELL_WORDS = {"then", "fi", "do", "done", "else", "elif", "if", "for", "while", "case", "esac", "in", "{", "}", "(", ")"}
 
 
-def shell_commands(block: str) -> list[str]:
-    """bash のブロックから、コマンドの名前（git commit なら2語）を順に取り出す。"""
+def shell_commands(block: str, console: bool = False) -> list[str]:
+    """bash のブロックから、コマンドの名前（git commit なら2語）を順に取り出す。
+
+    console のブロックでは、$ で始まる行だけがコマンド（ほかは出力や、terraform console などへの入力）。
+    <<EOF のようなヒアドキュメントの中身は、コマンドではない。
+    """
     out: list[str] = []
     cont = False
     quote = ""
+    heredoc = ""
     for line in block.splitlines():
         s = line.strip()
+        if heredoc:   # ヒアドキュメントの中
+            if s == heredoc:
+                heredoc = ""
+            continue
+        if console and not cont and not quote:
+            if not s.startswith("$ "):
+                continue
+            s = s[2:]
+        m = re.search(r"<<-?\s*['\"]?([A-Za-z_]+)['\"]?", s)
+        if m:
+            heredoc = m.group(1)
         if quote:   # 前の行から続く、引用符の中
             if s.count(quote) % 2 == 1:
                 quote = ""
@@ -163,8 +179,10 @@ def shell_commands(block: str) -> list[str]:
             w = part.split()
             while w and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w[0]) or w[0] in ("sudo", "time", "!")):
                 w = w[1:]
-            if not w or w[0] in SHELL_WORDS or not re.match(r"^[A-Za-z0-9._/~-]+$", w[0]):
+            if not w or w[0] in SHELL_WORDS or w[0].startswith("-") or not re.match(r"^[A-Za-z0-9._/~-]+$", w[0]):
                 continue
+            if "/" in w[0] and not w[0].startswith(("./", "/")):
+                w[0] = w[0].rsplit("/", 1)[1]   # .venv/bin/pip のような場所のパスは、最後の名前（pip）で見る
             if w[0].startswith("./") or w[0].startswith("/"):
                 out.append(w[0][:2] if w[0].startswith("./") else "/")   # ファイルのパスで実行する
             elif w[0] in TWO_WORDS and len(w) > 1 and re.match(r"^[a-z][a-z0-9-]*$", w[1]):
@@ -291,7 +309,10 @@ def explained_names(prose: str) -> set[str]:
     """本文（コードのブロックの外）の `...` に出てくる名前。"""
     names: set[str] = set()
     for code in re.findall(r"`([^`\n]+)`", prose):
-        names.update(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", code))
+        for n in re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", code):
+            names.add(n)
+            if n.endswith(".py"):
+                names.add(n.rsplit("/", 1)[-1][:-3])   # `engines.py` と書けば、import engines の説明になる
     return names
 
 
@@ -317,8 +338,8 @@ def pycon_source(block: str) -> str:
     return "\n".join(lines)
 
 
-def lesson_files() -> list[Path]:
-    return sorted(LESSONS.glob("[0-9][0-9]-*/[0-9][0-9]-*.md"))
+def lesson_files(lessons: Path) -> list[Path]:
+    return sorted(lessons.glob("[0-9][0-9]-*/[0-9][0-9]-*.md"))
 
 
 def solutions() -> dict[str, list[Path]]:
@@ -335,8 +356,20 @@ def solutions() -> dict[str, list[Path]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true", help="レッスンごとに、初めて試す書き方を一覧にする")
-    ap.add_argument("--dump-known", metavar="JSON", help="初級で試した書き方と説明した名前を、JSON に書き出す（中級の検査で使う）")
+    ap.add_argument("--dump-known", metavar="JSON", help="このコースで試した書き方と説明した名前を、JSON に書き出す（次のコースの検査で使う）")
     args = ap.parse_args()
+    # クラウド編の aws と gcp のように、コースが分かれているときは、それぞれを別々に、前のコースの続きとして調べる
+    results = [check_course(name, args) for name in COURSE.split()]
+    if args.list:
+        return 0
+    if any(results):
+        return 1
+    print("✅ 新しい書き方は、どれも一般形を示し、使う前に小さく試しています")
+    return 0
+
+
+def check_course(course: str, args: argparse.Namespace) -> int:
+    lessons = ROOT / "2-materials" / "lessons" / course
     sols = solutions()
     tried: dict[str, str] = {}   # 書き方 → 初めて小さく試したレッスン
     names: set[str] = set()      # これまでの本文の説明に出てきた名前
@@ -344,20 +377,20 @@ def main() -> int:
     no_form: list[str] = []      # 一般形を示す前に試している書き方
     seen_blocks: list[str] = []  # これまでのレッスンの一般形のブロック
     seen_spans: list[str] = []   # これまでのレッスンの本文の `...`
-    if COURSE != "beginner" and KNOWN.exists():
+    for path in KNOWN:
         import json
-        known = json.loads(KNOWN.read_text(encoding="utf-8"))
-        tried = {name: "初級" for name in known["tried"]}
-        names = set(known["names"])
-        seen_blocks = list(known.get("forms", []))
+        known = json.loads(path.read_text(encoding="utf-8"))
+        tried.update({name: "前のコース" for name in known["tried"]})
+        names |= set(known["names"])
+        seen_blocks += known.get("forms", [])
     cmd_seen: set[str] = set()   # これまでに出てきたコマンド
     sql_seen: set[str] = set()   # これまでに出てきた SQL のキーワード
     no_sql_form: list[str] = []  # 一般形を示す前に使っている SQL のキーワード
     no_cmd_form: list[str] = []  # 一般形を示す前に使っているコマンド
-    for page in lesson_files():
+    for page in lesson_files(lessons):
         text = page.read_text(encoding="utf-8")
         lid = re.search(r"^id: (\S+)", text, re.M).group(1)
-        rel = page.relative_to(LESSONS)
+        rel = page.relative_to(lessons.parent)
         new_here: set[str] = set()
         here_blocks, here_spans = form_blocks(text), prose_spans(text)
         for m in re.finditer(r"^```pycon[^\n]*\n(.*?)^```", text, re.S | re.M):
@@ -387,7 +420,7 @@ def main() -> int:
             if 'title="一般形"' in m.group(2):
                 continue
             texts = seen_blocks + seen_spans + [s for p, s in here_blocks + here_spans if p < m.start()]
-            for cmd in shell_commands(m.group(3)):
+            for cmd in shell_commands(m.group(3), console=m.group(0).lstrip().startswith("```console")):
                 if cmd in cmd_seen:
                     continue
                 cmd_seen.add(cmd)
@@ -439,9 +472,8 @@ def main() -> int:
     if problems:
         print("説明する前に使っている書き方があります。使う前のところに「小さく試そう」の例（```pycon）を置き、何をする書き方かを説明しよう。\n")
         print("\n".join("- " + p for p in problems))
-        print(f"\n合計 {len(problems)} 件")
+        print(f"\n合計 {len(problems)} 件（{course}）")
         return 1
-    print("✅ 新しい書き方は、どれも一般形を示し、使う前に小さく試しています")
     return 0
 
 
