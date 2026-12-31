@@ -138,6 +138,11 @@ flowchart TD
 
 サーバーがなくても、署名と検証は手元で試せます。作る鍵は練習用で、終わったら消します。
 
+```bash title="一般形"
+ssh-keygen -t ed25519 -C "コメント" -f 鍵のファイル -N "パスフレーズ"   # 鍵の組を作る（公開鍵は「鍵のファイル.pub」）
+ssh-keygen -lf 公開鍵のファイル                                       # 鍵の指紋を表示する
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/11-sec/02-ssh
 source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
@@ -156,6 +161,13 @@ Your public key has been saved in ./practice_key.pub
 （指紋は、鍵を作るたびに変わります。）`ls -l`で見ると、秘密鍵（`practice_key`）は自分だけが読める`-rw-------`、公開鍵は`-rw-r--r--`になっています。本物の鍵を作るときは、`-N ""`を使わず、パスフレーズを付けます。
 
 次に、価格表に署名します。
+
+```bash title="一般形"
+ssh-keygen -Y sign -f 秘密鍵 -n file ファイル                               # 署名する（「ファイル.sig」ができる）
+ssh-keygen -Y verify -f 一覧 -I 名前 -n file -s 署名のファイル < ファイル   # 署名が正しいか確かめる
+cut -d'区切り' -f番号,番号 ファイル                                         # 区切りで分けた、その番号の部分だけを取り出す
+$(コマンド)                                                                 # コマンドの出力を、その場所に入れる
+```
 
 ```bash
 printf 'ブレンド 450\nカフェラテ 550\n' > prices.txt
@@ -235,7 +247,7 @@ flowchart TD
 
 書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
-**base64**：バイトを、英数字と`+`・`/`・`=`だけの文字にする書き方です。公開鍵の真ん中の長い文字が、これです。`b64decode(文字, validate=True)`は、壊れた文字があると`binascii.Error`を起こします。
+**base64**：バイトを、英数字と`+`・`/`・`=`だけの文字にする書き方です。公開鍵の真ん中の長い文字が、これです。`base64.b64encode(バイト列)`で、base64の文字（のバイト列）にし、`base64.b64decode(文字, validate=True)`で元に戻します。壊れた文字があると`binascii.Error`を起こします。
 
 ```pycon
 >>> import base64, binascii
@@ -369,6 +381,15 @@ if __name__ == "__main__":
 - 行は`split(maxsplit=2)`で分けると、コメントに空白があっても1つにまとまる
 <!-- /design -->
 
+SSHの設定ファイル（`config`）は、次の形です。`Host`の行から次の`Host`の行までが、1つのまとまりです。
+
+```text title="一般形"
+# コメント
+Host 短い名前
+    設定の名前 値
+    設定の名前 値
+```
+
 <!-- design:11-sec/02-ssh/config -->
 **`11-sec/02-ssh/config`の設計**
 
@@ -383,6 +404,11 @@ if __name__ == "__main__":
 | `PasswordAuthentication` | `no` | パスワードでのログインを使わない |
 | `StrictHostKeyChecking` | `yes` | 知らないサーバーの鍵を、確かめずに受け入れない |
 <!-- /design -->
+
+```bash title="一般形"
+ssh 短い名前                       # config の設定を使って、サーバーにつなぐ
+ssh -G -F 設定のファイル 短い名前  # つながずに、実際に使われる設定を表示する
+```
 
 ```bash
 cd 11-sec/02-ssh

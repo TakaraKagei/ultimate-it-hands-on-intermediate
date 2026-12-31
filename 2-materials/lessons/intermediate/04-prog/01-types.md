@@ -205,7 +205,7 @@ flowchart TD
 
 書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
-**`Decimal`の計算と切り捨て**：01章02で試した`Decimal`は、`int`と掛け算・引き算ができます。`quantize(Decimal("1"), rounding=ROUND_DOWN)`は、「1の位まで、切り捨てで」そろえます。
+**`Decimal`の計算と切り捨て**：01章02で試した`Decimal`は、`int`と掛け算・引き算ができます。`値.quantize(Decimal("1"), rounding=ROUND_DOWN)`は、「1の位まで、切り捨てで」そろえます。
 
 ```pycon
 >>> from decimal import ROUND_DOWN, Decimal
@@ -221,7 +221,7 @@ Decimal('63')
 62
 ```
 
-**`divmod`**：`divmod(a, b)`は、`a // b`（商）と`a % b`（余り）を、タプルでまとめて返します。
+**`divmod`**：`divmod(割られる数, 割る数)`は、商（`//`）と余り（`%`）を、タプルでまとめて返します。
 
 ```pycon
 >>> divmod(1000, 3)

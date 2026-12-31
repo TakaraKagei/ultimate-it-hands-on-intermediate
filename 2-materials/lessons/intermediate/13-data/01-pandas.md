@@ -235,7 +235,29 @@ flowchart TD
 
 書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
-pandasの表（**DataFrame**）と列（**Series**）の使い方を、小さな表で1つずつ試します。
+pandasの表（**DataFrame**）と列（**Series**）の使い方を、小さな表で1つずつ試します。使う書き方の一般形を、先にまとめておきます。
+
+```python title="一般形"
+表 = pd.DataFrame({"列名": 値のリスト, "列名": 値のリスト})   # 表を作る
+表 = pd.read_csv(ファイル, dtype=str)                        # CSVを読む（dtype=str は、全部を文字のまま）
+列 = pd.Series(値のリスト)                                   # 列を作る
+表["列名"]                                                   # 列を取り出す
+列.str.replace("前", "後", regex=False)                      # どの行の文字も置きかえる（.str.strip() なども）
+列.astype(型)                                                # 型を変える
+pd.to_datetime(列, format="形")                              # 文字を日付にする
+表.assign(列名=値)                                           # 列を足した表を返す
+表[["列名", "列名"]]                                         # 列を選んで並べかえる
+表.drop_duplicates(subset="列名")                            # その列が同じ行の、2つめ以降を消す
+表.merge(別の表, on="列名", how="left")                      # その列でつなぐ（LEFT JOIN と同じ）
+列.isna()                                                    # 空かどうか
+表.loc[行の条件, "列名"]                                     # 条件に合う行の、その列
+列.unique()                                                  # 重ならない値
+列.map(辞書)                                                 # 辞書で置きかえる
+列.fillna(値か列)                                            # 空のところを埋める
+pd.concat([表, 表], ignore_index=True)                       # 縦につなぐ
+表.sort_values(["列名", "列名"]).reset_index(drop=True)      # 並べて、行の番号を振り直す
+表.pivot_table(index="行にする列", columns="列にする列", values="集計する列", aggfunc="sum", fill_value=0)   # 集計の表
+```
 
 **表を作る・CSVを読む**：`pd.DataFrame({列名: 値のリスト, …})`で表を作れます。`pd.read_csv`は、ファイルの代わりに`io.StringIO(文字)`も読めます。`dtype=str`にすると、全部の列を文字のまま読みます。
 

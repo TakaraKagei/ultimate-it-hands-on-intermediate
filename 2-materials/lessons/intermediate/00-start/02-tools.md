@@ -128,6 +128,10 @@ python check.py
 
 ### 3. Docker Composeを確かめる
 
+```bash title="一般形"
+docker compose サブコマンド   # Docker Compose で、複数のコンテナをまとめて操作する（version はバージョンの表示）
+```
+
 ```bash
 docker --version
 docker compose version
@@ -142,6 +146,11 @@ docker compose version
 ### 4. Node.jsを確かめる
 
 06章では、画面のJavaScriptの動作確認に、Node.jsを使います。
+
+```bash title="一般形"
+node --version         # Node.js のバージョンを表示する
+node ファイル名.js     # JavaScript のファイルを、ブラウザの外で実行する
+```
 
 ```bash
 node --version

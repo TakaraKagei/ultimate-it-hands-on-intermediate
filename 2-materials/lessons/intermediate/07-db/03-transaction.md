@@ -163,6 +163,11 @@ NG：席の数と予約の数が合いません
 
 本番でよく使うPostgreSQLを使い、同じことを2つのターミナルから起こしてみます。Dockerで、練習用のPostgreSQLを起動します。
 
+```bash title="一般形"
+docker run -d --name 名前 -e 環境変数の名前=値 イメージ   # -e で、コンテナに環境変数を渡して起動する
+docker exec -it コンテナ コマンド                        # 動いているコンテナの中で、コマンドを実行する（-it は、キーボードで操作できるようにする）
+```
+
 ```bash
 docker run -d --name uitho-pg -e POSTGRES_PASSWORD=practice postgres:18
 docker exec -it uitho-pg psql -U postgres

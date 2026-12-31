@@ -168,6 +168,10 @@ git status --short
 
 **2. 最新のコミットを書き直す（reset --soft）**
 
+```bash title="一般形"
+git reset --soft HEAD~数   # 最新から数えて、その数だけコミットを取り消す（変更はステージに残る）
+```
+
 ```bash
 git reset --soft HEAD~1
 git status --short
@@ -181,6 +185,10 @@ A  hours.txt
 コミットだけが戻り、`hours.txt`の追加はステージに残っています。正しいメッセージでコミットし直しました。
 
 **3. 前のコミットを打ち消す（revert）**
+
+```bash title="一般形"
+git revert --no-edit コミット   # そのコミットを打ち消すコミットを、新しく足す（HEAD~1 は、最新の1つ前）
+```
 
 ```bash
 git revert --no-edit HEAD~1
@@ -217,6 +225,12 @@ flowchart TD
 書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
 **`*args`（いくつでも受け取る）**：下準備の関数`git(repo, *args)`の`*args`は、「残りの引数を、いくつでも、タプルにまとめて受け取る」という書き方です。リストの中で`*args`と書くと、そのタプルを広げて並べます。
+
+```python title="一般形"
+def 関数名(引数, *args):   # 残りの引数を、いくつでも、タプルにまとめて受け取る
+    処理
+[値, *タプル]              # リストの中で、タプルを広げて並べる
+```
 
 ```pycon
 >>> def show(repo, *args):

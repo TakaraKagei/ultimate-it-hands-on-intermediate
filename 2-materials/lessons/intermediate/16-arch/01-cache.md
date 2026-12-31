@@ -243,7 +243,7 @@ flowchart TD
 受け止めた： CacheDown つながりません
 ```
 
-**警告のログ**：`logging.getLogger(__name__)`の`__name__`には、そのファイル（モジュール）の名前が入ります。`log.warning("…（%s）", e)`は、`%s`のところに`e`を入れて、警告のログを出します。ここでは、試すために`logging.basicConfig`で、画面へ出しています。
+**警告のログ**：`logging.getLogger(__name__)`の`__name__`には、そのファイル（モジュール）の名前が入ります。`log.warning("…（%s）", e)`は、`%s`のところに`e`を入れて、警告のログを出します。ここでは、試すために`logging.basicConfig(format="形")`で、画面へ出しています（ログの出し方を、まとめて決める関数です）。
 
 ```pycon
 >>> import logging

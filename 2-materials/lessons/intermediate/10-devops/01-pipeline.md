@@ -146,6 +146,38 @@ flowchart LR
 
 ジョブは、何も書かなければ**同時に**動きます。`needs`で順番と「合格したら」を決めます。
 
+ジョブが2つあるワークフローは、次の形です（ワークフローの基本の形は、初級10章02で学びました）。
+
+```yaml title="一般形"
+on:
+  push:
+    branches: [ブランチ名]       # そのブランチへの push で動く
+  pull_request:
+permissions:
+  権限の名前: read か write      # 全部のジョブの基本の権限
+jobs:
+  仕事A:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: アクション@版
+  仕事B:
+    needs: 仕事A                 # 仕事Aが合格してから動く
+    if: 条件                     # 条件が成り立つときだけ動く
+    runs-on: ubuntu-latest
+    permissions:
+      権限の名前: write          # このジョブにだけ足す権限
+    steps:
+      - id: ステップの名前       # 名前を付けると、出力をあとで使える
+        uses: アクション@版
+        with:
+          設定の名前: 値
+      - uses: アクション@版
+        with:
+          設定の名前: ${{ steps.ステップの名前.outputs.出力の名前 }}   # 前のステップの出力を使う
+```
+
+`${{ 式 }}`の中には、`github.actor`（動かした人）・`github.repository`（リポジトリの名前）・`secrets.名前`（登録した秘密）なども書けます。
+
 ### 権限を最小にする
 
 ワークフローには、`GITHUB_TOKEN`という、そのリポジトリを操作できる一時的な鍵が自動で渡されます。`permissions`で、その鍵でできることを決めます。
@@ -192,6 +224,10 @@ Error parsing reference: "ghcr.io/TakaraKagei/cafe-api:test" is not a valid repo
 ## 自分で書いてみよう　`I01-DEVOPS-001-H1`
 
 Issue #74のパイプラインを書きます。まず、ワークフローがすることを、手元で同じように実行してみましょう。
+
+```bash title="一般形"
+pytest [フォルダかファイル]   # テストを実行する（python -m pytest と同じ。省くと、今いるフォルダの下を全部）
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/10-devops/01-pipeline

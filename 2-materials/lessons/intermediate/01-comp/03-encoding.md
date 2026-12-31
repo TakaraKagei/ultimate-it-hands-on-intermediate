@@ -109,6 +109,10 @@ UTF-8には「この並びでなければならない」という厳しい規則
 
 ### コマンドで調べる
 
+```bash title="一般形"
+file --mime-encoding ファイル   # ファイルの中身から、文字コードを推測して表示する
+```
+
 ```bash
 cd 01-comp/03-encoding
 file --mime-encoding exports/*.csv
@@ -126,6 +130,11 @@ exports/reserve_export.csv: utf-8
 
 `file`コマンドは、cp932を「unknown-8bit（よく分からない8ビットの文字）」としか教えてくれませんでした。バイトをそのまま見るには`od -c`や`xxd`を使います。
 
+```bash title="一般形"
+head -c バイト数 ファイル   # ファイルの最初の何バイトかだけを出す
+コマンド | od -c            # 受け取ったバイトを、1バイトずつ文字（読めないものは8進数）で表示する
+```
+
 ```bash
 head -c 32 exports/pos_export.csv | od -c
 ```
@@ -137,6 +146,10 @@ head -c 32 exports/pos_export.csv | od -c
 ```
 
 行の終わりに`\r  \n`（CRLF）が見えます。cp932だと分かれば、`iconv`で文字コードを変えられます。
+
+```bash title="一般形"
+iconv -f 元の文字コード -t 変えたい文字コード ファイル   # 文字コードを変えて出す
+```
 
 ```bash
 iconv -f CP932 -t UTF-8 exports/pos_export.csv | head -2

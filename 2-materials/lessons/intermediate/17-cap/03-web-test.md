@@ -95,6 +95,40 @@ flowchart LR
 - トークンは`sessionStorage`に置きます。MDNによると、`sessionStorage`のデータはページのセッション（タブ）ごとで、タブを閉じると消えます
 - APIから来た文を画面に出すときは`textContent`を使います。`innerHTML`に入れると、文の中のHTMLが動いてしまいます（11章のXSS）。XSSがあると、`sessionStorage`のトークンも盗まれます
 
+このレッスンで新しく使うJavaScriptの書き方です（`export`・`import`・`fetch`などは06章03で見ました）。
+
+```javascript title="一般形"
+sessionStorage.setItem("名前", 値);      // タブの中だけに、値を置く
+sessionStorage.getItem("名前")           // 置いた値（なければ null）
+sessionStorage.removeItem("名前");       // 値を消す
+
+await fetch(パス, { method: "メソッド", headers: { "見出しの名前": 値 }, body: 送る文字 });   // GET 以外は method を書く
+
+for (let 変数 = 始め; 条件; 変数 += 増やす数) {   // 条件が成り立つあいだ、くり返す
+  配列.push(値);                         // 配列の最後に足す
+}
+String(数).padStart(けた数, "0")         // 足りないけたを、前に 0 を付けてそろえる
+Math.floor(数)                           // 小数を切り捨てる
+new Option(見える文字, 値)               // select の選択肢を作る（要素.append で足す）
+```
+
+HTMLの`select`（選ぶ欄）は、`<select id="名前" name="名前"></select>`と書き、中の`<option>`をJavaScriptで足します。`for`と`padStart`は、Node.jsの対話モード（`node`）で試せます。
+
+```js
+> String(9).padStart(2, "0")
+'09'
+> Math.floor(570 / 60)
+9
+> const slots = []
+undefined
+> for (let m = 600; m <= 660; m += 30) { slots.push(m) }
+3
+> slots
+[ 600, 630, 660 ]
+```
+
+`for`の行のあとの`3`は、最後の`push`が返した配列の長さです。気にしなくてかまいません。
+
 ```mermaid
 sequenceDiagram
   participant U as お客さま

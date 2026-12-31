@@ -171,7 +171,7 @@ flowchart TD
 True
 ```
 
-**失敗しても外へ出さない**：`try`の中で例外が起きたら、`except`で受け止めて、ログを出して`return True`します。`except`の中で`return`すると、その下の行は動きません。
+**失敗しても外へ出さない**：`try`の中で例外が起きたら、`except`で受け止めて、ログを出して`return True`します。`except`の中で`return`すると、その下の行は動きません。例では、`raise OSError("説明の文")`で、つながらないときのエラー（`OSError`は、OSや通信の失敗を表すエラー）を起こしてみます。
 
 ```pycon
 >>> def work(fail):

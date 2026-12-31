@@ -223,6 +223,16 @@ flowchart TD
 | ハンドラー（Handler） | どこに書くか（画面・ファイルなど） | `logging.StreamHandler(sys.stdout)`を作り、`ロガー.addHandler(ハンドラー)` |
 | フォーマッター（Formatter） | どんな形の文字にするか | `ハンドラー.setFormatter(フォーマッター)` |
 
+```python title="一般形"
+ロガー = logging.getLogger("名前")
+ハンドラー = logging.StreamHandler(書く先)          # sys.stdout は画面（標準出力）
+ロガー.addHandler(ハンドラー)
+ロガー.setLevel(logging.レベル)                     # DEBUG < INFO < WARNING < ERROR の順に大事になる
+ハンドラー.setFormatter(logging.Formatter("形"))    # 形の中の %(levelname)s などが置きかわる
+ロガー.info("…%s…", 値)                             # INFO のログを書く
+ロガー.debug("メッセージ")                           # DEBUG のログを書く（warning・error も同じ形）
+```
+
 まず、ロガーとハンドラーだけで書いてみます。`logging.StreamHandler(sys.stdout)`は「画面（標準出力）に書く」ハンドラーです。`ロガー.setLevel(logging.INFO)`は、INFO以上の大事さのログだけを書く設定です。`propagate = False`は、親のロガーにも同じログを渡さない設定です（2回書かれるのを防ぎます）。
 
 ```pycon
@@ -301,6 +311,19 @@ True
 
 **`with`で使える関数を作る**：`@contextmanager`を付けた関数の中で`yield`と書くと、`with`の中身は、その`yield`のところで動きます。`yield`の前が「入るとき」、`finally:`の中が「出るとき（エラーでも必ず）」です。
 
+```python title="一般形"
+@contextmanager
+def 関数名(引数):
+    入るときの処理
+    try:
+        yield               # ここで、with の中身が動く
+    finally:
+        出るときの処理
+
+with 関数名(値):
+    中身
+```
+
 ```pycon
 >>> from contextlib import contextmanager
 >>> @contextmanager
@@ -336,7 +359,7 @@ True
 
 `bind`は、この`set`と`reset`を、`with`の入るときと出るときに行う関数です。
 
-**時刻をISO 8601の形にする**：`datetime.fromtimestamp(秒, timezone.utc)`は、1970年からの秒を、UTCの日時にします。`isoformat(timespec="milliseconds")`で、ミリ秒までの決まった形の文字にします。
+**時刻をISO 8601の形にする**：`datetime.fromtimestamp(秒, timezone.utc)`は、1970年からの秒を、UTCの日時にします。`日時.isoformat(timespec="milliseconds")`で、ミリ秒までの決まった形の文字にします。
 
 ```pycon
 >>> from datetime import datetime, timezone

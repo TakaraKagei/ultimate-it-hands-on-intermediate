@@ -93,6 +93,14 @@ flowchart LR
 
 FastAPIでは、関数の上に`@app.メソッド("パス")`を付けると、その関数がエンドポイントになります。パスの`{reservation_id}`の部分は、関数の引数で受け取れます。型ヒントに`int`と書けば、数でなければ自動で422になります。
 
+```python title="一般形"
+app = FastAPI()
+
+@app.メソッド("パス/{引数名}", status_code=成功したときのコード)   # メソッドは get・post・delete など
+def 関数名(引数名: 型, data: モデルのクラス) -> 返す型:            # {引数名} の所と、本文（JSON）を受け取る
+    return 返すデータ                                              # JSON にして返される
+```
+
 ```python
 @app.get("/reservations/{reservation_id}")
 def get_reservation(reservation_id: int) -> Reservation:
@@ -102,6 +110,12 @@ def get_reservation(reservation_id: int) -> Reservation:
 ### Pydanticのモデル
 
 受け取るJSONの形は、`BaseModel`を継承したクラスで決めます。`I01-PROG-003`のデータクラスと似ていますが、Pydanticは**受け取ったときに、型と条件を実際に確かめます**。
+
+```python title="一般形"
+class モデル名(BaseModel):
+    欄の名前: 型                         # 受け取ったデータを、この型に変換して確かめる
+    欄の名前: 型 = Field(決まり)         # ge=以上、le=以下、min_length=最小の文字数、max_length=最大の文字数
+```
 
 ```python
 class ReservationIn(BaseModel):
@@ -178,7 +192,7 @@ flowchart TD
 
 書く前に、設計に出てくる新しい書き方を、対話モードで小さく試します。作業フォルダで仮想環境を有効にし、`python`と打って対話モードを始めます。
 
-**Pydanticのモデル**：`BaseModel`を受けつぐクラスに、欄と型を書くと、受け取ったデータを、その型に変換して確かめてくれます。`Field(ge=1, le=8)`は「1以上8以下」、`Field(min_length=1, max_length=50)`は「1〜50文字」という決まりです。
+**Pydanticのモデル**：`BaseModel`を受けつぐクラスに、欄と型を書くと、受け取ったデータを、その型に変換して確かめてくれます。`Field(ge=1, le=8)`は「1以上8以下」、`Field(min_length=1, max_length=50)`は「1〜50文字」という決まりです。`モデル.model_dump()`は、中身を辞書にします。
 
 ```pycon
 >>> from datetime import date
@@ -197,7 +211,7 @@ datetime.date(2027, 1, 15)
 {'name': '佐藤', 'day': datetime.date(2027, 1, 15), 'party': 4}
 ```
 
-文字の`"2027-01-15"`と`"4"`が、`date`と`int`に変換されました。`model_dump()`は、中身を辞書にします。決まりに合わないと、`ValidationError`が出ます（FastAPIは、これを422の答えにします）。
+文字の`"2027-01-15"`と`"4"`が、`date`と`int`に変換されました。決まりに合わないと、`ValidationError`が出ます（FastAPIは、これを422の答えにします）。`エラー.error_count()`は、合わなかった決まりの数です。
 
 ```pycon
 >>> try:
@@ -219,6 +233,12 @@ Saved(name='佐藤', day=datetime.date(2027, 1, 15), party=4, id=1)
 ```
 
 **`global`**：関数の中で、関数の外の変数に`=`で入れ直すには、先に`global 名前`と書きます。書かないと、関数の中だけの変数として扱われ、エラーになります。
+
+```python title="一般形"
+def 関数名():
+    global 変数名   # 関数の外の変数に、= で入れ直せるようにする
+    変数名 = 値
+```
 
 ```pycon
 >>> next_id = 1
@@ -349,6 +369,10 @@ def delete_reservation(reservation_id: int) -> None:
 <!-- /design -->
 
 書けたら、サーバーを起動します。
+
+```bash title="一般形"
+uvicorn ファイル名:変数名 --reload   # ファイルの中の FastAPI の変数（app）を、サーバーとして動かす（--reload は、保存したら自動で読み直す）
+```
 
 ```bash
 cd 06-web/02-fastapi

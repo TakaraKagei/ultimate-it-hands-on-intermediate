@@ -220,6 +220,15 @@ flowchart TD
 
 **`ipaddress`でネットワークを扱う**：03章01では、ビットの計算を自分で書きました。Pythonには、同じことをしてくれる`ipaddress`モジュールがあります。`ipaddress.ip_network("10.20.0.0/24")`で、ネットワークを表すものができます。
 
+```python title="一般形"
+ネットワーク = ipaddress.ip_network("アドレス/プレフィックス")
+ネットワーク.num_addresses             # アドレスの数
+ネットワーク.prefixlen                 # プレフィックスの長さ
+ネットワーク.subnets(new_prefix=長さ)  # その長さのサブネットを、小さい順に作る
+ネットワーク.subnet_of(ネットワーク)   # 中に入っているか
+ネットワーク.overlaps(ネットワーク)    # 少しでも重なっているか
+```
+
 ```pycon
 >>> import ipaddress
 >>> net = ipaddress.ip_network("10.20.0.0/24")

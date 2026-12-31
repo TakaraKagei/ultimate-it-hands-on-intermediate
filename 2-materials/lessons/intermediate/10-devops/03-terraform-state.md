@@ -119,6 +119,13 @@ flowchart TD
 
 `moved`ブロックを書くと、「名前が変わっただけ」と伝えられます。
 
+```hcl title="一般形"
+moved {
+  from = 種類.前の名前
+  to   = 種類.新しい名前
+}
+```
+
 ### stateに秘密が入る
 
 Terraformで作ったパスワードは、画面には`(sensitive value)`と表示されますが、stateのファイルには**そのまま**書かれます。公式ドキュメントにも、手元のstateは平文のファイルで、秘密の値も入ると書かれています。
@@ -161,6 +168,11 @@ flowchart LR
 ## 動かしてみよう（Terraformがある人）
 
 ここは、Terraformを入れた人だけが試します（入れていなくても、このあとの演習はできます）。手元にファイルを作るだけで、クラウドには何も作らず、費用もかかりません。プロバイダーのダウンロードのため、`init`ではインターネットにつなぎます。
+
+```bash title="一般形"
+terraform state list                 # state が覚えているリソースのアドレスを一覧表示する
+terraform state show アドレス        # そのリソースの属性を表示する（秘密の値は伏せられる）
+```
 
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/10-devops/03-terraform-state/infra
@@ -224,6 +236,10 @@ grep '"result"' terraform.tfstate
 ```
 
 `state show`では`(sensitive value)`と伏せられますが、`grep`すると、stateのファイルにはパスワードがそのまま入っているのが分かります。最後に、stateがなくなったらどうなるかを試します。
+
+```bash title="一般形"
+mv 移動元 移動先   # ファイルを移動する（初級02章02）
+```
 
 ```bash
 mv terraform.tfstate /tmp/away.tfstate

@@ -175,6 +175,57 @@ flowchart TD
   OK --> L["fetch GET → 1件ずつ li を作り<br>textContent に reservationText"]
 ```
 
+### 設計で使う書き方を小さく試そう
+
+`view.js`と`app.js`で使う、新しいJavaScriptの書き方の一般形です（`fetch`・`async`・`for … of`・テンプレート文字列などは、初級17章04で学びました）。
+
+```javascript title="一般形"
+export function 関数名(引数) {          // ほかのファイルから import できる関数を作る
+  return 値;
+}
+import { 関数名, 関数名 } from "./ファイル名.js";   // ほかのファイルの関数を読み込む
+
+文字列.split("区切り")                  // 区切りで分けた配列
+文字列.slice(始め, 終わり)              // 始めから、終わりの手前までの文字
+文字列.trim()                           // 前後の空白を取る
+Number(文字)                            // 文字を数にする
+配列.map((要素) => 式)                  // 要素ごとに式を計算した、新しい配列（=> は、小さな関数を作る書き方）
+配列.at(番号)                           // その番号の要素（-1 は最後）
+配列.join("つなぐ文字")                 // 要素をつないだ文字
+Object.fromEntries(new FormData(フォーム))   // フォームの値を、{名前: 値} のオブジェクトにする（ブラウザだけ）
+要素.replaceChildren()                  // 要素の中身を空にする
+要素.append(子の要素)                   // 要素の最後に、子の要素を足す
+```
+
+`(要素) => 式`は、`function (要素) { return 式; }`を短く書いたものです（**アロー関数**）。
+
+文字と配列の書き方は、Node.jsの対話モードで試せます。ターミナルで`node`と打つと、`>`が出ます（終わるときは`.exit`）。
+
+```js
+> "2027-01-05".split("-")
+[ '2027', '01', '05' ]
+> "2027-01-05".split("-").map(Number)
+[ 2027, 1, 5 ]
+> "18:30:00".slice(0, 5)
+'18:30'
+> const r = { name: "佐藤", party: 4 }
+undefined
+> `${r.name}さん ${r.party}名`
+'佐藤さん 4名'
+> ["body", "party"].at(-1)
+'party'
+> ["party", "name"].join("、")
+'party、name'
+> " 佐藤 ".trim()
+'佐藤'
+> [{ loc: ["body", "party"] }, { loc: ["body", "name"] }].map((d) => d.loc.at(-1))
+[ 'party', 'name' ]
+```
+
+`.map(Number)`は、要素ごとに`Number(要素)`を呼びます。先頭の0が消えて、数になりました。
+
+### 書いてみよう
+
 **作るファイル**（作業フォルダ`1-workspace`の中）：
 
 - `06-web/03-fetch/static/index.html`
@@ -193,7 +244,9 @@ touch 06-web/03-fetch/static/index.html 06-web/03-fetch/static/view.js 06-web/03
 - `id="reserve-form"`のフォーム。中に`name`（文字）・`day`（`type="date"`）・`start`（`type="time"`）・`party`（`type="number"`、1〜8）の入力欄と、送るボタン
 - 結果を表示する`<p id="message">`
 - 一覧の`<ul id="reservation-list">`
-- いちばん下に`<script type="module" src="/static/app.js"></script>`
+- いちばん下に`<script type="module" src="/static/app.js"></script>`。`type="module"`で、`import`を使えるJSとして読む
+
+入力欄の`min`と`max`は、`<input id="名前" type="number" min="最小" max="最大">`のように書きます。
 
 <!-- design:06-web/03-fetch/static/view.js -->
 **`06-web/03-fetch/static/view.js`の設計**

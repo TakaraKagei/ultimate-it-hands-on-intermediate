@@ -208,7 +208,7 @@ True
 3
 ```
 
-**`RuntimeError`**：`RuntimeError`は、「動かしている途中で、どうにもならなくなった」ことを表す例外です。決まった回数やってもだめなときに使います。
+**`RuntimeError`**：`RuntimeError`は、「動かしている途中で、どうにもならなくなった」ことを表す例外です。決まった回数やってもだめなときに、`raise RuntimeError("説明の文")`のように使います。
 
 ```pycon
 >>> try:

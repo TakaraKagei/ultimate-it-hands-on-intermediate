@@ -1,6 +1,5 @@
 """新しいPythonの書き方を、説明する前に使っていないかを確かめる。
 
-初級で学んだものは、説明ずみとして数えます（beginner_known.json）。
 学習者が書く・読むコード（レッスンの ```python のブロックと、演習の模範解答の .py）に出てくる
 構文・関数・メソッド・import を、レッスンの順に調べます。
 
@@ -14,6 +13,12 @@
 
 「小さく試そう」の例は、使う前に、その書き方だけを短く動かして結果を見るためのものです。
 例を置くときは、何をする書き方なのかを、例のすぐ前の文で説明します。
+
+一般形（その書き方の決まった形）も、初めて試す例より前に示します。
+- 文の形（if・for・def など）：```python title="一般形" のブロックに、置きかえる所を日本語で書いた形を置く
+    例： for 変数 in くり返すもの:
+- 演算子・値の書き方・関数・メソッド：一般形のブロックか、本文の `...` に日本語の置き場所を入れた形を書く
+    例： `値 + 値`、`リスト[番号]`、`文字列.split(区切り)`
 """
 
 import argparse
@@ -26,8 +31,9 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-LESSONS = ROOT / "2-materials" / "lessons" / "intermediate"
-# 初級（別のリポジトリ）で、すでに試した書き方と説明した名前。初級の check_intro.py --dump-known で作る
+COURSE = "intermediate"   # 初級のリポジトリでは "beginner"（このファイルは、初級と中級で、この1行だけが違う）
+LESSONS = ROOT / "2-materials" / "lessons" / COURSE
+# 前のコース（初級）で、すでに試した書き方・説明した名前・示した一般形。初級の --dump-known で作る（中級だけにある）
 KNOWN = Path(__file__).resolve().parent / "beginner_known.json"
 CHECKS = ROOT / "2-materials" / "checks"
 BUILTIN_NAMES = set(dir(builtins))
@@ -52,6 +58,165 @@ OPS = {"Add": "+", "Sub": "-", "Mult": "*", "Div": "/", "FloorDiv": "//", "Mod":
        "LShift": "<<", "RShift": ">>", "BitAnd": "&（ビットのAND）", "BitOr": "|（ビットのOR）", "BitXor": "^",
        "Eq": "==", "NotEq": "!=", "Lt": "<", "LtE": "<=", "Gt": ">", "GtE": ">=", "In": "in", "NotIn": "not in",
        "Is": "is", "IsNot": "is not", "And": "and", "Or": "or", "Not": "not"}
+
+
+
+# 一般形のブロック（```python title="一般形"）でしか示せない、文の形
+FORM_BLOCK = {
+    "if（条件分岐）": r"^\s*if .+:", "for（くり返し）": r"^\s*for .+ in .+:",
+    "while（条件が成り立つあいだくり返す）": r"^\s*while .+:", "def（関数を作る）": r"^\s*def .+\(.*\).*:",
+    "return（関数から値を返す）": r"^\s*return\b", "with（使い終わったら自動で片付ける）": r"^\s*with .+:",
+    "try / except（エラーを受け止める）": r"^\s*except\b", "class（クラスを作る）": r"^\s*class .+:",
+    "lambda（名前のない小さな関数）": r"lambda .*:", "raise（エラーを起こす）": r"^\s*raise\b",
+    "assert（成り立つはずのことを確かめる）": r"^\s*assert\b", "break（くり返しを抜ける）": r"^\s*break\b",
+    "continue（次のくり返しへ進む）": r"^\s*continue\b", "del（消す）": r"^\s*del\b",
+    "リスト内包表記 [x for x in ...]": r"\[.+ for .+ in .+\]", "辞書内包表記 {k: v for ...}": r"\{.+:.+ for .+ in .+\}",
+    "集合の内包表記 {x for x in ...}": r"\{[^:]+ for .+ in .+\}", "ジェネレーター式 (x for x in ...)": r"\(.+ for .+ in .+\)",
+    "条件式（A if 条件 else B）": r".+ if .+ else .+", "デコレーター（@）": r"^\s*@",
+    "クラスの継承（class A(B)）": r"^\s*class .+\(.+\):", 'if __name__ == "__main__":': r'__name__ == "__main__"',
+    "global": r"^\s*global\b", "yield": r"\byield\b", "match（パターンで分ける）": r"^\s*match .+:",
+    "代入式（:=）": r":=", "docstring（関数の説明の文字列）": r'"""', "引数の初期値（def f(x=1)）": r"def .+\(.*=.*\)",
+    "型ヒント（x: int、-> str）": r"def .+\(.*:.*\)|->", "*args / **kwargs": r"def .+\(.*\*",
+}
+# 一般形のブロックか、本文の `...`（日本語の置き場所を入れたもの）で示せる形
+FORM_SPAN = {
+    "f文字列 f\"...{値}...\"": r'f"[^"]*\{', "f文字列の書式指定 {値:書式}": r"\{[^}]*:[^}]*\}",
+    "スライス [a:b]": r"\[[^\]]*:[^\]]*\]", "集合 {a, b}": r"\{[^:}]*,[^:}]*\}", "タプル (a, b)": r"\(.*,.*\)",
+    "辞書 {キー: 値}": r"\{.+:.+\}", "リスト [a, b]": r"\[.*\]", "添え字 [番号] [キー]": r"\S\[[^\]:]+\]",
+    "+= などの計算して入れ直す書き方": r"[-+*/]=", "比較をつなげる（a < b < c）": r"<=? .+ <=?",
+    "複数の変数に分けて入れる（a, b = ...）": r"\S+, *\S+ *=[^=]|for \S+, *\S+ in",
+    "キーワード引数（f(x=1)）": r"\(.*\S=[^=]", "*（まとめて広げる）": r"\*", "バイト列 b\"...\"": r'b"',
+    "Set": "",
+}
+OP_FORM = {"演算子 " + v: r"(^|\S )" + re.escape(v.split("（")[0]) + r" \S" for v in OPS.values()}
+OP_FORM["演算子 not"] = r"\bnot \S"
+FORM_SPAN.update(OP_FORM)
+FORM_SPAN.pop("Set")
+HAS_JA = re.compile(r"[^\x00-\x7f]")
+
+
+def form_blocks(text: str) -> list[tuple[int, str]]:
+    """一般形のブロック（位置, 中身）"""
+    return [(m.start(), m.group(2)) for m in
+            re.finditer(r'^([ \t]*)```\w*[^\n]*title="一般形"[^\n]*\n(.*?)^\1```', text, re.S | re.M)]
+
+
+def prose_spans(text: str) -> list[tuple[int, str]]:
+    """コードのブロックの外の `...`（位置, 中身）"""
+    out = []
+    blocks = [(m.start(), m.end()) for m in re.finditer(r"^```.*?^```", text, re.S | re.M)]
+    for m in re.finditer(r"`([^`\n]+)`", text):
+        if not any(s <= m.start() < e for s, e in blocks):
+            out.append((m.start(), m.group(1)))
+    return out
+
+
+def shows_form(name: str, blocks: list[str], spans: list[str]) -> bool:
+    """name の一般形が、ブロックか本文に示されているか。"""
+    if name in FORM_BLOCK:
+        pat = re.compile(FORM_BLOCK[name], re.M)
+        return any(pat.search(b) and HAS_JA.search(b) for b in blocks)
+    if name in FORM_SPAN:
+        pat = re.compile(FORM_SPAN[name], re.M)
+        return any(pat.search(s) and HAS_JA.search(s) for s in blocks + spans)
+    if name.startswith("import ") or name.startswith("from "):
+        kw = "import" if name.startswith("import ") else "from"
+        pat = re.compile(r"(^|\s)" + kw + r" \S")
+        return any(pat.search(s) and HAS_JA.search(s) for s in blocks + spans)
+    if name.endswith("()"):
+        bare = name[1:-2] if name.startswith(".") else name[:-2]
+        pat = re.compile(r"(^|[^A-Za-z0-9_])" + re.escape(bare) + r"\(")
+        for s in blocks + spans:
+            for line in s.splitlines():
+                if pat.search(line) and (HAS_JA.search(line) or line.rstrip().endswith(bare + "()")):
+                    return True
+        return False
+    return True
+
+
+
+# ターミナルのコマンド：2語目までを1つのコマンドとして扱うもの（git commit など）
+TWO_WORDS = {"git", "docker", "pip", "npm", "npx", "kubectl", "gh", "aws", "gcloud", "terraform", "brew", "apt",
+             "uv", "zensical", "systemctl", "kind", "helm", "az", "wsl", "ollama", "claude", "minikube", "kubeadm"}
+SHELL_WORDS = {"then", "fi", "do", "done", "else", "elif", "if", "for", "while", "case", "esac", "in", "{", "}", "(", ")"}
+
+
+def shell_commands(block: str) -> list[str]:
+    """bash のブロックから、コマンドの名前（git commit なら2語）を順に取り出す。"""
+    out: list[str] = []
+    cont = False
+    quote = ""
+    for line in block.splitlines():
+        s = line.strip()
+        if quote:   # 前の行から続く、引用符の中
+            if s.count(quote) % 2 == 1:
+                quote = ""
+            continue
+        was_cont, cont = cont, s.endswith("\\")
+        if was_cont or not s or s.startswith("#"):
+            continue
+        for q in ("'", '"'):
+            if s.count(q) % 2 == 1:
+                quote = q
+        s = re.sub(r"'[^']*'|\"[^\"]*\"", "''", s)   # 引用符の中の | や ; は、区切りではない
+        for part in re.split(r"\s*(?:&&|\|\||\||;|\$\()\s*", s):
+            w = part.split()
+            while w and (re.match(r"^[A-Za-z_][A-Za-z0-9_]*=", w[0]) or w[0] in ("sudo", "time", "!")):
+                w = w[1:]
+            if not w or w[0] in SHELL_WORDS or not re.match(r"^[A-Za-z0-9._/~-]+$", w[0]):
+                continue
+            if w[0].startswith("./") or w[0].startswith("/"):
+                out.append(w[0][:2] if w[0].startswith("./") else "/")   # ファイルのパスで実行する
+            elif w[0] in TWO_WORDS and len(w) > 1 and re.match(r"^[a-z][a-z0-9-]*$", w[1]):
+                out.append(w[0] + " " + w[1])
+            else:
+                out.append(w[0])
+    return out
+
+
+def shows_command(cmd: str, texts: list[str]) -> bool:
+    """コマンドの一般形（日本語の置き場所を入れた形。`mkdir フォルダ名` など）が示されているか。"""
+    for s in texts:
+        for full in s.splitlines():
+            if not HAS_JA.search(full):   # 日本語の置き場所か、説明のコメントがある行だけを一般形と数える
+                continue
+            for line in re.split(r"\s*(?:\||&&|\|\|)\s*", full.strip()):   # | の後ろのコマンドも見る
+                line = re.sub(r"^sudo\s+", "", line)
+                starts = line.startswith(cmd) if cmd in ("./", "/") else (line.startswith(cmd + " ") or line == cmd)
+                if starts:
+                    return True
+    return False
+
+
+
+# SQL のキーワード（長いものから先に探す）
+SQL_WORDS = ["EXPLAIN QUERY PLAN", "CREATE TABLE", "CREATE INDEX", "DROP TABLE", "INSERT INTO", "DELETE FROM",
+             "PRIMARY KEY", "NOT NULL", "IF NOT EXISTS", "ORDER BY", "GROUP BY", "SELECT", "UPDATE", "JOIN",
+             "WHERE", "VALUES", "COUNT", "SUM", "AVG", "MAX", "MIN", "LIMIT", "LIKE", "DISTINCT", "HAVING",
+             "BEGIN", "COMMIT", "ROLLBACK", "REFERENCES", "AUTOINCREMENT", "CHECK", "DEFAULT", "COALESCE",
+             "IF EXISTS"]
+SQL_RE = re.compile(r"(?<![A-Za-z_])(" + "|".join(re.escape(w) for w in SQL_WORDS) + r")(?![A-Za-z_])")
+
+
+def sql_texts(text: str) -> list[tuple[int, str]]:
+    """SQL の書かれている所（位置, 中身）：sql のブロックと、Python の文字列の中。"""
+    out = []
+    for m in re.finditer(r"^```(sql|python|pycon)([^\n]*)\n(.*?)^```", text, re.S | re.M):
+        if 'title="一般形"' in m.group(2):
+            continue
+        body = m.group(3)
+        if m.group(1) == "sql":
+            body = re.sub(r"--[^\n]*", "", body)
+        else:
+            body = " ".join(re.findall(r"(\"\"\"[\s\S]*?\"\"\"|\"[^\"\n]*\"|'[^'\n]*')", body))
+        out.append((m.start(), body))
+    return out
+
+
+def shows_sql(word: str, texts: list[str]) -> bool:
+    """SQL のキーワードの一般形（日本語の置き場所を入れた行）が示されているか。"""
+    pat = re.compile(r"(?<![A-Za-z_])" + re.escape(word) + r"(?![A-Za-z_])")
+    return any(pat.search(line) and HAS_JA.search(line) for s in texts for line in s.splitlines())
 
 
 def features(src: str) -> set[str]:
@@ -170,30 +335,70 @@ def solutions() -> dict[str, list[Path]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--list", action="store_true", help="レッスンごとに、初めて試す書き方を一覧にする")
+    ap.add_argument("--dump-known", metavar="JSON", help="初級で試した書き方と説明した名前を、JSON に書き出す（中級の検査で使う）")
     args = ap.parse_args()
     sols = solutions()
-    import json
-    known = json.loads(KNOWN.read_text(encoding="utf-8"))
-    tried: dict[str, str] = {name: "初級" for name in known["tried"]}   # 書き方 → 初めて小さく試したレッスン
-    names: set[str] = set(known["names"])                               # これまでの本文の説明に出てきた名前
+    tried: dict[str, str] = {}   # 書き方 → 初めて小さく試したレッスン
+    names: set[str] = set()      # これまでの本文の説明に出てきた名前
     problems: list[str] = []
+    no_form: list[str] = []      # 一般形を示す前に試している書き方
+    seen_blocks: list[str] = []  # これまでのレッスンの一般形のブロック
+    seen_spans: list[str] = []   # これまでのレッスンの本文の `...`
+    if COURSE != "beginner" and KNOWN.exists():
+        import json
+        known = json.loads(KNOWN.read_text(encoding="utf-8"))
+        tried = {name: "初級" for name in known["tried"]}
+        names = set(known["names"])
+        seen_blocks = list(known.get("forms", []))
+    cmd_seen: set[str] = set()   # これまでに出てきたコマンド
+    sql_seen: set[str] = set()   # これまでに出てきた SQL のキーワード
+    no_sql_form: list[str] = []  # 一般形を示す前に使っている SQL のキーワード
+    no_cmd_form: list[str] = []  # 一般形を示す前に使っているコマンド
     for page in lesson_files():
         text = page.read_text(encoding="utf-8")
         lid = re.search(r"^id: (\S+)", text, re.M).group(1)
         rel = page.relative_to(LESSONS)
         new_here: set[str] = set()
-        for block in re.findall(r"^```pycon[^\n]*\n(.*?)^```", text, re.S | re.M):
+        here_blocks, here_spans = form_blocks(text), prose_spans(text)
+        for m in re.finditer(r"^```pycon[^\n]*\n(.*?)^```", text, re.S | re.M):
             try:
-                found = features(pycon_source(block))
+                found = features(pycon_source(m.group(1)))
             except SyntaxError as e:
                 problems.append(f"{rel}：「小さく試そう」の例が Python として読めません（{e.msg}、{e.lineno}行目）")
                 continue
-            for name in found - tried.keys():
+            blocks = seen_blocks + [b for p, b in here_blocks if p < m.start()]
+            spans = seen_spans + [s for p, s in here_spans if p < m.start()]
+            for name in sorted(found - tried.keys()):
                 tried[name] = lid
                 new_here.add(name)
+                if not shows_form(name, blocks, spans):
+                    line = text.count("\n", 0, m.start()) + 1
+                    no_form.append(f"{rel}:{line}（{lid}）：{name}")
+        for pos, body in sql_texts(text):
+            texts = seen_blocks + seen_spans + [s for p, s in here_blocks + here_spans if p < pos]
+            for w in SQL_RE.findall(body):
+                if w in sql_seen:
+                    continue
+                sql_seen.add(w)
+                if not shows_sql(w, texts):
+                    line = text.count("\n", 0, pos) + 1
+                    no_sql_form.append(f"{rel}:{line}（{lid}）：{w}")
+        for m in re.finditer(r"^([ \t]*)```(?:bash|sh|console)([^\n]*)\n(.*?)^\1```", text, re.S | re.M):
+            if 'title="一般形"' in m.group(2):
+                continue
+            texts = seen_blocks + seen_spans + [s for p, s in here_blocks + here_spans if p < m.start()]
+            for cmd in shell_commands(m.group(3)):
+                if cmd in cmd_seen:
+                    continue
+                cmd_seen.add(cmd)
+                if not shows_command(cmd, texts):
+                    line = text.count("\n", 0, m.start()) + 1
+                    no_cmd_form.append(f"{rel}:{line}（{lid}）：{cmd}")
+        seen_blocks += [b for _, b in here_blocks]
+        seen_spans += [s for _, s in here_spans]
         names |= explained_names(re.sub(r"^```.*?^```", "", text, flags=re.S | re.M))
         used: dict[str, str] = {}
-        for i, block in enumerate(re.findall(r"^```python[^\n]*\n(.*?)^```", text, re.S | re.M), 1):
+        for i, block in enumerate(re.findall(r"^```python(?![^\n]*title=\"一般形\")[^\n]*\n(.*?)^```", text, re.S | re.M), 1):
             try:
                 for name in features(block):
                     used.setdefault(name, f"本文の {i} 番目の python のブロック")
@@ -212,14 +417,31 @@ def main() -> int:
                 problems.append(f"{rel}（{lid}）：{name} を、説明する前に使っています（{where}）")
         if args.list and new_here:
             print(f"{rel}（{lid}）\n    " + "、".join(sorted(new_here)))
+    if args.dump_known:
+        import json
+        forms = sorted(set(seen_blocks) | {s for s in seen_spans if HAS_JA.search(s)})   # 示した一般形
+        Path(args.dump_known).write_text(json.dumps({"tried": sorted(tried), "names": sorted(names), "forms": forms},
+                                                    ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     if args.list:
         return 0
+    if no_form:
+        problems.append("一般形を示す前に、次の書き方を試しています。例の前に ```python title=\"一般形\" のブロック"
+                        "（演算子・関数なら、本文の `値 + 値` `文字列.split(区切り)` のような形でもよい）を置こう")
+        problems += ["  " + x for x in no_form]
+    if no_sql_form:
+        problems.append("一般形を示す前に、次の SQL のキーワードを使っています。前に ```sql title=\"一般形\" のブロック"
+                        "（または本文の `SELECT 列名 FROM 表名` のような形）を置こう")
+        problems += ["  " + x for x in no_sql_form]
+    if no_cmd_form:
+        problems.append("一般形を示す前に、次のコマンドを使っています。前に ```bash title=\"一般形\" のブロック"
+                        "（または本文の `mkdir フォルダ名` のような形）を置こう")
+        problems += ["  " + x for x in no_cmd_form]
     if problems:
         print("説明する前に使っている書き方があります。使う前のところに「小さく試そう」の例（```pycon）を置き、何をする書き方かを説明しよう。\n")
         print("\n".join("- " + p for p in problems))
         print(f"\n合計 {len(problems)} 件")
         return 1
-    print("✅ 新しい書き方は、どれも使う前に小さく試しています")
+    print("✅ 新しい書き方は、どれも一般形を示し、使う前に小さく試しています")
     return 0
 
 

@@ -174,6 +174,13 @@ mkdir -p .github/workflows
 touch requirements.txt requirements-dev.txt .dockerignore Dockerfile compose.yaml .github/workflows/ci.yml README.md
 ```
 
+それぞれのファイルの形は、前の章で一般形を見ました。`Dockerfile`と`.dockerignore`は08章03、`compose.yaml`は08章02、ワークフローは10章01です。`requirements.txt`は、次の形です。
+
+```text title="一般形"
+パッケージ名==版
+-r 別のファイル     # 別のファイルに書いたパッケージも、まとめて入れる
+```
+
 <!-- design:17-cap/app/Dockerfile -->
 **`17-cap/app/`の7つのファイルの設計**
 

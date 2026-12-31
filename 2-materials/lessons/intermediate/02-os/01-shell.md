@@ -81,6 +81,10 @@ flowchart LR
 | `grep -c` | 行ではなく、件数を出す | ファイルごとの件数 |
 | `grep -h` | 行の前にファイル名を付けない | パイプで流すとき |
 
+```bash title="一般形"
+コマンド | sort   # 受け取った行を、並べかえて出す
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/02-os/01-shell
 source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
@@ -110,6 +114,13 @@ logs/web/archive/access-2027-02-28.log
 ```
 
 `awk '{print $7}'`で7番目（パス）を、`awk '$9 == 500'`で9番目（ステータス）が500の行を取り出せます。
+
+```bash title="一般形"
+awk '{print $番号}'          # 行を空白で区切り、その番号の列だけを出す
+awk '$番号 == 値'            # その番号の列が値と同じ行だけを出す
+コマンド | uniq -c           # 続けて同じ行をまとめ、何行あったかを前に付ける（先に sort しておく）
+コマンド | sort -rn          # 数として（-n）、大きい順に（-r）並べる
+```
 
 ```bash
 grep ' 500 ' logs/web/access-2027-03-12.log | awk '{print $7}' | sort | uniq -c | sort -rn
@@ -279,6 +290,10 @@ cd 02-os/01-shell
 ```
 
 ShellCheckが入っていれば、間違いやすいところを調べてもらえます（何も表示されなければ合格です）。
+
+```bash title="一般形"
+shellcheck スクリプトのファイル   # シェルスクリプトの、間違いやすいところを調べる
+```
 
 ```bash
 shellcheck report.sh

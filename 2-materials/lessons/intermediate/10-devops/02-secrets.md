@@ -98,6 +98,16 @@ flowchart LR
 
 GitHubでは、リポジトリや環境（environment）ごとに、秘密を登録できます。ワークフローでは、`secrets`から取り出して、環境変数で渡します。
 
+```yaml title="一般形"
+jobs:
+  仕事の名前:
+    environment: 環境の名前                  # その環境の Secrets を使う
+    steps:
+      - run: コマンド
+        env:
+          環境変数の名前: ${{ secrets.秘密の名前 }}   # 登録した秘密を、環境変数で渡す
+```
+
 ```yaml
 jobs:
   deploy:

@@ -267,7 +267,20 @@ if __name__ == "__main__":
 <!-- design:12-ops/02-metrics/alerts.yml -->
 **`12-ops/02-metrics/alerts.yml`の設計**
 
-`rules:`の下に、次の3つの決まりを書きます。各決まりの上に、理由をコメント（`#`）で書きます。
+`rules:`の下に、次の3つの決まりを書きます。各決まりの上に、理由をコメント（`#`）で書きます。ファイルの形は、次のとおりです。
+
+```yaml title="一般形"
+rules:
+  # この決まりの理由
+  - name: 決まりの名前
+    metric: 見る値の名前
+    op: "比べ方"            # ">" か "<"
+    threshold: 境目の値
+    for_minutes: 分         # 何分続いたら知らせるか
+    severity: 重さ          # page（すぐ呼ぶ）か ticket（あとで対応）
+  - name: 次の決まりの名前
+    …
+```
 
 | `name` | `metric` | `op` | `threshold` | `for_minutes` | `severity` |
 |---|---|---|---|---|---|

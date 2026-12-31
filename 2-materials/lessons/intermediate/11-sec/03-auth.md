@@ -186,6 +186,11 @@ flowchart TD
 
 **塩とscrypt**：`secrets.token_bytes(16)`は、推測できない16バイトです（塩に使います）。`hashlib.scrypt`は、わざと時間とメモリを使う、パスワード用のハッシュです。ここでは、試すために`n`を小さくしています（本物は、設計の`N`を使います）。
 
+```python title="一般形"
+secrets.token_bytes(バイト数)                                                   # 推測できないバイト列
+hashlib.scrypt(パスワードのバイト列, salt=塩, n=数, r=数, p=数, dklen=長さ)     # パスワード用のハッシュ
+```
+
 ```pycon
 >>> import hashlib, secrets
 >>> salt = secrets.token_bytes(16)
@@ -202,6 +207,11 @@ False
 同じパスワードと塩なら同じハッシュ、塩が違えば違うハッシュになります。
 
 **URLで使えるbase64と、`=`の戻し方**：`urlsafe_b64encode`は、`+`と`/`の代わりに`-`と`_`を使うbase64です。最後の`=`を取って短くしたものは、戻すときに、長さが4の倍数になるまで`=`を足します。`-len(text) % 4`が、足りない数です。
+
+```python title="一般形"
+base64.urlsafe_b64encode(バイト列)   # URLで使えるbase64にする
+base64.urlsafe_b64decode(文字)       # 元のバイト列に戻す（長さは4の倍数にしておく）
+```
 
 ```pycon
 >>> import base64

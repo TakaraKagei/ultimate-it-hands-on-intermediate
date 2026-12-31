@@ -84,6 +84,29 @@ flowchart LR
 
 ### compose.yamlの形
 
+```yaml title="一般形"
+services:
+  サービスの名前:
+    image: イメージ名:タグ          # または build: Dockerfileのあるフォルダ
+    ports:
+      - "パソコンのポート:コンテナのポート"
+    environment:
+      環境変数の名前: 値            # ${名前} と書くと、.env の値が入る
+    volumes:
+      - ボリューム名:コンテナの中のフォルダ
+    depends_on:
+      サービスの名前:
+        condition: service_healthy  # そのサービスの準備ができてから起動する
+    healthcheck:
+      test: ["CMD", "コマンド", "引数"]   # 準備できたかを確かめるコマンド
+      interval: 間隔                # 例：2s（2秒ごと）
+      retries: 回数                 # あきらめるまでの回数
+volumes:
+  ボリューム名:
+```
+
+たとえば、データベースだけなら、次のようになります。
+
 ```yaml
 services:          # 動かすコンテナ（サービス）の一覧
   db:              # サービスの名前。ほかのサービスから、この名前で呼べる
@@ -193,6 +216,13 @@ touch compose.yaml
 <!-- /design -->
 
 書けたら、まず書き方を確かめます。`docker compose config`は、`.env`の値を入れたあとの設定を表示します。エラーが出たら、字下げを見直しましょう。
+
+```bash title="一般形"
+docker compose config        # .env の値を入れたあとの設定を表示する（書き方の確認）
+docker compose up -d         # すべてのサービスを、裏で起動する（何回実行してもよい）
+docker compose ps            # サービスの状態の一覧
+docker compose down [-v]     # すべて止めて消す（-v を付けると、ボリュームも消す）
+```
 
 ```bash
 docker compose config

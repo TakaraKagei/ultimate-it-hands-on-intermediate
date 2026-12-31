@@ -147,6 +147,10 @@ flowchart TD
 
 山田さんのDockerfileで、イメージを作ります。`.env`があるときに何が起きるかを見るため、練習用の`.env`を作ってから始めます。
 
+```bash title="一般形"
+docker build -f Dockerfileのファイル -t イメージ名:タグ フォルダ   # 名前が Dockerfile でないファイルから、タグを付けてイメージを作る
+```
+
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace/08-virt/03-small-image
 source ~/ultimate-it-hands-on-intermediate/.venv/bin/activate
@@ -155,6 +159,11 @@ docker build -f Dockerfile.fat -t cafe-api:fat .
 ```
 
 数分かかります。できたら、中を調べます。
+
+```bash title="一般形"
+docker image ls [イメージの名前]        # イメージの一覧と大きさ
+docker run --rm イメージ コマンド       # コンテナの中でコマンドを1つ実行し、終わったらコンテナを消す
+```
 
 ```bash
 docker image ls cafe-api
@@ -204,6 +213,27 @@ flowchart TD
 ```bash
 cd ~/ultimate-it-hands-on-intermediate/1-workspace
 touch 08-virt/03-small-image/Dockerfile 08-virt/03-small-image/.dockerignore
+```
+
+この演習で使う、新しいDockerfileの命令の一般形は、次のとおりです（`FROM`・`COPY`・`RUN`・`CMD`などは、初級08章03で学びました）。
+
+```dockerfile title="一般形"
+FROM イメージ名:タグ AS 段の名前            # 段に名前を付ける（1段目）
+RUN コマンド
+FROM イメージ名:タグ                        # ここから2段目。最後の段が、できあがるイメージになる
+COPY --from=段の名前 コピー元 コピー先      # 前の段から、ファイルを持ってくる
+RUN useradd --create-home --uid 番号 ユーザー名   # ユーザーを作る
+USER ユーザー名                             # ここから後は、このユーザーで動かす
+ENV 名前=値                                 # 環境変数を決める（$名前 で、今の値を使える）
+CMD ["コマンド", "引数", "引数"]            # exec form（" で囲んで、, で区切る）
+```
+
+`.dockerignore`は、送らないファイルの名前の形を、1行に1つずつ書くファイルです。
+
+```text title="一般形"
+ファイル名
+フォルダ名/
+*.拡張子          # * は「何でもよい」
 ```
 
 <!-- design:08-virt/03-small-image/Dockerfile -->

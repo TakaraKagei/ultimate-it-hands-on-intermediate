@@ -89,6 +89,18 @@ flowchart LR
 
 `GROUP BY`は、行をまとめて1行にします。**ウィンドウ関数**は、行はそのままにして、「まわりの行」を見た計算を足します。
 
+```sql title="一般形"
+SELECT 列名,
+       関数(列名) OVER (                 -- AVG（平均）・SUM（合計）・LAG（1つ前の行の値）など
+           PARTITION BY 列名             -- この列ごとに分けて計算する（なくてもよい）
+           ORDER BY 列名                 -- この列の順に並べる
+           ROWS BETWEEN 数 PRECEDING AND CURRENT ROW   -- 数行前から今の行までを見る（なくてもよい）
+       ) AS 別名
+FROM 表名
+```
+
+`AVG(列名)`は平均です。たとえば、店ごとの7日の移動平均は、次のようになります。
+
 ```sql
 SELECT date, store, amount,
        AVG(amount) OVER (
@@ -243,6 +255,14 @@ flowchart TD
 色は、赤・緑・青の割合（0〜1）のタプルで表されます。線の名前は、上の「グラフの文字」のとおり、英語にしています（日本語の文字がないフォントだと、表示できないため）。
 
 **軸の名前・線の名前の一覧・目盛りの線を付ける**：`set_xlabel`・`set_ylabel`は軸の名前、`legend()`は線の名前の一覧、`grid`は目盛りの線です（`alpha`は線の濃さ）。
+
+```python title="一般形"
+ax.set_xlabel("横の軸の名前")
+ax.set_ylabel("縦の軸の名前")
+ax.legend()                     # 線の名前の一覧を出す
+ax.grid(alpha=濃さ)             # 目盛りの線（濃さは 0〜1）
+fig.savefig("ファイル名", dpi=細かさ)   # 図をファイルに保存する
+```
 
 ```pycon
 >>> ax.set_xlabel("date")

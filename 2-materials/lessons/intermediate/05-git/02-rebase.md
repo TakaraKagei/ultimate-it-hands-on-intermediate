@@ -146,6 +146,10 @@ git log --oneline --graph --all
 
 枝分かれしています。`main`の最新にrebaseします。
 
+```bash title="一般形"
+git rebase ブランチ名   # 今のブランチのコミットを、そのブランチの最新の上に付け直す
+```
+
 ```bash
 git rebase main
 ```

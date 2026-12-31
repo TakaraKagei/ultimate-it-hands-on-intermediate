@@ -220,6 +220,20 @@ flowchart LR
 
 **入力の形を、自分の決まりで確かめる**：Pydanticの`Field(pattern=正規表現)`は、文字がその形かを確かめます。もっと細かい決まりは、`@field_validator("欄の名前")`と`@classmethod`を付けたメソッドで書きます。`ValueError`を起こすと、入力の誤りになります。値を返すと、それが欄の値になります。
 
+```python title="一般形"
+class モデル名(BaseModel):
+    欄の名前: 型 = Field(pattern=r"正規表現")   # 文字がその形かを確かめる
+
+    @field_validator("欄の名前")
+    @classmethod
+    def メソッド名(cls, value: 型) -> 型:
+        if 合わない条件:
+            raise ValueError("説明の文")         # 入力の誤りにする
+        return value                             # 返した値が、欄の値になる
+```
+
+誤りのくわしい中身は、`エラー.errors()`で、誤りごとの辞書のリストとして取り出せます（`"msg"`がメッセージです）。
+
 ```pycon
 >>> from pydantic import BaseModel, Field, ValidationError, field_validator
 >>> class Slot(BaseModel):

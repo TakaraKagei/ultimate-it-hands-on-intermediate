@@ -171,6 +171,10 @@ TypeError: can only concatenate str (not "int") to str
 
 10行目の`party="4"`はエラーにならず、11行目で初めて止まりました。12行目の打ち間違いには、たどり着いてもいません。次に、mypyで確かめます（`mypy`は`requirements.txt`で入っています）。
 
+```bash title="一般形"
+mypy ファイル名   # 型ヒントを手がかりに、実行せずに型の誤りを探す
+```
+
 ```bash
 mypy try_mypy.py
 ```
@@ -230,6 +234,14 @@ ValueError: 値段がマイナスです
 `__repr__`（表示）と`__eq__`（`==`）が自動で作られています。`__post_init__`は、作った直後に呼ばれ、ここで`ValueError`を起こすと、作るのを断れます。
 
 **日付と時刻**：`datetime`モジュールの`date`は日付、`time`は時刻、`datetime`は日時、`timedelta`は時間の長さです。`fromisoformat`は、`"2027-01-15"`や`"18:30"`の形の文字から作ります。
+
+```python title="一般形"
+date.fromisoformat("年-月-日")            # 日付を作る
+time.fromisoformat("時:分")               # 時刻を作る
+timedelta(minutes=分)                     # 時間の長さ（hours=時間、days=日 も使える）
+datetime.combine(日付, 時刻)              # 日付と時刻から、日時を作る
+日時.time()                               # 日時から、時刻だけを取り出す
+```
 
 ```pycon
 >>> from datetime import date, datetime, time, timedelta

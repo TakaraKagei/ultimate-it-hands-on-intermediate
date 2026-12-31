@@ -88,6 +88,27 @@ flowchart TD
 
 ### ポリシーの形
 
+```json title="一般形"
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "文の名前",
+      "Effect": "Allow か Deny",
+      "Action": "サービス:操作",
+      "Resource": "対象のARN"
+    },
+    {
+      "Effect": "Allow か Deny",
+      "Action": ["サービス:操作", "サービス:操作"],
+      "Resource": ["対象のARN", "対象のARN"]
+    }
+  ]
+}
+```
+
+`Statement`は、文（`{ }`）のリストです。`Action`と`Resource`は、1つなら文字、いくつもならリストで書きます。`Sid`は、なくてもかまいません。`Version`は、いつも`"2012-10-17"`（ポリシーの書き方の版）です。たとえば、次のようになります。
+
 ```json
 {
   "Version": "2012-10-17",

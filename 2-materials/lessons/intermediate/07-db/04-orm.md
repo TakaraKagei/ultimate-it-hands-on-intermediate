@@ -200,6 +200,18 @@ flowchart TD
 
 **表をクラスで書く**：SQLAlchemyでは、`DeclarativeBase`を受けつぐ`Base`を1つ作り、表ごとに`Base`を受けつぐクラスを書きます。`__tablename__`が表の名前、`Mapped[型]`の欄が列です。`mapped_column(…)`で、主キーや文字数の上限などを決めます。ここでは小さな`Item`の表で試します。
 
+```python title="一般形"
+class Base(DeclarativeBase):
+    pass
+
+class クラス名(Base):
+    __tablename__ = "表の名前"
+    列の名前: Mapped[型] = mapped_column(決まり)   # primary_key=True は主キー、String(文字数) は文字数の上限
+
+engine = create_engine("データベースのURL")       # データベースにつなぐ準備をする
+Base.metadata.create_all(engine)                  # クラスから表を作る
+```
+
 ```pycon
 >>> from sqlalchemy import String, create_engine, select
 >>> from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
@@ -219,6 +231,15 @@ flowchart TD
 `create_engine("sqlite://")`は、メモリの中だけのSQLiteにつなぎます。`Base.metadata.create_all(engine)`は、クラスから表を作ります（この演習では、表はAlembicで作ります）。`Mapped[str | None]`は「空（`NULL`）でもよい列」です。
 
 **追加して、探す**：`Session`が、データベースとのやりとりをまとめます。`add`で追加し、`flush`でデータベースに送ると、番号（`id`）が付きます。`select(クラス).where(条件)`で探す文を作り、`scalar`で1件（なければ`None`）を取り出します。
+
+```python title="一般形"
+session = Session(engine)
+session.add(インスタンス)                               # 追加する
+session.flush()                                         # データベースに送る（番号が付く。確定はまだ）
+session.scalar(select(クラス).where(クラス.列 == 値))   # 条件に合う1件を取り出す（なければ None）
+session.commit()                                        # 確定する
+session.close()                                         # 終わる
+```
 
 ```pycon
 >>> session = Session(engine)
@@ -240,6 +261,13 @@ None
 `flush`の前は`id`が`None`で、後は`1`になりました。`flush`は送るだけで、確定（`commit`）はまだです。
 
 **`*`のあとは名前を付けて渡す**：関数の引数に`*`を書くと、そのあとの引数は、`phone="…"`のように名前を付けないと渡せません。たくさんの引数の取り違えを防げます。
+
+```python title="一般形"
+def 関数名(引数, *, 名前で渡す引数, 名前で渡す引数):
+    処理
+
+関数名(値, 名前で渡す引数=値, 名前で渡す引数=値)
+```
 
 ```pycon
 >>> def add(session, *, phone, name):

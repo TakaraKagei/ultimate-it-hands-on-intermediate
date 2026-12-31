@@ -131,6 +131,11 @@ rm -f keep/ro.txt && echo "消せた"
 
 ### 所有者は、所有者の権限だけ
 
+```bash title="一般形"
+chgrp グループ名 ファイル    # ファイルのグループを変える
+コマンド | tee -a ファイル   # 受け取ったものを、画面に出しながら、ファイルの最後にも書き足す
+```
+
 ```bash
 echo hi > owner.txt && chgrp staff owner.txt && chmod 470 owner.txt
 echo x | tee -a owner.txt

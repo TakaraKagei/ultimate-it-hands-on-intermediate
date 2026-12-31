@@ -89,6 +89,24 @@ sequenceDiagram
 
 Hooksは、`.claude/settings.json`の`hooks`に書きます。
 
+```json title="一般形"
+{
+  "hooks": {
+    "イベントの名前": [
+      {
+        "matcher": "道具の名前|道具の名前",
+        "hooks": [
+          { "type": "command", "command": "実行するコマンド" }
+        ]
+      }
+    ],
+    "イベントの名前": [ … ]
+  }
+}
+```
+
+たとえば、編集の前にスクリプトを動かすなら、次のようになります。
+
 ```json
 {
   "hooks": {
@@ -124,6 +142,18 @@ Hooksは、`.claude/settings.json`の`hooks`に書きます。
 
 `.claude/agents/名前.md`に置きます。必須の項目は`name`と`description`です。
 
+````markdown title="一般形"
+---
+name: 名前
+description: いつ任せるか
+tools: 道具の名前, 道具の名前
+---
+
+Subagentへの指示
+````
+
+たとえば、次のようになります。
+
 ```markdown
 ---
 name: reviewer
@@ -145,6 +175,19 @@ Subagentは別の会話で作業し、結果だけを返します。調べもの
 ### MCP：外の道具をつなぐ共通の決まり
 
 MCPサーバーは、Claudeが呼べる道具（ここでは`get_menu`・`get_price`）を提供します。プロジェクトの`.mcp.json`に書くと、チームで共有できます。
+
+```json title="一般形"
+{
+  "mcpServers": {
+    "サーバーの名前": {
+      "command": "起動するコマンド",
+      "args": ["引数", "引数"]
+    }
+  }
+}
+```
+
+たとえば、次のようになります。
 
 ```json
 {

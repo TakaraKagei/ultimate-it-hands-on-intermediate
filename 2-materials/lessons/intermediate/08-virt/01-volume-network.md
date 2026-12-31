@@ -229,6 +229,13 @@ LINE 1: SELECT * FROM memo;
 
 ### 2. 名前付きボリュームなら、データが残る
 
+```bash title="一般形"
+docker volume create ボリューム名                                  # 名前付きボリュームを作る
+docker volume ls                                                   # ボリュームの一覧
+docker run -v ボリューム名:コンテナの中のフォルダ … イメージ       # ボリュームを、コンテナの中のフォルダにつないで起動する
+docker exec コンテナ psql -U ユーザー名 -c "SQL"                   # コンテナの中の psql で、SQLを1つ実行する
+```
+
 ```bash
 docker rm -fv cafe-db
 docker volume create cafe-data
@@ -261,6 +268,12 @@ psql: error: could not translate host name "cafe-db" to address: Name or service
 ```
 
 最初からあるネットワークでは、名前で相手を見つけられません。ネットワークを作り、`cafe-db`をつないでから、同じネットワークで試します。
+
+```bash title="一般形"
+docker network create ネットワーク名               # ネットワークを作る
+docker network connect ネットワーク名 コンテナ     # 動いているコンテナを、ネットワークにつなぐ
+docker run --network ネットワーク名 … イメージ     # 最初から、そのネットワークにつないで起動する
+```
 
 ```bash
 docker network create cafe-net
